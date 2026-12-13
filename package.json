@@ -1,0 +1,16 @@
+{
+  "name": "clean-review",
+  "version": "1.0.0",
+  "description": "Zero-dependency anti-vibe-code scanner, project verifier, and shared Claude Code / Antigravity review kit",
+  "type": "module",
+  "bin": {
+    "clean-review": "./bin/clean-review.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

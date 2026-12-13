@@ -1,0 +1,177 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { scanProject } from './scanner/scanEngine.mjs';
+import { runVerification } from './verifier/verifyRunner.mjs';
+import { installCleanReview, uninstallCleanReview } from './installer/installer.mjs';
+import { formatReport } from './reporter.mjs';
+
+const VERSION = '1.0.0';
+
+const HELP_TEXT = `clean-review v${VERSION}
+Zero-dependency anti-vibe-code scanner, project verifier, and Claude Code / Antigravity review kit.
+
+Usage:
+  clean-review scan [dir] [--diff [ref]] [--staged] [--strict] [--json]
+  clean-review verify [dir] [--timeout <sec>] [--json]
+  clean-review check [dir] [--diff [ref]] [--staged] [--strict] [--timeout <sec>] [--json]
+  clean-review install [--all | --claude | --antigravity] [--project <dir>] [--no-link]
+  clean-review uninstall [--all | --claude | --antigravity] [--project <dir>]
+  clean-review --help | --version
+`;
+
+function parseArgs(argv, cwd) {
+  const flags = {
+    diffRef: false,
+    staged: false,
+    strict: false,
+    json: false,
+    timeoutSec: 120,
+    claude: false,
+    antigravity: false,
+    all: false,
+    projectDir: null,
+    skipLink: false,
+    help: false,
+    version: false,
+  };
+  const positionals = [];
+
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--help' || arg === '-h') flags.help = true;
+    else if (arg === '--version' || arg === '-v') flags.version = true;
+    else if (arg === '--staged') flags.staged = true;
+    else if (arg === '--strict') flags.strict = true;
+    else if (arg === '--json') flags.json = true;
+    else if (arg === '--claude') flags.claude = true;
+    else if (arg === '--antigravity') flags.antigravity = true;
+    else if (arg === '--all') flags.all = true;
+    else if (arg === '--no-link') flags.skipLink = true;
+    else if (arg.startsWith('--diff=')) {
+      const ref = arg.slice('--diff='.length);
+      flags.diffRef = ref || true;
+    } else if (arg === '--diff') {
+      const next = argv[i + 1];
+      const looksLikeDir = next && !next.startsWith('-') && fs.existsSync(path.resolve(cwd, next));
+      if (next && !next.startsWith('-') && (positionals.length >= 2 || !looksLikeDir)) {
+        flags.diffRef = next;
+        i++;
+      } else {
+        flags.diffRef = true;
+      }
+    } else if (arg === '--timeout' || arg.startsWith('--timeout=')) {
+      const raw = arg.startsWith('--timeout=') ? arg.slice('--timeout='.length) : argv[++i];
+      const val = Number(raw);
+      if (!Number.isFinite(val) || val <= 0) {
+        return { error: '--timeout requires a positive number of seconds.' };
+      }
+      flags.timeoutSec = val;
+    } else if (arg === '--project' || arg.startsWith('--project=')) {
+      const val = arg.startsWith('--project=') ? arg.slice('--project='.length) : argv[++i];
+      if (!val) return { error: '--project requires a directory path.' };
+      flags.projectDir = val;
+    } else if (arg.startsWith('-')) {
+      return { error: `Unknown flag: ${arg}` };
+    } else {
+      positionals.push(arg);
+    }
+  }
+
+  return { command: positionals[0] ?? null, target: positionals[1] ?? null, flags };
+}
+
+function resolveInstallTargets(flags) {
+  if (flags.all || (!flags.claude && !flags.antigravity)) {
+    return ['claude', 'antigravity'];
+  }
+  const targets = [];
+  if (flags.claude) targets.push('claude');
+  if (flags.antigravity) targets.push('antigravity');
+  return targets;
+}
+
+function handleInstall(flags, stdout, stderr) {
+  const targets = resolveInstallTargets(flags);
+  const res = installCleanReview({
+    targets,
+    projectDir: flags.projectDir,
+    skipLink: flags.skipLink,
+  });
+  stdout.write(`Installed clean-review (${targets.join(', ')}):\n`);
+  for (const item of res.installed) stdout.write(`  + ${item}\n`);
+  for (const warn of res.warnings) stderr.write(`Warning: ${warn}\n`);
+  return 0;
+}
+
+function handleUninstall(flags, stdout) {
+  const targets = resolveInstallTargets(flags);
+  const res = uninstallCleanReview({ targets, projectDir: flags.projectDir });
+  if (res.removed.length === 0) {
+    stdout.write('Nothing to remove; clean-review was not installed for the selected targets.\n');
+    return 0;
+  }
+  stdout.write('Removed clean-review files:\n');
+  for (const item of res.removed) stdout.write(`  - ${item}\n`);
+  return 0;
+}
+
+async function dispatchCommand(command, target, targetDir, flags, stdout, stderr) {
+  if (command === 'scan') {
+    const scan = scanProject(targetDir, { diffRef: flags.diffRef, staged: flags.staged, strict: flags.strict });
+    stdout.write(formatReport({ passed: scan.passed, scan }, { json: flags.json }));
+    return scan.passed ? 0 : 1;
+  }
+  if (command === 'verify') {
+    const verify = await runVerification(targetDir, { timeoutSec: flags.timeoutSec });
+    stdout.write(formatReport({ passed: verify.passed, verify }, { json: flags.json }));
+    return verify.passed ? 0 : 1;
+  }
+  if (command === 'check') {
+    const scan = scanProject(targetDir, { diffRef: flags.diffRef, staged: flags.staged, strict: flags.strict });
+    const verify = await runVerification(targetDir, { timeoutSec: flags.timeoutSec });
+    const passed = scan.passed && verify.passed;
+    stdout.write(formatReport({ passed, scan, verify }, { json: flags.json }));
+    return passed ? 0 : 1;
+  }
+  if (command === 'install' || command === 'uninstall') {
+    if (target) {
+      stderr.write(`Error: Unexpected positional directory "${target}". Use --project <dir> to target a project directory.\n`);
+      return 2;
+    }
+    return command === 'install' ? handleInstall(flags, stdout, stderr) : handleUninstall(flags, stdout);
+  }
+
+  stderr.write(`Unknown command: ${command}\nRun "clean-review --help" for usage.\n`);
+  return 2;
+}
+
+export async function runCli(argv, io = {}) {
+  const stdout = io.stdout ?? process.stdout;
+  const stderr = io.stderr ?? process.stderr;
+  const cwd = io.cwd ?? process.cwd();
+
+  const parsed = parseArgs(argv, cwd);
+  if (parsed.error) {
+    stderr.write(`Error: ${parsed.error}\n`);
+    return 2;
+  }
+
+  const { command, target, flags } = parsed;
+  if (flags.version) {
+    stdout.write(`${VERSION}\n`);
+    return 0;
+  }
+  if (flags.help || !command || command === 'help') {
+    stdout.write(HELP_TEXT);
+    return 0;
+  }
+
+  const targetDir = target ? path.resolve(cwd, target) : cwd;
+  try {
+    return await dispatchCommand(command, target, targetDir, flags, stdout, stderr);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    stderr.write(`Error: ${message}\n`);
+    return 1;
+  }
+}
