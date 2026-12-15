@@ -229,6 +229,47 @@ function initWorkflow() {
   }
 }
 
+function initHeadlineTyping() {
+  const headline = document.getElementById('hero-headline');
+  const output = document.getElementById('typed-headline');
+  const caret = document.getElementById('typing-caret');
+  if (!headline || !output || !caret) return;
+
+  const fullText = 'Code review that runs the build';
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion) {
+    output.textContent = fullText;
+    return;
+  }
+
+  let timerId = null;
+
+  const play = () => {
+    if (timerId !== null) clearTimeout(timerId);
+    output.textContent = '';
+    caret.className = 'typing-caret is-typing';
+
+    let index = 0;
+    const step = () => {
+      index += 1;
+      output.textContent = fullText.slice(0, index);
+      if (index < fullText.length) {
+        const delay = index === 11 ? 220 : fullText[index - 1] === ' ' ? 75 : 46;
+        timerId = setTimeout(step, delay);
+      } else {
+        timerId = null;
+        caret.className = 'typing-caret is-settling';
+      }
+    };
+
+    timerId = setTimeout(step, 180);
+  };
+
+  headline.addEventListener('click', play);
+  play();
+}
+
+initHeadlineTyping();
 initRevealWorkbench();
 initPlatforms();
 initRules();

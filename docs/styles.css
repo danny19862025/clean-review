@@ -221,12 +221,60 @@ code {
 }
 
 .hero-copy h1 {
+  position: relative;
   margin: 0 0 20px;
   font-size: clamp(40px, 5.2vw, 64px);
   line-height: 1.04;
   font-weight: 500;
   letter-spacing: -0.03em;
   color: var(--text);
+  cursor: pointer;
+}
+
+.headline-ghost {
+  display: block;
+  visibility: hidden;
+  user-select: none;
+}
+
+.headline-typed {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.typing-caret {
+  display: inline-block;
+  width: 3px;
+  height: 0.88em;
+  margin-left: 4px;
+  border-radius: 1px;
+  background-color: var(--accent);
+  vertical-align: -0.08em;
+  opacity: 0;
+}
+
+.typing-caret.is-typing {
+  opacity: 1;
+}
+
+.typing-caret.is-settling {
+  animation: caretSettle 700ms steps(1, end) 3 forwards;
+}
+
+@keyframes caretSettle {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-caret {
+    display: none;
+  }
 }
 
 .hero-subhead {
