@@ -1,14 +1,16 @@
 # CleanReview
 
-**CodeRabbit-style bug finding, anti-vibe-code cleanup, and automated fix-and-rerun verification for Claude Code and Antigravity.**
+**CodeRabbit-style bug finding, anti-vibe-code cleanup, and automated fix-and-rerun verification across 11 AI coding platforms.**
 
 Zero external dependencies. Zero extra AI API keys. 100% local deterministic scanning and verification.
+
+**Website:** [https://danny19862025.github.io/clean-review/](https://danny19862025.github.io/clean-review/)
 
 ---
 
 ## Why CleanReview?
 
-If you already use **Claude Code** or **Antigravity**, you do not need a separate paid code-review API or a local LLM. CleanReview pairs those agents with a fast, deterministic Node.js CLI so you get:
+If you already code with **Claude Code, Antigravity, OpenAI Codex CLI, xAI Grok CLI, Gemini CLI, Cursor, Windsurf, GitHub Copilot, OpenCode, Cline, or Roo Code**, you do not need a separate paid code-review API or a local LLM. CleanReview pairs your coding agent with a fast, deterministic Node.js CLI so you get:
 
 1. **Human-quality, anti-vibe-code standards (Always-On):** Prevents AI-looking habits while coding — no narrating comments (`// Import modules`), no emoji clutter in logs/comments, no leftover `TODO: implement` stubs, no empty `catch {}` blocks, no unjustified `any`/`@ts-ignore`, and no hardcoded fallback secrets.
 2. **CodeRabbit-style bug review + re-run loop (`/review`):** Scans your repo or git diff with deterministic static rules, runs your project's real typecheck/lint/build/test commands, guides the agent through a deep line-by-line bug audit, applies clean fixes, and **re-runs verification** (up to 3 passes) until everything is green.
@@ -19,7 +21,7 @@ If you already use **Claude Code** or **Antigravity**, you do not need a separat
 
 - **Node.js 18+** (uses only Node.js built-ins — no `npm install` required)
 - **Git** (optional, required only for `--diff` and `--staged`)
-- **Claude Code** and/or **Antigravity**
+- Any supported AI coding agent or editor
 
 ---
 
@@ -32,55 +34,64 @@ git clone https://github.com/danny19862025/clean-review.git
 cd clean-review
 ```
 
-### 2. Install into Claude Code and Antigravity (One Command)
+### 2. Install across all platforms (One Command)
 
 ```bash
 node bin/clean-review.mjs install
 ```
 
-What this installs:
-
-| Tool | Installed Files | What It Enables |
-|---|---|---|
-| **Antigravity** | `~/.gemini/config/plugins/clean-review/plugin.json`<br>`~/.gemini/config/plugins/clean-review/rules/AGENTS.md`<br>`~/.gemini/config/plugins/clean-review/skills/clean-review/SKILL.md` | Always-on anti-vibe-code rules + the `clean-review` review/fix/re-run skill (toggleable in Antigravity Plugins settings). |
-| **Claude Code** | `~/.claude/CLAUDE.md` *(managed block only)*<br>`~/.claude/skills/clean-review/SKILL.md`<br>`~/.claude/commands/review.md` | Always-on anti-vibe-code rules (never touches your existing `CLAUDE.md` content) + the `/review` slash command and skill. |
-| **Terminal CLI** | Global `clean-review` command (best-effort `npm link`) | Run `clean-review` directly from any folder. |
-
-> **Safe updates & removal:** Re-running `install` updates only CleanReview's files and the `<!-- clean-review:start -->...<!-- clean-review:end -->` block inside `CLAUDE.md`, leaving all your other notes untouched.
-
-### Optional Install Targets
+Or install only the platforms you use:
 
 ```bash
-# Install for Claude Code only
-node bin/clean-review.mjs install --claude
+# Single or combined platform targets
+node bin/clean-review.mjs install --codex --grok
+node bin/clean-review.mjs install --claude --antigravity --cursor
+node bin/clean-review.mjs install --gemini --windsurf --copilot --opencode --cline --agents
 
-# Install for Antigravity only
-node bin/clean-review.mjs install --antigravity
-
-# Install portable copy inside a single git repo (for team sharing)
+# Install portable rules + skills inside a single git repository (for team sharing)
 node bin/clean-review.mjs install --project /path/to/your-repo
+
+# List all supported platform flags
+node bin/clean-review.mjs platforms
 
 # Uninstall globally (or pass --project /path/to/your-repo)
 node bin/clean-review.mjs uninstall
 ```
 
+You can also install the portable Agent Skill directly from this repository using the open Agent Skills directory at `skills/clean-review/SKILL.md`.
+
+---
+
+## Supported Platforms (11 Targets)
+
+| Platform | Flag | Global Install Paths | Project Install Paths (`--project`) |
+|---|---|---|---|
+| **Claude Code** | `--claude` | `~/.claude/CLAUDE.md` *(managed block)*<br>`~/.claude/skills/clean-review/SKILL.md`<br>`~/.claude/commands/review.md` | `.claude/CLAUDE.md`<br>`.claude/skills/clean-review/SKILL.md`<br>`.claude/commands/review.md` |
+| **Antigravity** | `--antigravity` | `~/.gemini/config/plugins/clean-review/{plugin.json, rules/AGENTS.md, skills/clean-review/SKILL.md}` | `.agents/plugins/clean-review/{plugin.json, rules/AGENTS.md, skills/clean-review/SKILL.md}` |
+| **OpenAI Codex CLI** | `--codex` | `~/.codex/AGENTS.md` *(managed block)*<br>`~/.codex/skills/clean-review/SKILL.md` | `AGENTS.md`<br>`.codex/skills/clean-review/SKILL.md` |
+| **xAI Grok CLI** | `--grok` | `~/.grok/GROK.md` *(managed block)*<br>`~/.grok/skills/clean-review/SKILL.md`<br>`~/.grok/commands/review.md` | `.grok/GROK.md`<br>`.grok/skills/clean-review/SKILL.md`<br>`.grok/commands/review.md` |
+| **Gemini CLI** | `--gemini` | `~/.gemini/GEMINI.md` *(managed block)*<br>`~/.gemini/skills/clean-review/SKILL.md` | `GEMINI.md`<br>`.gemini/skills/clean-review/SKILL.md` |
+| **Cursor** | `--cursor` | `~/.cursor/rules/clean-review.mdc`<br>`~/.cursor/skills/clean-review/SKILL.md` | `.cursor/rules/clean-review.mdc`<br>`.cursor/skills/clean-review/SKILL.md` |
+| **Windsurf** | `--windsurf` | `~/.codeium/windsurf/memories/global_rules.md` *(managed block)*<br>`~/.windsurf/skills/clean-review/SKILL.md` | `.windsurf/rules/clean-review.md`<br>`.windsurf/workflows/review.md`<br>`.windsurf/skills/clean-review/SKILL.md` |
+| **GitHub Copilot** | `--copilot` | `~/.copilot/copilot-instructions.md` *(managed block)*<br>`~/.copilot/skills/clean-review/SKILL.md` | `.github/copilot-instructions.md`<br>`.github/instructions/clean-review.instructions.md`<br>`.github/prompts/review.prompt.md` |
+| **OpenCode** | `--opencode` | `~/.config/opencode/AGENTS.md` *(managed block)*<br>`~/.config/opencode/skills/clean-review/SKILL.md`<br>`~/.config/opencode/commands/review.md` | `AGENTS.md`<br>`.opencode/skills/clean-review/SKILL.md`<br>`.opencode/commands/review.md` |
+| **Cline & Roo Code** | `--cline` | `~/Documents/Cline/Rules/clean-review.md`<br>`~/.cline/skills/clean-review/SKILL.md` | `.clinerules/clean-review.md`<br>`.roo/rules/clean-review.md`<br>`.clinerules/workflows/review.md` |
+| **Open Agent Skills** | `--agents` | `~/.agents/skills/clean-review/SKILL.md` | `AGENTS.md`<br>`.agents/skills/clean-review/SKILL.md` |
+
+> **Safe updates & removal:** Re-running `install` updates only CleanReview's files and the `<!-- clean-review:start -->...<!-- clean-review:end -->` managed block inside shared instruction files (`CLAUDE.md`, `AGENTS.md`, `GROK.md`, `GEMINI.md`, `copilot-instructions.md`, `global_rules.md`), leaving all your personal notes byte-for-byte untouched.
+
 ---
 
 ## How to Use
 
-### In Claude Code
-- **While writing code:** The rules in `~/.claude/CLAUDE.md` are active automatically in every session.
-- **Run a CodeRabbit-style review & fix loop:** Type **`/review`** (or ask Claude Code to review your changes/project). It will:
+### In Your AI Coding Agent
+- **While writing code:** Always-on anti-vibe-code rules apply automatically in every session.
+- **Run a CodeRabbit-style review & fix loop:** Trigger **`/review`** (Claude Code, Grok CLI, OpenCode, Windsurf, Cline, Copilot prompt) or ask your agent to `"run clean-review"` / `"review my diff and fix bugs"`. It will:
   1. Run `clean-review check --diff --strict` (or full repo if no git diff).
   2. Audit the code for real bugs, edge cases, security flaws, and AI-looking patterns.
   3. Fix confirmed issues cleanly.
   4. Re-run `clean-review check --strict` until checks and tests pass (up to 3 passes).
 - **Report-only mode:** Ask `"run /review in report-only mode, don't edit files"`.
-
-### In Antigravity
-- Start a new conversation (ensure `clean-review` is enabled in your Plugins settings).
-- Always-on anti-vibe-code rules apply automatically while coding.
-- Ask Antigravity to `"review this project"`, `"find bugs and fix them"`, or `"run clean-review"` to trigger the full 5-phase review and re-run verification loop.
 
 ### Directly in the Terminal
 
@@ -168,25 +179,31 @@ To skip an entire file, add `// clean-review-ignore-file` (or `# clean-review-ig
 
 ```text
 clean-review/
+├── AGENTS.md                         # Repo-level cross-agent rules
 ├── bin/
-│   └── clean-review.mjs          # CLI entrypoint
+│   └── clean-review.mjs              # CLI entrypoint
+├── docs/                             # GitHub Pages reveal website (/unslop)
+├── skills/
+│   └── clean-review/
+│       └── SKILL.md                  # Portable Agent Skills package
 ├── src/
-│   ├── cli.mjs                   # Argument parser & command dispatcher
-│   ├── reporter.mjs              # Terminal & JSON formatter
+│   ├── cli.mjs                       # Argument parser & command dispatcher
+│   ├── reporter.mjs                  # Terminal & JSON formatter
 │   ├── scanner/
-│   │   ├── fileCollector.mjs     # Repo walker, .gitignore, git --diff/--staged
-│   │   ├── rules.mjs             # Security & anti-vibe-code rules
-│   │   ├── sizeRules.mjs         # File & function length rules (JS/TS + Python)
-│   │   └── scanEngine.mjs        # Suppression handling, scoring, pass/fail gate
+│   │   ├── fileCollector.mjs         # Repo walker, .gitignore, git --diff/--staged
+│   │   ├── rules.mjs                 # Security & anti-vibe-code rules
+│   │   ├── sizeRules.mjs             # File & function length rules (JS/TS + Python)
+│   │   └── scanEngine.mjs            # Suppression handling, scoring, pass/fail gate
 │   ├── verifier/
-│   │   ├── stackDetector.mjs     # Multi-stack non-watch check discovery
-│   │   └── verifyRunner.mjs      # Cross-platform process runner with timeout
+│   │   ├── stackDetector.mjs         # Multi-stack non-watch check discovery
+│   │   └── verifyRunner.mjs          # Cross-platform process runner with timeout
 │   └── installer/
-│       └── installer.mjs         # Idempotent Claude Code & Antigravity installer
+│       ├── platforms.mjs             # Declarative registry for 11 AI coding platforms
+│       └── installer.mjs             # Idempotent multi-platform installer & uninstaller
 ├── templates/
-│   ├── rules-human-code.md       # Shared always-on rules (< 3 KB)
-│   └── skill-clean-review.md     # Shared 5-phase CodeRabbit-style review skill
-└── test/                         # Node built-in test suite (node --test)
+│   ├── rules-human-code.md           # Shared always-on rules (< 3 KB)
+│   └── skill-clean-review.md         # Shared 5-phase CodeRabbit-style review skill
+└── test/                             # Node built-in test suite (node --test)
 ```
 
 ---

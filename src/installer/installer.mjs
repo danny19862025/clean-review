@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { ALL_PLATFORM_IDS, PLATFORM_BY_ID } from './platforms.mjs';
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TEMPLATES_DIR = path.join(PACKAGE_ROOT, 'templates');
@@ -71,51 +72,6 @@ function removeManagedBlock(filePath) {
   return true;
 }
 
-function buildSlashCommandContent(skillBody) {
-  const withoutFrontmatter = skillBody.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/, '');
-  return [
-    '---',
-    'description: Run CodeRabbit-style bug audit, anti-vibe-code cleanup, and re-run verification loop',
-    '---',
-    '',
-    withoutFrontmatter.trimStart(),
-  ].join('\n');
-}
-
-function installAntigravity(pluginRoot, rulesText, skillText, installed) {
-  const pluginJsonPath = path.join(pluginRoot, 'plugin.json');
-  const rulesPath = path.join(pluginRoot, 'rules', 'AGENTS.md');
-  const skillPath = path.join(pluginRoot, 'skills', 'clean-review', 'SKILL.md');
-
-  writeFileEnsured(
-    pluginJsonPath,
-    `${JSON.stringify(
-      {
-        name: 'clean-review',
-        description: 'Anti-vibe-code engineering rules and CodeRabbit-style bug review + re-run skill',
-      },
-      null,
-      2
-    )}\n`
-  );
-  writeFileEnsured(rulesPath, rulesText);
-  writeFileEnsured(skillPath, skillText);
-
-  installed.push(pluginJsonPath, rulesPath, skillPath);
-}
-
-function installClaude(claudeRoot, rulesText, skillText, installed) {
-  const claudeMdPath = path.join(claudeRoot, 'CLAUDE.md');
-  const skillPath = path.join(claudeRoot, 'skills', 'clean-review', 'SKILL.md');
-  const commandPath = path.join(claudeRoot, 'commands', 'review.md');
-
-  upsertManagedBlock(claudeMdPath, rulesText);
-  writeFileEnsured(skillPath, skillText);
-  writeFileEnsured(commandPath, buildSlashCommandContent(skillText));
-
-  installed.push(claudeMdPath, skillPath, commandPath);
-}
-
 function tryNpmLink(warnings) {
   try {
     if (process.platform === 'win32') {
@@ -131,8 +87,21 @@ function tryNpmLink(warnings) {
   }
 }
 
+function resolveTargets(targets) {
+  const list = targets ?? ALL_PLATFORM_IDS;
+  const resolved = [];
+  for (const id of list) {
+    const platform = PLATFORM_BY_ID.get(id);
+    if (!platform) {
+      throw new Error(`Unknown install target: "${id}". Valid targets: ${ALL_PLATFORM_IDS.join(', ')}`);
+    }
+    if (!resolved.includes(platform)) resolved.push(platform);
+  }
+  return resolved;
+}
+
 export function installCleanReview(options = {}) {
-  const targets = options.targets ?? ['claude', 'antigravity'];
+  const platforms = resolveTargets(options.targets);
   const projectDir = options.projectDir ? path.resolve(options.projectDir) : null;
   const homeDir = options.homeDir ? path.resolve(options.homeDir) : os.homedir();
   const binPath = options.binPath ?? path.join(PACKAGE_ROOT, 'bin', 'clean-review.mjs');
@@ -141,68 +110,55 @@ export function installCleanReview(options = {}) {
   const rulesText = readTemplate('rules-human-code.md');
   const skillText = readTemplate('skill-clean-review.md').replaceAll('{{CLI_CMD}}', cliCmd);
 
-  const installed = [];
+  const installedSet = new Set();
   const warnings = [];
 
-  if (targets.includes('antigravity')) {
-    const agyPluginRoot = projectDir
-      ? path.join(projectDir, '.agents', 'plugins', 'clean-review')
-      : path.join(homeDir, '.gemini', 'config', 'plugins', 'clean-review');
-    installAntigravity(agyPluginRoot, rulesText, skillText, installed);
-  }
-
-  if (targets.includes('claude')) {
-    const claudeRoot = projectDir
-      ? path.join(projectDir, '.claude')
-      : path.join(homeDir, '.claude');
-    installClaude(claudeRoot, rulesText, skillText, installed);
+  for (const platform of platforms) {
+    const { install } = platform.plan({ homeDir, projectDir, rulesText, skillText });
+    for (const action of install) {
+      if (action.op === 'block') {
+        upsertManagedBlock(action.path, action.content);
+      } else if (action.op === 'write') {
+        writeFileEnsured(action.path, action.content);
+      }
+      installedSet.add(action.path);
+    }
   }
 
   if (!projectDir && !options.skipLink) {
     tryNpmLink(warnings);
   }
 
-  return { installed, warnings };
+  return { installed: [...installedSet], warnings };
 }
 
 export function uninstallCleanReview(options = {}) {
-  const targets = options.targets ?? ['claude', 'antigravity'];
+  const platforms = resolveTargets(options.targets);
   const projectDir = options.projectDir ? path.resolve(options.projectDir) : null;
   const homeDir = options.homeDir ? path.resolve(options.homeDir) : os.homedir();
-  const removed = [];
 
-  if (targets.includes('antigravity')) {
-    const agyPluginRoot = projectDir
-      ? path.join(projectDir, '.agents', 'plugins', 'clean-review')
-      : path.join(homeDir, '.gemini', 'config', 'plugins', 'clean-review');
-    if (fs.existsSync(agyPluginRoot)) {
-      fs.rmSync(agyPluginRoot, { recursive: true, force: true });
-      removed.push(agyPluginRoot);
+  const removedSet = new Set();
+
+  for (const platform of platforms) {
+    const { uninstall } = platform.plan({ homeDir, projectDir, rulesText: '', skillText: '' });
+    for (const action of uninstall) {
+      if (action.op === 'block') {
+        if (removeManagedBlock(action.path)) {
+          removedSet.add(`${action.path} (managed block)`);
+        }
+      } else if (action.op === 'dir') {
+        if (fs.existsSync(action.path)) {
+          fs.rmSync(action.path, { recursive: true, force: true });
+          removedSet.add(action.path);
+        }
+      } else if (action.op === 'file') {
+        if (fs.existsSync(action.path)) {
+          fs.unlinkSync(action.path);
+          removedSet.add(action.path);
+        }
+      }
     }
   }
 
-  if (targets.includes('claude')) {
-    const claudeRoot = projectDir
-      ? path.join(projectDir, '.claude')
-      : path.join(homeDir, '.claude');
-
-    const claudeMdPath = path.join(claudeRoot, 'CLAUDE.md');
-    if (removeManagedBlock(claudeMdPath)) {
-      removed.push(`${claudeMdPath} (managed block)`);
-    }
-
-    const skillDir = path.join(claudeRoot, 'skills', 'clean-review');
-    if (fs.existsSync(skillDir)) {
-      fs.rmSync(skillDir, { recursive: true, force: true });
-      removed.push(skillDir);
-    }
-
-    const commandPath = path.join(claudeRoot, 'commands', 'review.md');
-    if (fs.existsSync(commandPath)) {
-      fs.unlinkSync(commandPath);
-      removed.push(commandPath);
-    }
-  }
-
-  return { removed };
+  return { removed: [...removedSet] };
 }

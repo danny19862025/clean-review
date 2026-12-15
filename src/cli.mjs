@@ -3,19 +3,22 @@ import path from 'node:path';
 import { scanProject } from './scanner/scanEngine.mjs';
 import { runVerification } from './verifier/verifyRunner.mjs';
 import { installCleanReview, uninstallCleanReview } from './installer/installer.mjs';
+import { ALL_PLATFORM_IDS, PLATFORMS, PLATFORM_BY_FLAG } from './installer/platforms.mjs';
 import { formatReport } from './reporter.mjs';
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
+const PLATFORM_FLAGS_LINE = PLATFORMS.map((p) => p.flag).join(' | ');
 
 const HELP_TEXT = `clean-review v${VERSION}
-Zero-dependency anti-vibe-code scanner, project verifier, and Claude Code / Antigravity review kit.
+Zero-dependency anti-vibe-code scanner, project verifier, and universal AI coding review kit.
 
 Usage:
   clean-review scan [dir] [--diff [ref]] [--staged] [--strict] [--json]
   clean-review verify [dir] [--timeout <sec>] [--json]
   clean-review check [dir] [--diff [ref]] [--staged] [--strict] [--timeout <sec>] [--json]
-  clean-review install [--all | --claude | --antigravity] [--project <dir>] [--no-link]
-  clean-review uninstall [--all | --claude | --antigravity] [--project <dir>]
+  clean-review install [--all | ${PLATFORM_FLAGS_LINE}] [--project <dir>] [--no-link]
+  clean-review uninstall [--all | ${PLATFORM_FLAGS_LINE}] [--project <dir>]
+  clean-review platforms
   clean-review --help | --version
 `;
 
@@ -26,8 +29,7 @@ function parseArgs(argv, cwd) {
     strict: false,
     json: false,
     timeoutSec: 120,
-    claude: false,
-    antigravity: false,
+    platforms: [],
     all: false,
     projectDir: null,
     skipLink: false,
@@ -43,13 +45,13 @@ function parseArgs(argv, cwd) {
     else if (arg === '--staged') flags.staged = true;
     else if (arg === '--strict') flags.strict = true;
     else if (arg === '--json') flags.json = true;
-    else if (arg === '--claude') flags.claude = true;
-    else if (arg === '--antigravity') flags.antigravity = true;
     else if (arg === '--all') flags.all = true;
     else if (arg === '--no-link') flags.skipLink = true;
-    else if (arg.startsWith('--diff=')) {
-      const ref = arg.slice('--diff='.length);
-      flags.diffRef = ref || true;
+    else if (PLATFORM_BY_FLAG.has(arg)) {
+      const id = PLATFORM_BY_FLAG.get(arg);
+      if (!flags.platforms.includes(id)) flags.platforms.push(id);
+    } else if (arg.startsWith('--diff=')) {
+      flags.diffRef = arg.slice('--diff='.length) || true;
     } else if (arg === '--diff') {
       const next = argv[i + 1];
       const looksLikeDir = next && !next.startsWith('-') && fs.existsSync(path.resolve(cwd, next));
@@ -81,13 +83,10 @@ function parseArgs(argv, cwd) {
 }
 
 function resolveInstallTargets(flags) {
-  if (flags.all || (!flags.claude && !flags.antigravity)) {
-    return ['claude', 'antigravity'];
+  if (flags.all || flags.platforms.length === 0) {
+    return ALL_PLATFORM_IDS;
   }
-  const targets = [];
-  if (flags.claude) targets.push('claude');
-  if (flags.antigravity) targets.push('antigravity');
-  return targets;
+  return flags.platforms;
 }
 
 function handleInstall(flags, stdout, stderr) {
@@ -115,7 +114,18 @@ function handleUninstall(flags, stdout) {
   return 0;
 }
 
+function handlePlatforms(stdout) {
+  stdout.write('Supported AI coding platforms:\n');
+  for (const p of PLATFORMS) {
+    stdout.write(`  ${p.flag.padEnd(15)} ${p.label.padEnd(20)} ${p.summary}\n`);
+  }
+  return 0;
+}
+
 async function dispatchCommand(command, target, targetDir, flags, stdout, stderr) {
+  if (command === 'platforms') {
+    return handlePlatforms(stdout);
+  }
   if (command === 'scan') {
     const scan = scanProject(targetDir, { diffRef: flags.diffRef, staged: flags.staged, strict: flags.strict });
     stdout.write(formatReport({ passed: scan.passed, scan }, { json: flags.json }));

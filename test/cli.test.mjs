@@ -124,3 +124,22 @@ test('scan --diff <non-git-dir> does not swallow dir as ref, and install/uninsta
   assert.match(uninstallRes.stderr, /--project/);
 });
 
+test('platforms command lists all 11 supported AI coding platforms and accepts platform flags', (t) => {
+  const projectDir = makeTempDir();
+  t.after(() => fs.rmSync(projectDir, { recursive: true, force: true }));
+
+  const listRes = runBin(['platforms']);
+  assert.equal(listRes.status, 0);
+  for (const flag of ['--claude', '--antigravity', '--codex', '--grok', '--gemini', '--cursor', '--windsurf', '--copilot', '--opencode', '--cline', '--agents']) {
+    assert.ok(listRes.stdout.includes(flag), `Expected platforms output to include ${flag}`);
+  }
+
+  const installRes = runBin(['install', '--codex', '--grok', '--project', projectDir, '--no-link']);
+  assert.equal(installRes.status, 0);
+  assert.ok(fs.existsSync(path.join(projectDir, 'AGENTS.md')));
+  assert.ok(fs.existsSync(path.join(projectDir, '.codex', 'skills', 'clean-review', 'SKILL.md')));
+  assert.ok(fs.existsSync(path.join(projectDir, '.grok', 'GROK.md')));
+  assert.ok(fs.existsSync(path.join(projectDir, '.grok', 'skills', 'clean-review', 'SKILL.md')));
+  assert.equal(fs.existsSync(path.join(projectDir, '.claude', 'CLAUDE.md')), false);
+});
+

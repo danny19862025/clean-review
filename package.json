@@ -1,7 +1,7 @@
 {
   "name": "clean-review",
-  "version": "1.0.0",
-  "description": "Zero-dependency anti-vibe-code scanner, project verifier, and shared Claude Code / Antigravity review kit",
+  "version": "1.1.0",
+  "description": "Zero-dependency anti-vibe-code scanner, project verifier, and universal AI coding review kit for Claude Code, Codex, Grok, Antigravity, Cursor, Windsurf, Copilot, Gemini CLI, OpenCode, and Cline",
   "type": "module",
   "bin": {
     "clean-review": "./bin/clean-review.mjs"
