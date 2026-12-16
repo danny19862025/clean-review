@@ -269,8 +269,18 @@ function initHeadlineTyping() {
   play();
 }
 
+function initCompanion() {
+  const copyBtn = document.getElementById('copy-design-scout');
+  const cmdNode = document.getElementById('design-scout-cmd');
+  if (!copyBtn || !cmdNode) return;
+  copyBtn.addEventListener('click', (event) => {
+    copyText(event.currentTarget, cmdNode.textContent);
+  });
+}
+
 initHeadlineTyping();
 initRevealWorkbench();
 initPlatforms();
 initRules();
 initWorkflow();
+initCompanion();
