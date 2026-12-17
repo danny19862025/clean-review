@@ -822,7 +822,7 @@ code {
   font-size: 13px;
   color: var(--text);
   overflow-x: auto;
-  overflow-wrap: break-word;
+  word-break: break-all;
 }
 
 .copy-btn {
@@ -1070,72 +1070,6 @@ code {
   color: var(--text-secondary);
 }
 
-/* Companion section */
-.companion-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
-}
-
-.companion-copy {
-  min-width: 0;
-}
-
-.companion-copy h2 {
-  margin: 8px 0 12px;
-  font-size: clamp(28px, 3vw, 36px);
-  line-height: 1.15;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
-.companion-cmd {
-  margin: 24px 0;
-}
-
-.companion-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-.companion-card {
-  min-width: 0;
-}
-
-.companion-card a {
-  color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--hairline-strong);
-  transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease);
-}
-
-.companion-card a:hover {
-  color: var(--accent);
-  text-decoration-color: var(--accent);
-}
-
-.companion-specs {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--hairline);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 24px;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.companion-specs strong {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  color: var(--text);
-  margin-right: 4px;
-}
-
 /* Footer */
 .site-footer {
   padding: 32px 0;
@@ -1190,8 +1124,7 @@ code {
 @media (max-width: 960px) {
   .workbench-body,
   .platform-shell,
-  .workflow-layout,
-  .companion-layout {
+  .workflow-layout {
     grid-template-columns: minmax(0, 1fr);
   }
 

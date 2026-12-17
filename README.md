@@ -219,16 +219,6 @@ node bin/clean-review.mjs check --strict
 
 ---
 
-## Companion Tool: DesignScout
-
-Pair CleanReview's code review and test verification with **[DesignScout](https://github.com/danny19862025/design-scout)** (`v1.1.0`) for frontend UI craft across the same 11 AI coding platforms:
-
-- **Live Gallery Scouting (`design-scout scout`):** Targets **11 curated galleries** including **Godly**, **[InstaLanding.ai](https://instalanding.ai)** (`/llms.txt` + `/prompts.json` single-file HTML catalog), **Awwwards**, **SiteInspire**, **Minimal Gallery**, **Mobbin**, **Lapa Ninja**, **Curated.design**, **Land-book**, **Typewolf**, and **Fonts In Use**.
-- **Live DNA Extraction (`design-scout inspect <url>`):** Extracts real fonts, `:root` CSS variables, color polarity, radii, and layout structure with SSRF protection.
-- **Strict UI Slop Audit (`design-scout audit ./src --strict`):** Catches purple-gradient slop, blurred orbs, emoji UI chrome, hype copy, and looping animations.
-
----
-
 ## License
 
 MIT — see [LICENSE](LICENSE).
