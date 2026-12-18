@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CleanReview — Deterministic code review and anti-vibe-code skills</title>
   <meta name="description" content="Zero-dependency bug scanner, real project verifier, and 11-platform agent skill kit for Claude Code, Codex, Grok, Antigravity, Cursor, Windsurf, Copilot, Gemini CLI, OpenCode, and Cline.">
+  <meta name="theme-color" content="#0B0E13">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://danny19862025.github.io/clean-review/">
@@ -17,170 +18,186 @@
   <meta name="twitter:image" content="https://danny19862025.github.io/clean-review/assets/hero-loupe.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header" id="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="CleanReview home">
-        <svg class="brand-mark" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <rect x="2.25" y="2.25" width="15.5" height="15.5" rx="3.75" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M6.5 10.25L8.9 12.65L13.75 7.5" stroke="#E08A3C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M6.5 10.25L8.9 12.65L13.75 7.5" stroke="#E8913F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span>CleanReview</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary">
-        <a href="#reveal">Reveal</a>
+        <a href="#reveal">Review loop</a>
         <a href="#platforms">Platforms</a>
         <a href="#rules">Rules</a>
-        <a href="#workflow">Loop</a>
+        <a href="#workflow">Phases</a>
       </nav>
 
       <div class="header-actions">
         <a class="nav-quiet-link" href="https://github.com/danny19862025/clean-review" target="_blank" rel="noreferrer">GitHub</a>
-        <a class="btn btn-primary btn-sm" href="#platforms">Install</a>
+        <a class="btn btn-outline btn-sm" href="#platforms">Install</a>
       </div>
     </div>
   </header>
 
   <main id="top">
-    <section class="hero">
-      <div class="hero-backdrop" aria-hidden="true">
-        <img
-          src="assets/hero-loupe.jpg"
-          alt="Studio photograph of a matte-black anodized aluminum inspection loupe refracting warm light across a dark drafting surface"
-          width="1600"
-          height="900"
-          fetchpriority="high"
-        >
-        <div class="hero-fade"></div>
-      </div>
+    <!-- Scroll scene: daylight inspection that sinks into the night shift -->
+    <section class="scene" id="scene" aria-label="Introduction">
+      <div class="scene-sticky">
+        <svg class="scene-art" id="scene-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop id="sky-a" offset="0" stop-color="#B9C6D0"/>
+              <stop id="sky-b" offset="0.55" stop-color="#D9E0E5"/>
+              <stop id="sky-c" offset="1" stop-color="#EEF1F2"/>
+            </linearGradient>
+            <radialGradient id="glass" cx="0.38" cy="0.34" r="0.75">
+              <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
+              <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/>
+            </radialGradient>
+          </defs>
+          <rect width="1440" height="900" fill="url(#sky)"/>
+          <g id="lens" class="lens">
+            <circle cx="0" cy="0" r="118" fill="url(#glass)"/>
+            <circle cx="0" cy="0" r="118" fill="none" stroke="#10151C" stroke-width="14"/>
+            <circle cx="0" cy="0" r="98" fill="none" stroke="#10151C" stroke-opacity="0.28" stroke-width="1.5"/>
+            <g id="lens-ticks" stroke="#10151C" stroke-width="1.5" stroke-linecap="round"></g>
+          </g>
+          <g id="layer-back"></g>
+          <g id="layer-mid"></g>
+          <g id="layer-front"></g>
+        </svg>
 
-      <div class="container hero-stage">
-        <div class="hero-copy reveal-enter">
+        <div class="container hero-copy" id="hero-copy">
+          <p class="kicker"><span class="kicker-mark" aria-hidden="true"></span>v1.1.0 · MIT · Node 18 built-ins only</p>
           <h1 class="hero-headline" id="hero-headline" aria-label="Code review that runs the build" title="Click to replay">
-            <span class="headline-ghost" aria-hidden="true">Code review that runs the build</span>
-            <span class="headline-typed" aria-hidden="true"><span id="typed-headline">Code review that runs the build</span><span class="typing-caret" id="typing-caret"></span></span>
+            <span class="headline-chars" id="headline-chars" aria-hidden="true">Code review that runs the build</span>
           </h1>
-          <p class="hero-subhead">Catch security flaws, strip AI boilerplate, and re-run typecheck and tests across eleven coding agents with zero external dependencies</p>
+          <p class="hero-subhead">Catch security flaws, strip AI boilerplate, and re-run typecheck and tests across eleven coding agents with zero external dependencies.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#platforms">Install for your agent</a>
-            <a class="btn btn-secondary" href="https://github.com/danny19862025/clean-review" target="_blank" rel="noreferrer">Read source on GitHub</a>
+            <a class="btn btn-ink" href="#platforms">Install for your agent</a>
+            <a class="btn btn-ghost" href="#reveal">Watch a review pass</a>
           </div>
         </div>
 
-        <section id="reveal" class="workbench reveal-enter" aria-label="Interactive CleanReview reveal">
-          <div class="window-chrome">
-            <div class="window-left">
-              <div class="window-dots" aria-hidden="true">
-                <span></span>
-                <span></span>
-                <span></span>
-              </div>
-              <span class="window-title">clean-review check --diff --strict</span>
-            </div>
+        <div class="scene-caption" id="scene-caption">
+          <p>Lint passing is not a review. CleanReview flags the diff, fixes only what it can prove, then runs <code>tsc</code> and your tests before it says green.</p>
+        </div>
+      </div>
+    </section>
 
-            <div class="reveal-controls" role="group" aria-label="Inspect review passes">
-              <button type="button" class="seg-btn is-active" data-pass="0">Before</button>
-              <button type="button" class="seg-btn" data-pass="1">Pass 1</button>
-              <button type="button" class="seg-btn" data-pass="2">After</button>
-              <button type="button" class="play-btn" id="replay-reveal">Replay loop</button>
-            </div>
+    <!-- Pinned review loop: scroll drives Before, Pass 1, After -->
+    <section id="reveal" class="loop" aria-label="Interactive CleanReview reveal">
+      <div class="loop-sticky">
+        <div class="container">
+          <div class="loop-head">
+            <ol class="loop-steps" id="loop-steps">
+              <li class="loop-step is-active" data-step="0"><span class="step-idx">Before</span><span class="step-text">Five findings, two failing checks</span></li>
+              <li class="loop-step" data-step="1"><span class="step-idx">Pass 1</span><span class="step-text">Confirmed issues fixed, tsc still red</span></li>
+              <li class="loop-step" data-step="2"><span class="step-idx">After</span><span class="step-text">Zero findings, strict gate passes</span></li>
+            </ol>
+            <div class="loop-rail" aria-hidden="true"><span id="loop-rail-fill"></span></div>
           </div>
 
-          <div class="workbench-body">
-            <div class="code-pane">
-              <div class="pane-bar">
-                <span class="mono-meta">src/auth/session.ts</span>
-                <span class="mono-meta" id="diff-status">5 findings flagged</span>
+          <div class="workbench">
+            <div class="window-chrome">
+              <div class="window-left">
+                <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="window-title">clean-review check --diff --strict</span>
               </div>
-              <div class="code-lines" id="code-lines" role="region" aria-live="polite"></div>
+
+              <div class="reveal-controls" role="group" aria-label="Inspect review passes">
+                <button type="button" class="seg-btn is-active" data-pass="0">Before</button>
+                <button type="button" class="seg-btn" data-pass="1">Pass 1</button>
+                <button type="button" class="seg-btn" data-pass="2">After</button>
+                <button type="button" class="play-btn" id="replay-reveal">Replay loop</button>
+              </div>
             </div>
 
-            <aside class="telemetry-pane" aria-label="Gate telemetry">
-              <div class="score-block">
-                <span class="meta-label">Scan score</span>
-                <div class="score-row">
-                  <span class="score-value tabular" id="score-value">54</span>
-                  <span class="score-max tabular">/ 100</span>
-                  <span class="gate-state is-fail" id="gate-state">Fail</span>
+            <div class="workbench-body">
+              <div class="code-pane">
+                <div class="pane-bar">
+                  <span class="mono-meta">src/auth/session.ts</span>
+                  <span class="mono-meta" id="diff-status">5 findings flagged</span>
                 </div>
-                <div class="score-bar" aria-hidden="true">
-                  <div class="score-fill" id="score-fill"></div>
-                </div>
+                <div class="code-lines" id="code-lines" role="region" aria-live="polite" aria-label="Reviewed file"></div>
               </div>
 
-              <div class="severity-grid">
-                <div class="sev-cell">
-                  <span class="meta-label">Critical</span>
-                  <span class="sev-num tabular" id="count-critical">0</span>
+              <aside class="telemetry-pane" aria-label="Gate telemetry">
+                <div class="score-block">
+                  <span class="meta-label">Scan score</span>
+                  <div class="score-row">
+                    <span class="score-value tabular" id="score-value">54</span>
+                    <span class="score-max tabular">/ 100</span>
+                    <span class="gate-state is-fail" id="gate-state">Fail</span>
+                  </div>
+                  <div class="score-bar" aria-hidden="true"><div class="score-fill" id="score-fill"></div></div>
                 </div>
-                <div class="sev-cell">
-                  <span class="meta-label">High</span>
-                  <span class="sev-num tabular" id="count-high">2</span>
-                </div>
-                <div class="sev-cell">
-                  <span class="meta-label">Medium</span>
-                  <span class="sev-num tabular" id="count-medium">2</span>
-                </div>
-                <div class="sev-cell">
-                  <span class="meta-label">Low</span>
-                  <span class="sev-num tabular" id="count-low">1</span>
-                </div>
-              </div>
 
-              <div class="verify-block">
-                <span class="meta-label">Verification gate</span>
-                <ul class="verify-list" id="verify-list"></ul>
-              </div>
+                <div class="severity-grid">
+                  <div class="sev-cell"><span class="meta-label">Critical</span><span class="sev-num tabular" id="count-critical">0</span></div>
+                  <div class="sev-cell"><span class="meta-label">High</span><span class="sev-num tabular" id="count-high">2</span></div>
+                  <div class="sev-cell"><span class="meta-label">Medium</span><span class="sev-num tabular" id="count-medium">2</span></div>
+                  <div class="sev-cell"><span class="meta-label">Low</span><span class="sev-num tabular" id="count-low">1</span></div>
+                </div>
 
-              <div class="findings-block">
-                <span class="meta-label">Active findings</span>
-                <ul class="finding-list" id="finding-list"></ul>
-              </div>
-            </aside>
+                <div class="verify-block">
+                  <span class="meta-label">Verification gate</span>
+                  <ul class="verify-list" id="verify-list"></ul>
+                </div>
+
+                <div class="findings-block">
+                  <span class="meta-label">Active findings</span>
+                  <ul class="finding-list" id="finding-list"></ul>
+                </div>
+              </aside>
+            </div>
           </div>
-        </section>
+        </div>
       </div>
     </section>
 
     <section class="facts-band" aria-label="Key project specifications">
-      <div class="container">
-        <div class="facts-grid">
-          <div class="fact-item">
-            <span class="fact-label">Dependencies</span>
-            <span class="fact-figure tabular">0</span>
-            <span class="fact-note">Pure Node.js 18 built-ins</span>
-          </div>
-          <div class="fact-item">
-            <span class="fact-label">Coding platforms</span>
-            <span class="fact-figure tabular">11</span>
-            <span class="fact-note">Global and project install targets</span>
-          </div>
-          <div class="fact-item">
-            <span class="fact-label">Built-in scan rules</span>
-            <span class="fact-figure tabular">14</span>
-            <span class="fact-note">Security and anti-vibe-code checks</span>
-          </div>
-          <div class="fact-item">
-            <span class="fact-label">External API keys</span>
-            <span class="fact-figure tabular">0</span>
-            <span class="fact-note">Runs offline in your terminal</span>
-          </div>
+      <div class="container facts-grid">
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">0</span>
+          <span class="fact-label">Dependencies</span>
+          <span class="fact-note">Pure Node.js 18 built-ins</span>
+        </div>
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">11</span>
+          <span class="fact-label">Coding platforms</span>
+          <span class="fact-note">Global and project install targets</span>
+        </div>
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">14</span>
+          <span class="fact-label">Built-in scan rules</span>
+          <span class="fact-note">Security and anti-vibe-code checks</span>
+        </div>
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">0</span>
+          <span class="fact-label">External API keys</span>
+          <span class="fact-note">Runs offline in your terminal</span>
         </div>
       </div>
     </section>
 
     <section id="platforms" class="section">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
+          <p class="eyebrow">Install</p>
           <h2>One installer for eleven coding agents</h2>
-          <p class="section-lead">Install always-on engineering rules and the five-phase review skill globally or inside a shared repository without overwriting existing notes</p>
+          <p class="section-lead">Install always-on engineering rules and the five-phase review skill globally or inside a shared repository without overwriting existing notes.</p>
         </div>
 
-        <div class="platform-shell">
+        <div class="platform-shell reveal">
           <div class="platform-rail" id="platform-rail" role="tablist" aria-label="Supported AI coding platforms"></div>
 
           <div class="platform-detail" id="platform-detail" role="tabpanel">
@@ -228,10 +245,11 @@
 
     <section id="rules" class="section">
       <div class="container">
-        <div class="section-head section-head-row">
+        <div class="section-head section-head-row reveal">
           <div>
+            <p class="eyebrow">Scanner</p>
             <h2>Fourteen deterministic scan rules</h2>
-            <p class="section-lead">First-class checks for JavaScript, TypeScript, and Python with inline rule-specific suppressions when an exception is intentional</p>
+            <p class="section-lead">First-class checks for JavaScript, TypeScript, and Python with inline rule-specific suppressions when an exception is intentional.</p>
           </div>
           <div class="rule-filters" id="rule-filters" role="group" aria-label="Filter rules by severity">
             <button type="button" class="seg-btn is-active" data-severity="ALL">All (14)</button>
@@ -242,7 +260,7 @@
           </div>
         </div>
 
-        <div class="rules-table-wrap">
+        <div class="rules-table-wrap reveal">
           <table class="rules-table">
             <thead>
               <tr>
@@ -259,14 +277,13 @@
     </section>
 
     <section id="workflow" class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2>Five phases, capped at three passes</h2>
-          <p class="section-lead">Every review starts with deterministic facts, edits only confirmed issues, and refuses to report green until real project checks pass</p>
-        </div>
-
-        <div class="workflow-layout">
-          <ol class="phase-list" id="phase-list"></ol>
+      <div class="container workflow-layout">
+        <div class="workflow-side">
+          <div class="section-head">
+            <p class="eyebrow">Review skill</p>
+            <h2>Five phases, capped at three passes</h2>
+            <p class="section-lead">Every review starts with deterministic facts, edits only confirmed issues, and refuses to report green until real project checks pass.</p>
+          </div>
 
           <div class="verify-card">
             <div class="verify-card-head">
@@ -294,6 +311,24 @@
             </dl>
           </div>
         </div>
+
+        <div class="timeline" id="timeline">
+          <div class="timeline-rail" aria-hidden="true"><span id="timeline-fill"></span></div>
+          <ol class="phase-list" id="phase-list"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" aria-label="Get started">
+      <img class="cta-photo" src="assets/hero-loupe.jpg" alt="" width="1600" height="900" loading="lazy">
+      <div class="container cta-inner reveal">
+        <h2>Run it on your next diff</h2>
+        <p class="section-lead">Clone the repository, install for every agent you use, and type <code>/review</code> after your next change.</p>
+        <div class="cta-cmd">
+          <code>node bin/clean-review.mjs install</code>
+          <button type="button" class="copy-btn" id="copy-cta-cmd">Copy</button>
+        </div>
+        <a class="btn btn-light" href="https://github.com/danny19862025/clean-review" target="_blank" rel="noreferrer">Read source on GitHub</a>
       </div>
     </section>
   </main>
