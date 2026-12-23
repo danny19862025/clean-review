@@ -1,5 +1,6 @@
 import { PLATFORMS_DATA, REVEAL_PASSES, RULES_DATA, WORKFLOW_PHASES } from './data.js';
-import { clamp01, clearNode, el, reducedMotion } from './dom.js';
+import { clamp01, clearNode, copyText, el, reducedMotion } from './dom.js';
+import { initReviewSections } from './review.js';
 import { initScene } from './scene.js';
 
 /* ---------- Reveal workbench ---------- */
@@ -206,21 +207,6 @@ function initHeadlineTyping() {
 
 /* ---------- Platforms ---------- */
 
-function copyText(button, text) {
-  if (!navigator.clipboard) return;
-  const prev = button.textContent;
-  navigator.clipboard.writeText(text).then(
-    () => {
-      button.textContent = 'Copied';
-      setTimeout(() => { button.textContent = prev; }, 1400);
-    },
-    () => {
-      button.textContent = 'Select manually';
-      setTimeout(() => { button.textContent = prev; }, 1600);
-    }
-  );
-}
-
 function initPlatforms() {
   const rail = document.getElementById('platform-rail');
   let activeId = PLATFORMS_DATA[0].id;
@@ -382,6 +368,7 @@ function initReveals() {
 initHeadlineTyping();
 const updateScene = initScene();
 const updateLoop = initRevealWorkbench();
+initReviewSections();
 initPlatforms();
 initRules();
 const updateTimeline = initWorkflow();

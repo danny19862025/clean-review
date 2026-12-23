@@ -13,3 +13,18 @@ export function el(tag, className, text) {
 export function clearNode(node) {
   while (node.firstChild) node.removeChild(node.firstChild);
 }
+
+export function copyText(button, text) {
+  if (!navigator.clipboard) return;
+  const prev = button.textContent;
+  navigator.clipboard.writeText(text).then(
+    () => {
+      button.textContent = 'Copied';
+      setTimeout(() => { button.textContent = prev; }, 1400);
+    },
+    () => {
+      button.textContent = 'Select manually';
+      setTimeout(() => { button.textContent = prev; }, 1600);
+    }
+  );
+}

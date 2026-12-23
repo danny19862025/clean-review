@@ -35,8 +35,10 @@
 
       <nav class="nav-links" aria-label="Primary">
         <a href="#reveal">Review loop</a>
+        <a href="#report">Report</a>
         <a href="#platforms">Platforms</a>
         <a href="#rules">Rules</a>
+        <a href="#settings">Settings</a>
         <a href="#workflow">Phases</a>
       </nav>
 
@@ -80,7 +82,7 @@
           <h1 class="hero-headline" id="hero-headline" aria-label="Code review that runs the build" title="Click to replay">
             <span class="headline-chars" id="headline-chars" aria-hidden="true">Code review that runs the build</span>
           </h1>
-          <p class="hero-subhead">Catch security flaws, strip AI boilerplate, and re-run typecheck and tests across eleven coding agents with zero external dependencies.</p>
+          <p class="hero-subhead">Reviews your changes with the coding agent you already use, rejects findings that miss the diff, then runs your typecheck and tests. No API key.</p>
           <div class="hero-actions">
             <a class="btn btn-ink" href="#platforms">Install for your agent</a>
             <a class="btn btn-ghost" href="#reveal">Watch a review pass</a>
@@ -189,6 +191,66 @@
       </div>
     </section>
 
+    <section id="report" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Review report</p>
+          <h2>Findings have to point at your diff</h2>
+          <p class="section-lead">Your agent gets the changed code, the scan results, and your project rules. CleanReview checks where each finding points and rejects any that land outside the change.</p>
+        </div>
+
+        <div class="workbench reveal">
+          <div class="window-chrome">
+            <div class="window-left">
+              <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="window-title">clean-review review --report</span>
+            </div>
+            <span class="mono-meta" id="report-effort"></span>
+          </div>
+
+          <div class="workbench-body report-body">
+            <div class="code-pane">
+              <div class="pane-bar">
+                <span class="mono-meta">src/api/orders.ts</span>
+                <span class="mono-meta">Your change</span>
+              </div>
+              <div class="code-lines report-diff" id="review-diff"></div>
+              <div class="report-block">
+                <h3 class="meta-label">Summary</h3>
+                <p id="report-summary"></p>
+              </div>
+              <div class="report-block">
+                <h3 class="meta-label">Walkthrough</h3>
+                <ul class="report-files" id="report-files"></ul>
+              </div>
+              <div class="report-rejected">
+                <span class="meta-label">Rejected finding</span>
+                <p id="report-rejected-title"></p>
+                <code class="mono-meta" id="report-rejected-reason"></code>
+              </div>
+            </div>
+
+            <div class="report-pane">
+              <article class="report-finding">
+                <span class="sev-dot sev-critical" id="report-severity"></span>
+                <h3 id="report-title"></h3>
+                <code class="mono-meta" id="report-location"></code>
+                <p id="report-detail"></p>
+                <p><strong>Fix:</strong> <span id="report-fix"></span></p>
+                <div class="prompt-box">
+                  <div class="cmd-meta">
+                    <span class="meta-label">Fix prompt for your agent</span>
+                    <button type="button" class="copy-btn" id="copy-prompt" aria-label="Copy fix prompt">Copy</button>
+                  </div>
+                  <pre id="report-prompt"></pre>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="platforms" class="section">
       <div class="container">
         <div class="section-head reveal">
@@ -272,6 +334,46 @@
             </thead>
             <tbody id="rules-tbody"></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Project settings</p>
+          <h2>Teach it your project once</h2>
+          <p class="section-lead">Settings and learnings are plain files in your repository, so the whole team shares them.</p>
+        </div>
+
+        <div class="settings-grid reveal">
+          <div class="settings-panel">
+            <h3>Your rules</h3>
+            <p>Skip generated code, change how serious a rule is, tell the agent what matters in a folder, or add a check of your own.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta">
+                <span class="mono-meta">.clean-review/config.json</span>
+                <button type="button" class="copy-btn" id="copy-config" aria-label="Copy example settings">Copy</button>
+              </div>
+              <pre id="config-example" tabindex="0" aria-label="Example settings"></pre>
+            </div>
+          </div>
+
+          <div class="settings-panel">
+            <h3>Your exceptions</h3>
+            <p>When a finding is fine, save the reason. It is not raised again in that folder, and the count stays visible so nothing disappears quietly.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta">
+                <span class="mono-meta">Save a learning</span>
+                <button type="button" class="copy-btn" id="copy-learn" aria-label="Copy learn command">Copy</button>
+              </div>
+              <pre class="is-wrapped" id="learn-command"></pre>
+            </div>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">Next scan</span></div>
+              <pre class="is-wrapped" id="learn-note"></pre>
+            </div>
+          </div>
         </div>
       </div>
     </section>
