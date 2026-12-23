@@ -266,4 +266,12 @@ test('ignores trailing comments, template literals, and block comments while cat
   assert.ok(scanFileContent('app/sub.py', multilineSubprocess).some((f) => f.ruleId === 'command-injection'));
 });
 
+test('backup files are checked for secrets but not for size or style', () => {
+  const huge = '{}\n'.repeat(460);
+  assert.deepEqual(scanFileContent('state.json.bak', huge), []);
+  assert.deepEqual(scanFileContent('app.js.orig', huge), []);
 
+  const fakeAws = ['AKIA', '1234567890ABCDEF'].join('');
+  const findings = scanFileContent('config.js.bak', `key = "${fakeAws}"`);
+  assert.deepEqual(findings.map((f) => f.ruleId), ['hardcoded-secret']);
+});
