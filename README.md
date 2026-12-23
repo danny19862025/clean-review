@@ -209,7 +209,7 @@ CleanReview provides first-class scanning for **JavaScript / TypeScript** (inclu
 | `ai-filler-comment` | Anti-Vibe | `MEDIUM` | Narrating comments (`// Import ...`, `# Helper function to ...`) and ASCII divider banners (`// ========`) *(comments that give a reason are kept)* |
 | `emoji-in-code` | Anti-Vibe | `MEDIUM` | Decorative emojis in source comments or log calls *(ignores JSX text, Markdown, and tests)* |
 | `oversized-function` | Anti-Vibe | `MEDIUM` | JS/TS or Python functions longer than 90 lines |
-| `oversized-file` | Anti-Vibe | `MEDIUM` | Source files longer than 450 lines |
+| `oversized-file` | Anti-Vibe | `MEDIUM` | Source files longer than 450 lines *(ignores data files and `.bak`/`.orig` backups)* |
 | `debug-leftover` | Anti-Vibe | `LOW` | `debugger`, `breakpoint()`, stray `console.log(` / `print(` *(exempts CLI entrypoints & tests)* |
 
 ### Inline Suppressions

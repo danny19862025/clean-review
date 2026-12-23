@@ -20,7 +20,7 @@ const JS_EXTS = new Set(['.js', '.mjs', '.cjs', '.jsx']);
 const TS_EXTS = new Set(['.ts', '.tsx', '.mts', '.cts']);
 const PY_EXTS = new Set(['.py']);
 const COMPONENT_EXTS = new Set(['.vue', '.svelte']);
-const DOC_OR_DATA_EXTS = new Set(['.md', '.mdx', '.txt', '.json', '.yaml', '.yml', '.toml', '.xml', '.html', '.css', '.scss']);
+const DOC_OR_DATA_EXTS = new Set(['.md', '.mdx', '.txt', '.json', '.yaml', '.yml', '.toml', '.xml', '.html', '.css', '.scss', '.bak', '.orig']);
 
 const EMOJI_RE = /\p{Extended_Pictographic}/u;
 
