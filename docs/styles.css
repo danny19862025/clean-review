@@ -1357,6 +1357,161 @@ h3 {
   color: var(--text);
 }
 
+/* ---------- Review report ---------- */
+
+.report-body {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+
+.report-body .code-pane {
+  display: flex;
+  flex-direction: column;
+}
+
+.report-diff,
+.report-pane pre,
+.settings-panel pre {
+  font-variant-ligatures: none;
+}
+
+.report-diff {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.report-block {
+  padding: 18px 18px 0;
+}
+
+.report-block p,
+.report-finding p,
+.report-rejected p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.report-files {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report-file-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.report-files code,
+.report-pane code,
+.report-rejected code {
+  overflow-wrap: anywhere;
+}
+
+.report-files p {
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.report-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.report-finding {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 22px;
+}
+
+.report-finding h3 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.report-finding strong {
+  font-weight: 500;
+}
+
+.prompt-box {
+  width: 100%;
+  margin-top: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--night);
+}
+
+.prompt-box pre,
+.settings-panel pre {
+  margin: 0;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.prompt-box pre {
+  white-space: pre-wrap;
+  color: var(--muted);
+}
+
+.report-rejected {
+  margin-top: 22px;
+  padding: 18px 18px 22px;
+  border-top: 1px solid var(--line);
+}
+
+.report-rejected p {
+  text-decoration: line-through;
+  text-decoration-color: var(--faint);
+}
+
+/* ---------- Project settings ---------- */
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px;
+}
+
+.settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.settings-panel h3 {
+  font-size: 24px;
+}
+
+.settings-panel > p {
+  max-width: 52ch;
+  margin: -8px 0 4px;
+  color: var(--muted);
+}
+
+.settings-panel pre {
+  color-scheme: dark;
+}
+
+.settings-panel .keep-together {
+  white-space: nowrap;
+}
+
+.settings-panel pre.is-wrapped {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Reveal on scroll ---------- */
 
 .js .reveal {
@@ -1407,6 +1562,10 @@ h3 {
 
   .workflow-side {
     position: static;
+  }
+
+  .report-body {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .timeline {
@@ -1470,6 +1629,15 @@ h3 {
   .all-platforms-bar {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .report-diff .line-code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .loop-steps {
