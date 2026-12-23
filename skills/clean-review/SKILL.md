@@ -8,51 +8,59 @@ description: >-
 
 # CleanReview — CodeRabbit-Style Review & Fix-Rerun Loop
 
-Use this workflow to audit a project or git diff for real bugs and AI-looking ("vibe code") smells, fix confirmed issues cleanly, and re-run verification until everything passes.
+Use this workflow to review a change (or a whole project) for real bugs and AI-looking ("vibe code") smells, fix confirmed issues cleanly, and re-run verification until everything passes.
 
 ## Phase 1: Determine Scope & Mode
-1. Check whether the user wants:
-   - **Diff review (default in a git repo with changes):** inspect `git status` and `git diff` (staged + unstaged).
-   - **Full project review:** when the user asks to check the whole project or there is no git diff.
+1. Pick the scope:
+   - **Uncommitted changes (default):** no flag.
+   - **A branch or pull request:** `--diff=main` (use the branch it will merge into).
+   - **Staged changes only:** `--staged`.
+   - **Full project:** only when the user asks to check everything. Run `clean-review check --strict`, audit the files by hand using the list in Phase 3, skip the `review` commands, and continue at Phase 4.
 2. Check whether the user asked for **report-only** ("just review, don't edit"). Default is **review + fix + re-run**.
 
-## Phase 2: Run the Deterministic Gate
-Run the local zero-API-key checker first to capture real static findings and real typecheck/lint/build/test results:
-- For recent changes in a git repo:
-  ```bash
-  clean-review check --diff --strict
-  ```
-- For a full project scan:
-  ```bash
-  clean-review check --strict
-  ```
+## Phase 2: Prepare the Review
+```bash
+clean-review review            # add --diff=main or --staged to match the scope
+```
+This writes `.clean-review/local/packet.md` with the changed lines, scan results, project rules, and learnings. Read the whole packet, in parts if it is long. If there is nothing to review, tell the user and stop.
 
-Read the full output before touching any files.
-
-## Phase 3: Deep CodeRabbit-Style Audit
-Read the changed or flagged files in full surrounding context and hunt for high-confidence real issues that static checks miss:
-- **Bugs & Logic:** null/undefined dereferences, off-by-one errors, inverted conditions, stale closures/state desync, unhandled promise rejections, race conditions, resource leaks.
-- **Security:** injection (SQL/NoSQL/command/XSS), auth/authorization bypass, permissive CORS with credentials, path traversal, unvalidated external input, leaked secrets.
-- **Anti-Vibe-Code Cleanup:** unnecessary wrapper layers, duplicated blocks, narrating filler comments, decorative banners/emojis in logs, dead code, overly broad `any` casts, inconsistent style vs the rest of the repo.
-
-**Strict signal rule:** Only report or fix concrete issues backed by exact `file:line` evidence and real impact. Skip speculative guesses and trivial formatting nitpicks.
+## Phase 3: Review and Report (Do Not Edit Code Yet)
+1. Follow the instructions in the packet. Read the changed files and their callers in full context, looking for:
+   - **Bugs & Logic:** null dereferences, off-by-one errors, inverted conditions, stale state, unhandled rejections, races, resource leaks.
+   - **Security:** injection, auth bypass, path traversal, unvalidated input, leaked secrets.
+   - **Removed behaviour and broken contracts:** deleted checks, callers or types that no longer match.
+   - **Anti-vibe-code:** needless wrappers, duplicated blocks, dead code, inconsistent style vs the rest of the repo.
+2. Report only problems you confirmed in the code, each on a changed line. Never invent a finding to fill the list.
+3. Write `.clean-review/local/findings.json` in the format the packet shows, then run:
+   ```bash
+   clean-review review --report
+   ```
+4. If findings were rejected, correct the file or line if the problem is real, otherwise drop it, and run the report again.
 
 ## Phase 4: Fix & De-Slop (Skip if Report-Only)
-1. Fix confirmed bugs cleanly with minimal, idiomatic edits matching the repo's conventions.
+1. Fix confirmed bugs with minimal, idiomatic edits matching the repo's conventions.
 2. Clean up flagged AI-slop smells so the code reads like disciplined human-authored engineering.
 3. Add or update unit tests when fixing non-trivial logic bugs.
-4. Only use `// clean-review-ignore-next-line <rule-id>` (or `# ...` in Python) for rare, genuinely intentional exceptions.
+4. When the **user** says a finding is acceptable, save the reason so it is not raised again. Never do this on your own to get a pass:
+   ```bash
+   clean-review learn --rule <rule-id> --path "src/legacy/**" --reason "Why this is fine"
+   ```
+   For general guidance without muting a rule, leave out `--rule`. For one line, use `// clean-review-ignore-next-line <rule-id>` (or `# ...` in Python).
 
 ## Phase 5: Re-Run & Verify Loop (Max 3 Passes)
-1. Re-run the exact same `clean-review check --strict` command (with `--diff` if diff-scoped).
-2. If any test, build, typecheck, linter, or `CRITICAL`/`HIGH`/`MEDIUM` scan rule fails:
-   - Diagnose the root cause (never weaken tests or suppress real bugs to force green).
-   - Apply the fix and re-run, up to **3 passes total**.
-3. If still blocked after 3 passes, stop and report the exact failing output and blocker clearly.
+1. Run the project's real checks with the same scope as the review:
+   ```bash
+   clean-review check --diff --strict        # uncommitted changes
+   clean-review check --diff=main --strict   # a branch
+   clean-review check --strict               # full project
+   ```
+2. If any test, build, typecheck, linter, or `CRITICAL`/`HIGH`/`MEDIUM` scan rule fails, diagnose the root cause (never weaken tests or suppress real bugs to force green), fix it, and re-run, up to **3 passes total**.
+3. `Verify: NOT RUN` means nothing was tested. Say so instead of reporting a pass.
+4. If still blocked after 3 passes, stop and report the exact failing output and blocker clearly.
 
 ## Final Output Format
-Present a concise CodeRabbit-style summary:
+- **Summary and walkthrough** of the change, from `.clean-review/local/report.md`
 - **Bugs Found & Fixed** (with `file:line` and root cause)
 - **AI-Slop / Code Quality Cleaned**
-- **Verification Results** (exact scan score + every build/lint/typecheck/test command run and pass/fail status)
-- **Remaining Items** (anything requiring user decision or manual action)
+- **Verification Results** (exact scan score + every command run and its pass/fail status)
+- **Remaining Items** (anything requiring user decision, plus findings muted by learnings)

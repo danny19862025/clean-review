@@ -268,11 +268,16 @@ export const RULES_DATA = [
   { id: 'hardcoded-secret', severity: 'CRITICAL', category: 'Security', scope: 'AWS, Stripe, GitHub, AI provider, Google keys, private keys, JWTs, DB URLs with passwords' },
   { id: 'unsafe-eval', severity: 'CRITICAL', category: 'Security', scope: 'eval(), new Function(), and Python eval() or exec() calls' },
   { id: 'command-injection', severity: 'CRITICAL', category: 'Security', scope: 'exec or execSync with template interpolation; Python subprocess shell=True or os.system' },
+  { id: 'sql-injection', severity: 'HIGH', category: 'Security', scope: 'query, execute, and raw calls whose SQL text is built from interpolated values' },
+  { id: 'tls-verification-disabled', severity: 'HIGH', category: 'Security', scope: 'rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED=0, and Python verify=False' },
+  { id: 'unsafe-yaml-load', severity: 'HIGH', category: 'Security', scope: 'Python yaml.load without a safe loader' },
   { id: 'hardcoded-fallback-secret', severity: 'HIGH', category: 'Security', scope: 'process.env.*SECRET* fallback literals and Python os.getenv default secrets' },
   { id: 'unsafe-dom-xss', severity: 'HIGH', category: 'Security', scope: 'dangerouslySetInnerHTML, .innerHTML assignments, and document.write' },
   { id: 'permissive-cors', severity: 'HIGH', category: 'Security', scope: 'Wildcard origin combined with credentials: true' },
   { id: 'placeholder-stub', severity: 'HIGH', category: 'Anti-vibe', scope: 'TODO: implement, FIXME, NotImplementedError, and todo!() stubs' },
   { id: 'empty-catch', severity: 'HIGH', category: 'Bug', scope: 'Single-line and multi-line empty catch blocks and Python except: pass' },
+  { id: 'async-foreach', severity: 'MEDIUM', category: 'Bug', scope: 'forEach with an async callback, which is never awaited' },
+  { id: 'mutable-default-arg', severity: 'MEDIUM', category: 'Bug', scope: 'Python default arguments such as [] or {} that are shared between calls' },
   { id: 'type-escape-hatch', severity: 'MEDIUM', category: 'Anti-vibe', scope: 'TypeScript : any, as any, @ts-ignore, @ts-nocheck, and bare eslint-disable' },
   { id: 'ai-filler-comment', severity: 'MEDIUM', category: 'Anti-vibe', scope: 'Narrating comments and decorative ASCII divider banners' },
   { id: 'emoji-in-code', severity: 'MEDIUM', category: 'Anti-vibe', scope: 'Decorative emojis in source comments or log calls (exempts JSX, Markdown, tests)' },
@@ -282,9 +287,9 @@ export const RULES_DATA = [
 ];
 
 export const WORKFLOW_PHASES = [
-  { step: '01', title: 'Scope the change', desc: 'Defaults to git diff (staged and unstaged) or switches to full repository audit when requested.' },
-  { step: '02', title: 'Run the deterministic gate', desc: 'Executes static rules and real project typecheck, lint, build, and tests before touching a single line.' },
-  { step: '03', title: 'Audit surrounding context', desc: 'Inspects flagged files in full context for null dereferences, race conditions, security flaws, and AI filler.' },
+  { step: '01', title: 'Scope the change', desc: 'Defaults to uncommitted changes, or takes a branch, staged files, or the full repository when requested.' },
+  { step: '02', title: 'Prepare the packet', desc: 'Collects the changed lines, scan results, project rules, and learnings into one file for your agent.' },
+  { step: '03', title: 'Review and report', desc: 'Your agent reviews the change in context. Findings that do not point at a changed line are rejected.' },
   { step: '04', title: 'Fix and clean minimally', desc: 'Applies idiomatic edits matching repository conventions and adds unit tests for non-trivial bug fixes.' },
-  { step: '05', title: 'Re-run until green', desc: 'Repeats the exact strict check command up to three passes, reporting real blockers if anything remains failing.' },
+  { step: '05', title: 'Re-run until green', desc: 'Runs static rules and real project checks for up to three passes, reporting real blockers if anything remains failing.' },
 ];

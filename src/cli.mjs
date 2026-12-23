@@ -5,8 +5,10 @@ import { runVerification } from './verifier/verifyRunner.mjs';
 import { installCleanReview, uninstallCleanReview } from './installer/installer.mjs';
 import { ALL_PLATFORM_IDS, PLATFORMS, PLATFORM_BY_FLAG } from './installer/platforms.mjs';
 import { formatReport } from './reporter.mjs';
+import { handleLearn } from './project/learnCommand.mjs';
+import { prepareReview, reportReview } from './review/reviewCommand.mjs';
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const PLATFORM_FLAGS_LINE = PLATFORMS.map((p) => p.flag).join(' | ');
 
 const HELP_TEXT = `clean-review v${VERSION}
@@ -16,11 +18,24 @@ Usage:
   clean-review scan [dir] [--diff [ref]] [--staged] [--strict] [--json]
   clean-review verify [dir] [--timeout <sec>] [--json]
   clean-review check [dir] [--diff [ref]] [--staged] [--strict] [--timeout <sec>] [--json]
+  clean-review review [dir] [--diff [ref]] [--staged]
+  clean-review review [dir] --report [--strict] [--json]
+  clean-review learn [dir] --reason <text> [--path <glob>] [--rule <id> [--match <text>]]
+  clean-review learn [dir] --list | --remove <id>
   clean-review install [--all | ${PLATFORM_FLAGS_LINE}] [--project <dir>] [--no-link]
   clean-review uninstall [--all | ${PLATFORM_FLAGS_LINE}] [--project <dir>]
   clean-review platforms
   clean-review --help | --version
 `;
+
+const VALUE_FLAGS = new Map([
+  ['--project', 'projectDir'],
+  ['--rule', 'rule'],
+  ['--path', 'path'],
+  ['--match', 'match'],
+  ['--reason', 'reason'],
+  ['--remove', 'remove'],
+]);
 
 function parseArgs(argv, cwd) {
   const flags = {
@@ -33,6 +48,8 @@ function parseArgs(argv, cwd) {
     all: false,
     projectDir: null,
     skipLink: false,
+    report: false,
+    list: false,
     help: false,
     version: false,
   };
@@ -46,6 +63,8 @@ function parseArgs(argv, cwd) {
     else if (arg === '--strict') flags.strict = true;
     else if (arg === '--json') flags.json = true;
     else if (arg === '--all') flags.all = true;
+    else if (arg === '--report') flags.report = true;
+    else if (arg === '--list') flags.list = true;
     else if (arg === '--no-link') flags.skipLink = true;
     else if (PLATFORM_BY_FLAG.has(arg)) {
       const id = PLATFORM_BY_FLAG.get(arg);
@@ -68,10 +87,11 @@ function parseArgs(argv, cwd) {
         return { error: '--timeout requires a positive number of seconds.' };
       }
       flags.timeoutSec = val;
-    } else if (arg === '--project' || arg.startsWith('--project=')) {
-      const val = arg.startsWith('--project=') ? arg.slice('--project='.length) : argv[++i];
-      if (!val) return { error: '--project requires a directory path.' };
-      flags.projectDir = val;
+    } else if (VALUE_FLAGS.has(arg.split('=', 1)[0])) {
+      const [name] = arg.split('=', 1);
+      const val = arg.includes('=') ? arg.slice(name.length + 1) : argv[++i];
+      if (!val) return { error: `${name} requires a value.` };
+      flags[VALUE_FLAGS.get(name)] = val;
     } else if (arg.startsWith('-')) {
       return { error: `Unknown flag: ${arg}` };
     } else {
@@ -142,6 +162,16 @@ async function dispatchCommand(command, target, targetDir, flags, stdout, stderr
     const passed = scan.passed && verify.passed;
     stdout.write(formatReport({ passed, scan, verify }, { json: flags.json }));
     return passed ? 0 : 1;
+  }
+  if (command === 'review') {
+    if (flags.report && (flags.diffRef || flags.staged)) {
+      stderr.write('Error: --report uses the scope of the last review; drop --diff/--staged.\n');
+      return 2;
+    }
+    return flags.report ? reportReview(targetDir, flags, stdout) : prepareReview(targetDir, flags, stdout);
+  }
+  if (command === 'learn') {
+    return handleLearn(targetDir, flags, stdout);
   }
   if (command === 'install' || command === 'uninstall') {
     if (target) {

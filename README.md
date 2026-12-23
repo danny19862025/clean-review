@@ -13,7 +13,7 @@ Zero external dependencies. Zero extra AI API keys. 100% local deterministic sca
 If you already code with **Claude Code, Antigravity, OpenAI Codex CLI, xAI Grok CLI, Gemini CLI, Cursor, Windsurf, GitHub Copilot, OpenCode, Cline, or Roo Code**, you do not need a separate paid code-review API or a local LLM. CleanReview pairs your coding agent with a fast, deterministic Node.js CLI so you get:
 
 1. **Human-quality, anti-vibe-code standards (Always-On):** Prevents AI-looking habits while coding — no narrating comments (`// Import modules`), no emoji clutter in logs/comments, no leftover `TODO: implement` stubs, no empty `catch {}` blocks, no unjustified `any`/`@ts-ignore`, and no hardcoded fallback secrets.
-2. **CodeRabbit-style bug review + re-run loop (`/review`):** Scans your repo or git diff with deterministic static rules, runs your project's real typecheck/lint/build/test commands, guides the agent through a deep line-by-line bug audit, applies clean fixes, and **re-runs verification** (up to 3 passes) until everything is green.
+2. **CodeRabbit-style review of your change (`/review`):** Gives your agent only the changed lines, scan results, and project rules, rejects findings that do not point at a changed line, and writes a report with a summary, walkthrough, findings, and fix prompts. Then it fixes confirmed issues and **re-runs verification** (up to 3 passes).
 
 ---
 
@@ -78,7 +78,7 @@ You can also install the portable Agent Skill directly from this repository usin
 | **Cline & Roo Code** | `--cline` | `~/Documents/Cline/Rules/clean-review.md`<br>`~/.cline/skills/clean-review/SKILL.md` | `.clinerules/clean-review.md`<br>`.roo/rules/clean-review.md`<br>`.clinerules/workflows/review.md` |
 | **Open Agent Skills** | `--agents` | `~/.agents/skills/clean-review/SKILL.md` | `AGENTS.md`<br>`.agents/skills/clean-review/SKILL.md` |
 
-> **Safe updates & removal:** Re-running `install` updates only CleanReview's files and the `<!-- clean-review:start -->...<!-- clean-review:end -->` managed block inside shared instruction files (`CLAUDE.md`, `AGENTS.md`, `GROK.md`, `GEMINI.md`, `copilot-instructions.md`, `global_rules.md`), leaving all your personal notes byte-for-byte untouched.
+> **Safe updates & removal:** Re-running `install` updates only CleanReview's files and the `<!-- clean-review:start -->...<!-- clean-review:end -->` managed block inside shared instruction files (`CLAUDE.md`, `AGENTS.md`, `GROK.md`, `GEMINI.md`, `copilot-instructions.md`, `global_rules.md`), leaving all your personal notes byte-for-byte untouched. If you already have your own `/review` command, it is kept and you get a warning.
 
 ---
 
@@ -87,10 +87,10 @@ You can also install the portable Agent Skill directly from this repository usin
 ### In Your AI Coding Agent
 - **While writing code:** Always-on anti-vibe-code rules apply automatically in every session.
 - **Run a CodeRabbit-style review & fix loop:** Trigger **`/review`** (Claude Code, Grok CLI, OpenCode, Windsurf, Cline, Copilot prompt) or ask your agent to `"run clean-review"` / `"review my diff and fix bugs"`. It will:
-  1. Run `clean-review check --diff --strict` (or full repo if no git diff).
-  2. Audit the code for real bugs, edge cases, security flaws, and AI-looking patterns.
+  1. Run `clean-review review` to collect the change, scan results, project rules, and learnings.
+  2. Review the change in context and run `clean-review review --report`.
   3. Fix confirmed issues cleanly.
-  4. Re-run `clean-review check --strict` until checks and tests pass (up to 3 passes).
+  4. Run `clean-review check --diff --strict` until checks and tests pass (up to 3 passes).
 - **Report-only mode:** Ask `"run /review in report-only mode, don't edit files"`.
 
 ### Directly in the Terminal
@@ -102,13 +102,13 @@ clean-review check
 # Strict mode: also fail on MEDIUM anti-vibe-code smells
 clean-review check --strict
 
-# Check only git-changed files (unstaged + staged + untracked)
+# Check only lines you changed (unstaged + staged + untracked)
 clean-review check --diff --strict
 
-# Check diff against a specific branch or commit
+# Check what your branch changed since it left main
 clean-review check --diff=main --strict
 
-# Scan staged files only
+# Scan exactly what is staged for the next commit
 clean-review scan --staged
 
 # Run only project verification checks with a custom timeout (seconds)
@@ -125,22 +125,88 @@ clean-review check --json
 
 ---
 
+## Reviewing a Change
+
+```bash
+clean-review review                # uncommitted changes
+clean-review review --diff=main    # everything on this branch
+clean-review review --staged       # only what is staged
+clean-review review --report       # check the answer and write the report
+```
+
+`/review` runs these for you. `review` writes `.clean-review/local/packet.md`, your agent answers in `findings.json` beside it, and `review --report` turns that into `report.md`. The `local` folder ignores itself in git.
+
+- **Line check:** a finding is rejected unless it points at a changed line, or a line next to a removed one. This catches invented locations. It cannot tell whether the finding itself is right.
+- **Freshness check:** if the code changed after the packet was written, the report is refused.
+- **Exit code:** `1` when a `CRITICAL` or `HIGH` finding remains (`--strict` adds `MEDIUM`).
+
+The CLI never calls an AI service. The deeper review comes from the agent you run it with.
+
+### Project settings
+
+Optional `.clean-review/config.json`. Unknown settings and rules are errors, so a typo cannot silently turn a check off.
+
+```json
+{
+  "ignore": ["generated/", "*.pb.ts"],
+  "rules": { "debug-leftover": "off", "async-foreach": "HIGH" },
+  "instructions": [
+    { "path": "src/api/**", "text": "Every route must check that the user is signed in." },
+    { "text": "We support Node 18, so avoid newer APIs." }
+  ],
+  "checks": [
+    {
+      "id": "no-moment",
+      "pattern": "from 'moment'",
+      "path": "src/**",
+      "severity": "MEDIUM",
+      "message": "moment is being removed",
+      "fix": "Use date-fns."
+    }
+  ]
+}
+```
+
+- **`instructions`** are shown to your agent when a matching file changes.
+- **`checks`** are your own scan rules. `pattern` is a JavaScript regular expression tested on each line.
+- **Paths** work like `.gitignore`: a pattern without a slash matches at any depth.
+
+### Learnings
+
+When a finding is acceptable, save the reason so it is not raised again:
+
+```bash
+clean-review learn --rule unsafe-eval --path "src/sandbox/**" --reason "Input is generated at build time"
+clean-review learn --reason "Rate limiting happens in the gateway"   # guidance only
+clean-review learn --list
+clean-review learn --remove 1a2b3c4d
+```
+
+Commit `.clean-review/learnings.json` to share them. A learning that mutes a rule needs a path, and `--match "text"` narrows it to lines containing that text. Muted findings are always counted in the output.
+
+---
+
 ## Built-In Scan Rules
 
-CleanReview provides first-class scanning for **JavaScript / TypeScript** and **Python**, plus language-agnostic secret, placeholder, emoji-comment, and file-size checks for other languages.
+CleanReview provides first-class scanning for **JavaScript / TypeScript** (including Vue and Svelte scripts) and **Python**, plus language-agnostic secret, placeholder, emoji-comment, and file-size checks for other languages.
 
 | Rule ID | Category | Severity | What It Catches |
 |---|---|---|---|
-| `hardcoded-secret` | Security | `CRITICAL` | AWS, Stripe, GitHub, OpenAI/Anthropic/DeepSeek, Google keys, private keys, JWTs, DB URLs with passwords *(ignores `.env.example` & tests)* |
+| `hardcoded-secret` | Security | `CRITICAL` | AWS, Stripe, GitHub, OpenAI/Anthropic/DeepSeek, Google keys, private keys, JWTs, DB URLs with passwords *(ignores `.env.example` & tests; values are masked in all output)* |
 | `unsafe-eval` | Security | `CRITICAL` | `eval(`, `new Function(`, Python `eval(` / `exec(` |
 | `command-injection` | Security | `CRITICAL` | `exec`/`execSync` with `${...}` interpolation; Python `subprocess.*(..., shell=True)` or `os.system(` |
+| `sql-injection` | Security | `HIGH` | `query`/`execute`/`raw` calls whose SQL text is built from interpolated values *(allows `${UPPER_CASE}` constants and placeholder lists)* |
+| `tls-verification-disabled` | Security | `HIGH` | `rejectUnauthorized: false`, `NODE_TLS_REJECT_UNAUTHORIZED=0`, Python `verify=False` |
+| `unsafe-yaml-load` | Security | `HIGH` | PyYAML `yaml.load` without a safe loader |
 | `hardcoded-fallback-secret` | Security | `HIGH` | `process.env.*SECRET* \|\| '...'` or `os.getenv("*SECRET*", "...")` |
 | `unsafe-dom-xss` | Security | `HIGH` | `dangerouslySetInnerHTML=`, `.innerHTML =`, `document.write(` |
 | `permissive-cors` | Security | `HIGH` | Wildcard CORS `origin: '*'` combined with `credentials: true` |
-| `placeholder-stub` | Anti-Vibe | `HIGH` | `TODO: implement`, `FIXME`, `throw new Error('Not implemented')`, `raise NotImplementedError`, `todo!()` |
+| `placeholder-stub` | Anti-Vibe | `HIGH` | `TODO: implement`, `FIXME`, `throw new Error('Not implemented')`, `raise NotImplementedError` *(except abstract methods)*, `todo!()` |
 | `empty-catch` | Anti-Vibe / Bug | `HIGH` | Empty single-line or multi-line `catch {}` blocks and Python `except: pass` |
+| `async-foreach` | Bug | `MEDIUM` | `forEach(async ...)`, which is never awaited |
+| `mutable-default-arg` | Bug | `MEDIUM` | Python defaults such as `[]` or `{}` that are shared between calls |
 | `type-escape-hatch` | Anti-Vibe | `MEDIUM` | TypeScript `: any`, `as any`, `@ts-ignore`, `@ts-nocheck`, bare `eslint-disable` |
-| `ai-filler-comment` | Anti-Vibe | `MEDIUM` | Narrating comments (`// Import ...`, `# Helper function to ...`) and ASCII divider banners (`// ========`) |
+| `ai-filler-comment` | Anti-Vibe | `MEDIUM` | Narrating comments (`// Import ...`, `# Helper function to ...`) and ASCII divider banners (`// ========`) *(comments that give a reason are kept)* |
 | `emoji-in-code` | Anti-Vibe | `MEDIUM` | Decorative emojis in source comments or log calls *(ignores JSX text, Markdown, and tests)* |
 | `oversized-function` | Anti-Vibe | `MEDIUM` | JS/TS or Python functions longer than 90 lines |
 | `oversized-file` | Anti-Vibe | `MEDIUM` | Source files longer than 450 lines |
@@ -173,6 +239,8 @@ To skip an entire file, add `// clean-review-ignore-file` (or `# clean-review-ig
 - **Go:** `go vet ./...`, `go test ./...`.
 - **Rust:** `cargo check`, `cargo test`.
 
+If no command is found, the result is `Verify: NOT RUN` rather than a pass.
+
 ---
 
 ## Project Structure
@@ -188,10 +256,18 @@ clean-review/
 │       └── SKILL.md                  # Portable Agent Skills package
 ├── src/
 │   ├── cli.mjs                       # Argument parser & command dispatcher
+│   ├── globs.mjs                     # Path patterns shared by .gitignore, settings, learnings
 │   ├── reporter.mjs                  # Terminal & JSON formatter
+│   ├── project/                      # .clean-review settings and learnings
+│   ├── review/                       # Review packet, findings check, report
 │   ├── scanner/
-│   │   ├── fileCollector.mjs         # Repo walker, .gitignore, git --diff/--staged
+│   │   ├── fileCollector.mjs         # Chooses and reads the files to scan
+│   │   ├── gitChanges.mjs            # Changed lines from git diff, staged content
 │   │   ├── rules.mjs                 # Security & anti-vibe-code rules
+│   │   ├── bugRules.mjs              # SQL, TLS, YAML, async forEach, mutable defaults
+│   │   ├── commentRules.mjs          # Narrating comments and stubs
+│   │   ├── customChecks.mjs          # Project checks from config.json
+│   │   ├── secrets.mjs               # Secret detection and masking
 │   │   ├── sizeRules.mjs             # File & function length rules (JS/TS + Python)
 │   │   └── scanEngine.mjs            # Suppression handling, scoring, pass/fail gate
 │   ├── verifier/

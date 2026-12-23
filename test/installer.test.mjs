@@ -207,3 +207,11 @@ test('installs in --project mode for all platforms with portable clean-review in
 test('rejects unknown platform targets cleanly', () => {
   assert.throws(() => installCleanReview({ targets: ['nonexistent-agent'], skipLink: true }), /Unknown install target/);
 });
+
+test('the published skill matches the installer template', () => {
+  const read = (...parts) => fs.readFileSync(path.join(REPO_ROOT, ...parts), 'utf8').replace(/\r\n/g, '\n');
+  assert.equal(
+    read('skills', 'clean-review', 'SKILL.md'),
+    read('templates', 'skill-clean-review.md').replaceAll('{{CLI_CMD}}', 'clean-review')
+  );
+});

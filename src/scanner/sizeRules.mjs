@@ -1,30 +1,21 @@
+import { makeFinding } from './finding.mjs';
+
 const MAX_FILE_LINES = 450;
 const MAX_FUNCTION_LINES = 90;
 
-export function makeFinding(ruleId, category, severity, file, line, message, snippet, fixHint) {
-  return {
-    ruleId,
-    category,
-    severity,
-    file,
-    line,
-    message,
-    snippet: snippet.trim().slice(0, 140),
-    fixHint,
-  };
-}
-
 export function checkFileLength(relPath, lines, findings) {
-  if (lines.length > MAX_FILE_LINES) {
+  const lineCount = lines.at(-1) === '' ? lines.length - 1 : lines.length;
+  if (lineCount > MAX_FILE_LINES) {
     findings.push(makeFinding(
       'oversized-file',
       'anti-vibe',
       'MEDIUM',
       relPath,
       1,
-      `File has ${lines.length} lines (limit: ${MAX_FILE_LINES})`,
+      `File has ${lineCount} lines (limit: ${MAX_FILE_LINES})`,
       relPath,
-      'Split responsibilities across smaller modules.'
+      'Split responsibilities across smaller modules.',
+      { endLine: lineCount, size: { actual: lineCount, limit: MAX_FILE_LINES } }
     ));
   }
 }
@@ -63,7 +54,8 @@ export function checkOversizedJsFunctions(relPath, lines, findings) {
         i + 1,
         `Function spans ${span} lines (limit: ${MAX_FUNCTION_LINES})`,
         lines[i],
-        'Split into smaller, focused helper functions.'
+        'Split into smaller, focused helper functions.',
+        { endLine: endLine + 1, size: { actual: span, limit: MAX_FUNCTION_LINES } }
       ));
     }
   }
@@ -96,7 +88,8 @@ export function checkOversizedPyFunctions(relPath, lines, findings) {
         i + 1,
         `Python function spans ${span} lines (limit: ${MAX_FUNCTION_LINES})`,
         lines[i],
-        'Extract cohesive helper functions.'
+        'Extract cohesive helper functions.',
+        { endLine: endLine + 1, size: { actual: span, limit: MAX_FUNCTION_LINES } }
       ));
     }
   }
