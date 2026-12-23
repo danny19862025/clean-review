@@ -2,7 +2,7 @@ export const REVEAL_PASSES = [
   {
     label: 'Before',
     status: '5 findings flagged',
-    score: 54,
+    score: 67,
     passed: false,
     counts: { critical: 0, high: 2, medium: 2, low: 1 },
     verify: [
@@ -22,7 +22,7 @@ export const REVEAL_PASSES = [
       { n: 3, text: "const SECRET = process.env.SESSION_SECRET || 'dev-secret';", state: 'flagged', tag: 'hardcoded-fallback-secret' },
       { n: 4, text: '' },
       { n: 5, text: 'export function verifyToken(token: string, store: any) {', state: 'flagged', tag: 'type-escape-hatch' },
-      { n: 6, text: '  // Verify the incoming token against the session store', state: 'flagged', tag: 'ai-filler-comment', muted: true },
+      { n: 6, text: '  // Helper function to verify the token', state: 'flagged', tag: 'ai-filler-comment', muted: true },
       { n: 7, text: '  try {' },
       { n: 8, text: '    console.log("verifying token", token);', state: 'flagged', tag: 'debug-leftover' },
       { n: 9, text: '    return store.find(sign(token, SECRET));' },
@@ -33,7 +33,7 @@ export const REVEAL_PASSES = [
   {
     label: 'Pass 1',
     status: '2 findings remaining',
-    score: 82,
+    score: 92,
     passed: false,
     counts: { critical: 0, high: 0, medium: 2, low: 0 },
     verify: [
@@ -52,7 +52,7 @@ export const REVEAL_PASSES = [
       { n: 5, text: '}' },
       { n: 6, text: '' },
       { n: 7, text: 'export function verifyToken(token: string, store: any) {', state: 'flagged', tag: 'type-escape-hatch' },
-      { n: 8, text: '  // Look up signed session token', state: 'flagged', tag: 'ai-filler-comment', muted: true },
+      { n: 8, text: '  // Helper function to look up the token', state: 'flagged', tag: 'ai-filler-comment', muted: true },
       { n: 9, text: '  return store.find(sign(token, requireSecret()));', state: 'fixed', tag: 'fixed' },
       { n: 10, text: '}' },
     ],
