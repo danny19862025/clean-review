@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { collectChanges, describeNewFile, listRepoFiles, readStagedFile } from './gitChanges.mjs';
+import { loadGitignore } from './gitignore.mjs';
 
 const IGNORED_DIRS = new Set([
   '.git',
@@ -43,53 +44,10 @@ const BINARY_EXTS = new Set([
 ]);
 
 const MAX_FILE_BYTES = 1024 * 1024;
+const BINARY_SAMPLE_BYTES = 1024;
 
 function toPosix(filePath) {
   return filePath.replace(/\\/g, '/');
-}
-
-function escapeRegex(str) {
-  return str.replace(/[.+^${}()|[\]\\]/g, '\\$&');
-}
-
-function compileGitignoreRules(rootDir) {
-  const gitignorePath = path.join(rootDir, '.gitignore');
-  if (!fs.existsSync(gitignorePath)) return [];
-
-  const rules = [];
-  const raw = fs.readFileSync(gitignorePath, 'utf8');
-  for (const rawLine of raw.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith('#') || line.startsWith('!')) continue;
-
-    const dirOnly = line.endsWith('/');
-    const cleaned = line.replace(/^\/+/, '').replace(/\/+$/, '');
-    if (!cleaned) continue;
-
-    const anchored = line.startsWith('/') || cleaned.includes('/');
-    const globPattern = escapeRegex(cleaned)
-      .replace(/\\\*\\\*/g, '.*')
-      .replace(/\\\*/g, '[^/]*')
-      .replace(/\\\?/g, '[^/]');
-
-    const regex = anchored
-      ? new RegExp(`^${globPattern}(?:/.*)?$`)
-      : new RegExp(`(?:^|/)${globPattern}(?:/.*)?$`);
-
-    rules.push({ regex, dirOnly });
-  }
-  return rules;
-}
-
-function isIgnoredByGitignore(relPosix, isDir, rules) {
-  for (const rule of rules) {
-    if (rule.dirOnly && !isDir) {
-      if (rule.regex.test(relPosix)) return true;
-      continue;
-    }
-    if (rule.regex.test(relPosix)) return true;
-  }
-  return false;
 }
 
 function loadPackageBinPaths(rootDir) {
@@ -139,31 +97,15 @@ function isSkippedFileName(baseName, ext) {
   return false;
 }
 
-function isBinaryOrTooLarge(absPath) {
-  const stat = fs.statSync(absPath);
-  if (!stat.isFile() || stat.size > MAX_FILE_BYTES) return true;
-  if (stat.size === 0) return false;
-
-  const fd = fs.openSync(absPath, 'r');
-  try {
-    const sampleSize = Math.min(stat.size, 1024);
-    const buf = Buffer.alloc(sampleSize);
-    fs.readSync(fd, buf, 0, sampleSize, 0);
-    for (let i = 0; i < sampleSize; i++) {
-      if (buf[i] === 0) return true;
-    }
-    return false;
-  } finally {
-    fs.closeSync(fd);
-  }
+function readTextFile(absPath) {
+  const stat = fs.lstatSync(absPath);
+  if (!stat.isFile() || stat.size > MAX_FILE_BYTES) return null;
+  return decodeText(fs.readFileSync(absPath));
 }
 
-function runGit(rootDir, args) {
-  return execFileSync('git', args, {
-    cwd: rootDir,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
+function decodeText(buffer) {
+  if (buffer.length > MAX_FILE_BYTES || buffer.subarray(0, BINARY_SAMPLE_BYTES).includes(0)) return null;
+  return buffer.toString('utf8');
 }
 
 function assertDirectoryExists(resolvedRoot) {
@@ -178,128 +120,80 @@ function assertDirectoryExists(resolvedRoot) {
   }
 }
 
-function assertGitRepo(rootDir) {
-  try {
-    const out = runGit(rootDir, ['rev-parse', '--is-inside-work-tree']).trim();
-    if (out !== 'true') {
-      throw new Error('Target directory is not a git repository; omit --diff/--staged to scan all files.');
-    }
-  } catch (err) {
-    if (err && err.code === 'ENOENT') {
-      throw new Error('git executable not found in PATH; omit --diff/--staged to scan all files.');
-    }
-    throw new Error('Target directory is not a git repository; omit --diff/--staged to scan all files.');
-  }
-}
-
-function hasHeadCommit(rootDir) {
-  try {
-    runGit(rootDir, ['rev-parse', '--verify', 'HEAD']);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function addLines(set, text) {
-  for (const line of text.split(/\r?\n/)) {
-    if (line.trim()) set.add(toPosix(line.trim()));
-  }
-}
-
-function collectGitScopedRelPaths(rootDir, { diffRef, staged }) {
-  assertGitRepo(rootDir);
-  const paths = new Set();
-
-  if (staged) {
-    addLines(paths, runGit(rootDir, ['diff', '--cached', '--relative', '--name-only', '--diff-filter=ACMR']));
-    return [...paths];
-  }
-
-  if (typeof diffRef === 'string' && diffRef.length > 0) {
-    try {
-      addLines(paths, runGit(rootDir, ['diff', '--relative', '--name-only', '--diff-filter=ACMR', diffRef]));
-    } catch {
-      throw new Error(`Invalid git ref or git diff failed for "${diffRef}".`);
-    }
-  } else if (hasHeadCommit(rootDir)) {
-    addLines(paths, runGit(rootDir, ['diff', '--relative', '--name-only', '--diff-filter=ACMR', 'HEAD']));
-  } else {
-    addLines(paths, runGit(rootDir, ['diff', '--cached', '--relative', '--name-only', '--diff-filter=ACMR']));
-    addLines(paths, runGit(rootDir, ['diff', '--relative', '--name-only', '--diff-filter=ACMR']));
-  }
-
-  addLines(paths, runGit(rootDir, ['ls-files', '--others', '--exclude-standard']));
-  return [...paths];
-}
-
-function walkDirectory(rootDir, currentDir, gitignoreRules, results) {
+function walkDirectory(rootDir, currentDir, isIgnored, results) {
   const entries = fs.readdirSync(currentDir, { withFileTypes: true });
   for (const entry of entries) {
     const absPath = path.join(currentDir, entry.name);
     const relPosix = toPosix(path.relative(rootDir, absPath));
 
     if (entry.isDirectory()) {
-      if (IGNORED_DIRS.has(entry.name)) continue;
-      if (isIgnoredByGitignore(relPosix, true, gitignoreRules)) continue;
-      walkDirectory(rootDir, absPath, gitignoreRules, results);
+      if (IGNORED_DIRS.has(entry.name) || isIgnored(`${relPosix}/`)) continue;
+      walkDirectory(rootDir, absPath, isIgnored, results);
       continue;
     }
-
-    if (!entry.isFile()) continue;
-    if (isIgnoredByGitignore(relPosix, false, gitignoreRules)) continue;
-    results.push(relPosix);
+    if (entry.isFile() && !isIgnored(relPosix)) results.push(relPosix);
   }
+}
+
+function listAllFiles(rootDir) {
+  const repoFiles = listRepoFiles(rootDir);
+  if (repoFiles) return repoFiles;
+  const results = [];
+  walkDirectory(rootDir, rootDir, loadGitignore(rootDir), results);
+  return results;
+}
+
+export function isExcludedPath(relPosix) {
+  const baseName = path.posix.basename(relPosix);
+  const ext = path.posix.extname(baseName).toLowerCase();
+  if (baseName.startsWith('.gitignore') || isSkippedFileName(baseName, ext)) return true;
+  return relPosix.split('/').some((segment) => IGNORED_DIRS.has(segment));
 }
 
 export function collectFiles(rootDir, options = {}) {
   const resolvedRoot = path.resolve(rootDir);
   assertDirectoryExists(resolvedRoot);
   const { diffRef = false, staged = false } = options;
-  const gitignoreRules = compileGitignoreRules(resolvedRoot);
+  const scope = staged || diffRef ? collectChanges(resolvedRoot, { diffRef, staged }) : null;
+  const candidates = scope
+    ? [...scope.changes.values()].filter((c) => c.status !== 'deleted').map((c) => c.path)
+    : listAllFiles(resolvedRoot);
   const binPaths = loadPackageBinPaths(resolvedRoot);
-
-  let candidateRelPaths;
-  if (staged || diffRef) {
-    candidateRelPaths = collectGitScopedRelPaths(resolvedRoot, { diffRef, staged });
-  } else {
-    candidateRelPaths = [];
-    walkDirectory(resolvedRoot, resolvedRoot, gitignoreRules, candidateRelPaths);
-  }
 
   const files = [];
   let skippedBinary = 0;
 
-  for (const relPosix of candidateRelPaths) {
+  for (const relPosix of candidates) {
     const absPath = path.join(resolvedRoot, relPosix);
-    if (!fs.existsSync(absPath)) continue;
-
     const baseName = path.posix.basename(relPosix);
     const ext = path.posix.extname(baseName).toLowerCase();
 
-    if (baseName.startsWith('.gitignore')) continue;
-    if (isSkippedFileName(baseName, ext)) {
+    if (isExcludedPath(relPosix)) {
       if (BINARY_EXTS.has(ext)) skippedBinary++;
       continue;
     }
+    if (!staged && !fs.existsSync(absPath)) continue;
 
-    const segments = relPosix.split('/');
-    if (segments.some((seg) => IGNORED_DIRS.has(seg))) continue;
-
-    if (isBinaryOrTooLarge(absPath)) {
+    const content = staged ? decodeText(readStagedFile(resolvedRoot, relPosix)) : readTextFile(absPath);
+    if (content === null) {
       skippedBinary++;
       continue;
     }
+
+    const change = scope?.changes.get(relPosix) ?? null;
+    if (change && !change.edits) Object.assign(change, describeNewFile(content));
 
     files.push({
       absPath,
       relPath: relPosix,
       ext,
+      content,
+      change,
       isTest: isTestPath(relPosix),
       isCli: isCliPath(relPosix, binPaths),
     });
   }
 
   files.sort((a, b) => a.relPath.localeCompare(b.relPath));
-  return { files, skippedBinary };
+  return { files, skippedBinary, scope };
 }

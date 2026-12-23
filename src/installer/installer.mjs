@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { ALL_PLATFORM_IDS, PLATFORM_BY_ID } from './platforms.mjs';
+import { ALL_PLATFORM_IDS, COMMAND_DESCRIPTION, PLATFORM_BY_ID } from './platforms.mjs';
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TEMPLATES_DIR = path.join(PACKAGE_ROOT, 'templates');
@@ -72,6 +72,12 @@ function removeManagedBlock(filePath) {
   return true;
 }
 
+// Command names such as /review are common, so a file already there may be the user's own.
+function belongsToUser(action) {
+  return Boolean(action.shared) && fs.existsSync(action.path) &&
+    !fs.readFileSync(action.path, 'utf8').includes(COMMAND_DESCRIPTION);
+}
+
 function tryNpmLink(warnings) {
   try {
     if (process.platform === 'win32') {
@@ -116,6 +122,10 @@ export function installCleanReview(options = {}) {
   for (const platform of platforms) {
     const { install } = platform.plan({ homeDir, projectDir, rulesText, skillText });
     for (const action of install) {
+      if (belongsToUser(action)) {
+        warnings.push(`Kept your existing ${action.path}; ask your agent to "run clean-review" instead.`);
+        continue;
+      }
       if (action.op === 'block') {
         upsertManagedBlock(action.path, action.content);
       } else if (action.op === 'write') {
@@ -152,7 +162,7 @@ export function uninstallCleanReview(options = {}) {
           removedSet.add(action.path);
         }
       } else if (action.op === 'file') {
-        if (fs.existsSync(action.path)) {
+        if (fs.existsSync(action.path) && !belongsToUser(action)) {
           fs.unlinkSync(action.path);
           removedSet.add(action.path);
         }

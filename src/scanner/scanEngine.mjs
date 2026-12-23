@@ -1,6 +1,10 @@
-import fs from 'node:fs';
 import { collectFiles } from './fileCollector.mjs';
+import { isFindingInChange } from './gitChanges.mjs';
 import { runRulesOnFile } from './rules.mjs';
+import { runCustomChecks } from './customChecks.mjs';
+import { countBySeverity, passesGate } from './severity.mjs';
+import { loadConfig } from '../project/config.mjs';
+import { loadLearnings, splitMuted } from '../project/learnings.mjs';
 
 const SEVERITY_WEIGHTS = {
   CRITICAL: 25,
@@ -42,7 +46,10 @@ export function scanFileContent(relPath, content, meta = {}) {
   if (FILE_IGNORE_RE.test(head)) return [];
 
   const suppressions = parseLineSuppressions(lines);
-  const rawFindings = runRulesOnFile(relPath, content, meta);
+  const rawFindings = [
+    ...runRulesOnFile(relPath, content, meta),
+    ...runCustomChecks(relPath, lines, meta.checks ?? []),
+  ];
   return rawFindings.filter((finding) => !isSuppressed(finding, suppressions));
 }
 
@@ -55,36 +62,39 @@ export function computeScore(counts) {
   return Math.max(0, 100 - penalty);
 }
 
-export function scanProject(rootDir, options = {}) {
+function applyRuleOverrides(findings, overrides) {
+  return findings
+    .filter((f) => overrides.get(f.ruleId) !== 'off')
+    .map((f) => (overrides.has(f.ruleId) ? { ...f, severity: overrides.get(f.ruleId) } : f));
+}
+
+export function analyzeProject(rootDir, options = {}) {
   const { diffRef = false, staged = false, strict = false } = options;
-  const { files, skippedBinary } = collectFiles(rootDir, { diffRef, staged });
+  const collected = collectFiles(rootDir, { diffRef, staged });
+  const config = loadConfig(rootDir);
+  const learnings = loadLearnings(rootDir);
+  const files = collected.files.filter((entry) => !config.isIgnored(entry.relPath));
 
-  const findings = [];
-  for (const entry of files) {
-    const content = fs.readFileSync(entry.absPath, 'utf8');
-    const fileFindings = scanFileContent(entry.relPath, content, {
-      isTest: entry.isTest,
-      isCli: entry.isCli,
-    });
-    findings.push(...fileFindings);
-  }
+  const found = files.flatMap((entry) => {
+    const meta = { isTest: entry.isTest, isCli: entry.isCli, checks: config.checks };
+    return scanFileContent(entry.relPath, entry.content, meta)
+      .filter((f) => !entry.change || isFindingInChange(f, entry.change));
+  });
+  const { kept: findings, muted } = splitMuted(applyRuleOverrides(found, config.ruleOverrides), learnings);
+  const counts = countBySeverity(findings);
 
-  const counts = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 };
-  for (const finding of findings) {
-    counts[finding.severity]++;
-  }
-
-  const score = computeScore(counts);
-  const passed = strict
-    ? counts.CRITICAL === 0 && counts.HIGH === 0 && counts.MEDIUM === 0
-    : counts.CRITICAL === 0 && counts.HIGH === 0;
-
-  return {
+  const scan = {
     filesScanned: files.length,
-    skippedBinary,
-    score,
+    skippedBinary: collected.skippedBinary,
+    score: computeScore(counts),
     counts,
     findings,
-    passed,
+    muted,
+    passed: passesGate(counts, strict),
   };
+  return { scan, files, scope: collected.scope, config, learnings };
+}
+
+export function scanProject(rootDir, options = {}) {
+  return analyzeProject(rootDir, options).scan;
 }

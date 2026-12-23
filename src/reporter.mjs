@@ -1,3 +1,5 @@
+import { maskSecrets } from './scanner/secrets.mjs';
+
 const ANSI = {
   reset: '\x1b[0m',
   bold: '\x1b[1m',
@@ -32,6 +34,14 @@ function formatScanSection(scan, useColor) {
     `CRITICAL:${scan.counts.CRITICAL} HIGH:${scan.counts.HIGH} MEDIUM:${scan.counts.MEDIUM} LOW:${scan.counts.LOW}`
   );
 
+  if (scan.muted?.length > 0) {
+    lines.push(`  ${scan.muted.length} muted by learnings (clean-review learn --list)`);
+  }
+
+  if (scan.filesScanned === 0) {
+    lines.push('  No files to scan.');
+    return lines;
+  }
   if (scan.findings.length === 0) {
     lines.push('  No anti-vibe-code or static security issues detected.');
     return lines;
@@ -55,17 +65,19 @@ function formatScanSection(scan, useColor) {
 }
 
 function formatVerifySection(verify, useColor) {
+  if (verify.checks.length === 0) {
+    return [
+      `${paint('Verify:', ANSI.bold, useColor)} ${paint('NOT RUN', ANSI.yellow, useColor)}`,
+      '  No runnable typecheck, lint, build, or test command was found, so nothing was verified.',
+    ];
+  }
+
   const lines = [];
   const status = verify.passed
     ? paint('PASS', ANSI.green, useColor)
     : paint('FAIL', ANSI.red, useColor);
 
   lines.push(`${paint('Verify:', ANSI.bold, useColor)} ${status} (${verify.checks.length} checks)`);
-  if (verify.checks.length === 0) {
-    lines.push('  No runnable project verification scripts detected.');
-    return lines;
-  }
-
   for (const check of verify.checks) {
     const mark = check.passed
       ? paint('PASS', ANSI.green, useColor)
@@ -81,7 +93,16 @@ function formatVerifySection(verify, useColor) {
   return lines;
 }
 
-export function formatReport(result, options = {}) {
+// Test and build output can echo credentials from the environment.
+function maskCheckOutput(result) {
+  if (!result.verify) return result;
+  const checks = result.verify.checks.map((check) =>
+    check.outputTail ? { ...check, outputTail: maskSecrets(check.outputTail) } : check);
+  return { ...result, verify: { ...result.verify, checks } };
+}
+
+export function formatReport(rawResult, options = {}) {
+  const result = maskCheckOutput(rawResult);
   if (options.json) {
     return `${JSON.stringify(result, null, 2)}\n`;
   }

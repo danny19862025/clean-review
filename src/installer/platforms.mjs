@@ -1,5 +1,10 @@
 import path from 'node:path';
 
+// Also identifies command files written by clean-review, including versions before this constant
+// existed. Changing the text would orphan those installs.
+export const COMMAND_DESCRIPTION =
+  'Run CodeRabbit-style bug audit, anti-vibe-code cleanup, and re-run verification loop';
+
 function stripFrontmatter(markdown) {
   return markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/, '').trimStart();
 }
@@ -7,7 +12,7 @@ function stripFrontmatter(markdown) {
 export function buildSlashCommand(skillText) {
   return [
     '---',
-    'description: Run CodeRabbit-style bug audit, anti-vibe-code cleanup, and re-run verification loop',
+    `description: ${COMMAND_DESCRIPTION}`,
     '---',
     '',
     stripFrontmatter(skillText),
@@ -38,7 +43,7 @@ function buildCopilotPrompt(skillText) {
   return [
     '---',
     'mode: agent',
-    'description: Run CodeRabbit-style bug audit, anti-vibe-code cleanup, and re-run verification loop',
+    `description: ${COMMAND_DESCRIPTION}`,
     '---',
     '',
     stripFrontmatter(skillText),
@@ -68,12 +73,12 @@ export const PLATFORMS = [
         install: [
           { op: 'block', path: path.join(root, 'CLAUDE.md'), content: rulesText },
           { op: 'write', path: path.join(root, 'skills', 'clean-review', 'SKILL.md'), content: skillText },
-          { op: 'write', path: path.join(root, 'commands', 'review.md'), content: buildSlashCommand(skillText) },
+          { op: 'write', path: path.join(root, 'commands', 'review.md'), shared: true, content: buildSlashCommand(skillText) },
         ],
         uninstall: [
           { op: 'block', path: path.join(root, 'CLAUDE.md') },
           { op: 'dir', path: path.join(root, 'skills', 'clean-review') },
-          { op: 'file', path: path.join(root, 'commands', 'review.md') },
+          { op: 'file', path: path.join(root, 'commands', 'review.md'), shared: true },
         ],
       };
     },
@@ -132,12 +137,12 @@ export const PLATFORMS = [
         install: [
           { op: 'block', path: path.join(root, 'GROK.md'), content: rulesText },
           { op: 'write', path: path.join(root, 'skills', 'clean-review', 'SKILL.md'), content: skillText },
-          { op: 'write', path: path.join(root, 'commands', 'review.md'), content: buildSlashCommand(skillText) },
+          { op: 'write', path: path.join(root, 'commands', 'review.md'), shared: true, content: buildSlashCommand(skillText) },
         ],
         uninstall: [
           { op: 'block', path: path.join(root, 'GROK.md') },
           { op: 'dir', path: path.join(root, 'skills', 'clean-review') },
-          { op: 'file', path: path.join(root, 'commands', 'review.md') },
+          { op: 'file', path: path.join(root, 'commands', 'review.md'), shared: true },
         ],
       };
     },
@@ -196,12 +201,12 @@ export const PLATFORMS = [
         return {
           install: [
             { op: 'write', path: path.join(root, 'rules', 'clean-review.md'), content: buildWindsurfRule(rulesText) },
-            { op: 'write', path: path.join(root, 'workflows', 'review.md'), content: buildSlashCommand(skillText) },
+            { op: 'write', path: path.join(root, 'workflows', 'review.md'), shared: true, content: buildSlashCommand(skillText) },
             { op: 'write', path: path.join(root, 'skills', 'clean-review', 'SKILL.md'), content: skillText },
           ],
           uninstall: [
             { op: 'file', path: path.join(root, 'rules', 'clean-review.md') },
-            { op: 'file', path: path.join(root, 'workflows', 'review.md') },
+            { op: 'file', path: path.join(root, 'workflows', 'review.md'), shared: true },
             { op: 'dir', path: path.join(root, 'skills', 'clean-review') },
           ],
         };
@@ -238,14 +243,14 @@ export const PLATFORMS = [
             },
             {
               op: 'write',
-              path: path.join(gh, 'prompts', 'review.prompt.md'),
+              path: path.join(gh, 'prompts', 'review.prompt.md'), shared: true,
               content: buildCopilotPrompt(skillText),
             },
           ],
           uninstall: [
             { op: 'block', path: path.join(gh, 'copilot-instructions.md') },
             { op: 'file', path: path.join(gh, 'instructions', 'clean-review.instructions.md') },
-            { op: 'file', path: path.join(gh, 'prompts', 'review.prompt.md') },
+            { op: 'file', path: path.join(gh, 'prompts', 'review.prompt.md'), shared: true },
           ],
         };
       }
@@ -278,12 +283,12 @@ export const PLATFORMS = [
         install: [
           { op: 'block', path: rulesPath, content: rulesText },
           { op: 'write', path: path.join(root, 'skills', 'clean-review', 'SKILL.md'), content: skillText },
-          { op: 'write', path: path.join(root, 'commands', 'review.md'), content: buildSlashCommand(skillText) },
+          { op: 'write', path: path.join(root, 'commands', 'review.md'), shared: true, content: buildSlashCommand(skillText) },
         ],
         uninstall: [
           { op: 'block', path: rulesPath },
           { op: 'dir', path: path.join(root, 'skills', 'clean-review') },
-          { op: 'file', path: path.join(root, 'commands', 'review.md') },
+          { op: 'file', path: path.join(root, 'commands', 'review.md'), shared: true },
         ],
       };
     },
@@ -301,14 +306,14 @@ export const PLATFORMS = [
             { op: 'write', path: path.join(projectDir, '.roo', 'rules', 'clean-review.md'), content: rulesText },
             {
               op: 'write',
-              path: path.join(projectDir, '.clinerules', 'workflows', 'review.md'),
+              path: path.join(projectDir, '.clinerules', 'workflows', 'review.md'), shared: true,
               content: buildSlashCommand(skillText),
             },
           ],
           uninstall: [
             { op: 'file', path: path.join(projectDir, '.clinerules', 'clean-review.md') },
             { op: 'file', path: path.join(projectDir, '.roo', 'rules', 'clean-review.md') },
-            { op: 'file', path: path.join(projectDir, '.clinerules', 'workflows', 'review.md') },
+            { op: 'file', path: path.join(projectDir, '.clinerules', 'workflows', 'review.md'), shared: true },
           ],
         };
       }
