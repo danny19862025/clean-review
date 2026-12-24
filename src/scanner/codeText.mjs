@@ -7,11 +7,12 @@ export function stripQuotedStrings(line) {
   });
 }
 
+export function stripStringsAndTemplates(line) {
+  return stripQuotedStrings(line).replace(/`(?:\\.|[^`\\])*`/g, (m) => (m.length > 2 ? '`_`' : '``'));
+}
+
 export function stripNonCode(line, lang, keepTemplate = false) {
-  let out = stripQuotedStrings(line);
-  if (!keepTemplate) {
-    out = out.replace(/`(?:\\.|[^`\\])*`/g, (m) => (m.length > 2 ? '`_`' : '``'));
-  }
+  let out = keepTemplate ? stripQuotedStrings(line) : stripStringsAndTemplates(line);
   if (lang === 'python') {
     const hashIdx = out.indexOf('#');
     if (hashIdx !== -1) out = out.slice(0, hashIdx);
@@ -23,44 +24,71 @@ export function stripNonCode(line, lang, keepTemplate = false) {
   return out;
 }
 
+// A backslash before the slash means a regex such as /\/*$/, and "//" first means a line comment.
+function opensJsBlockComment(line) {
+  const code = stripStringsAndTemplates(line).replace(/(?<!\\)\/\*.*?\*\//g, '');
+  const open = code.search(/(?<!\\)\/\*/);
+  const lineComment = code.indexOf('//');
+  if (open === -1 || (lineComment !== -1 && lineComment < open)) return null;
+  return { startsLine: code.slice(0, open).trim() === '' };
+}
+
 export function computeJsBlockCommentMask(lines) {
   const mask = new Array(lines.length).fill(false);
   let inBlock = false;
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
     if (inBlock) {
       mask[i] = true;
-      if (line.includes('*/')) inBlock = false;
+      if (lines[i].includes('*/')) inBlock = false;
       continue;
     }
-    const code = stripQuotedStrings(line);
-    const open = code.indexOf('/*');
-    if (open !== -1 && code.indexOf('*/', open + 2) === -1) {
-      if (code.slice(0, open).trim() === '') mask[i] = true;
-      inBlock = true;
-    }
+    const opened = opensJsBlockComment(lines[i]);
+    if (!opened) continue;
+    mask[i] = opened.startsLine;
+    inBlock = true;
   }
   return mask;
 }
 
-export function computePyDocstringMask(lines) {
-  const mask = new Array(lines.length).fill(false);
-  let delimiter = null;
-  for (let i = 0; i < lines.length; i++) {
-    const trimmed = lines[i].trim();
-    if (delimiter) {
-      mask[i] = true;
-      if (trimmed.includes(delimiter)) delimiter = null;
-      continue;
-    }
-    const found = trimmed.startsWith('"""') ? '"""' : trimmed.startsWith("'''") ? "'''" : null;
-    if (found) {
-      mask[i] = true;
-      const rest = trimmed.slice(3);
-      if (!rest.includes(found)) delimiter = found;
-    }
+// Returns the position just after the closing quotes, or -1.
+function endOfTripleQuote(line, from, delimiter) {
+  for (let i = from; i < line.length; i++) {
+    if (line[i] === '\\') i++;
+    else if (line.startsWith(delimiter, i)) return i + delimiter.length;
   }
-  return mask;
+  return -1;
+}
+
+// Returns the triple-quoted string left open at the end of a line, or null.
+function findOpenTripleQuote(line, from = 0) {
+  const tokenRe = /#.*|[rbuf]{0,2}("""|''')|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/gi;
+  tokenRe.lastIndex = from;
+  let match;
+  while ((match = tokenRe.exec(line))) {
+    const delimiter = match[1];
+    if (!delimiter) continue;
+    const end = endOfTripleQuote(line, tokenRe.lastIndex, delimiter);
+    if (end === -1) return { delimiter, isDocstring: line.slice(0, match.index).trim() === '' };
+    tokenRe.lastIndex = end;
+  }
+  return null;
+}
+
+// Marks each line that is docstring text (`isDocstring`) or that starts inside any triple-quoted
+// string (`startsInString`), so string data is not mistaken for code or for comments.
+export function classifyPyStringLines(lines) {
+  let open = null;
+  return lines.map((line) => {
+    if (open) {
+      const { isDocstring, delimiter } = open;
+      const end = endOfTripleQuote(line, 0, delimiter);
+      if (end !== -1) open = findOpenTripleQuote(line, end);
+      return { isDocstring, startsInString: true };
+    }
+    open = findOpenTripleQuote(line);
+    const isDocstring = open ? open.isDocstring : /^\s*[rbuf]{0,2}(?:"""|''')/i.test(line);
+    return { isDocstring, startsInString: false };
+  });
 }
 
 // Blanks everything outside <script> blocks while keeping line numbers, so component files can be

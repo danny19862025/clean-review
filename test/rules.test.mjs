@@ -68,3 +68,54 @@ test('scans .mts and .cts files and only the script part of Vue and Svelte files
   assert.deepEqual(found, ['5 type-escape-hatch', '5 unsafe-eval']);
   hits('A.svelte', '<script>eval(x)</script>', 'unsafe-eval');
 });
+
+const longBody = (indent) => Array.from({ length: 100 }, () => `${indent}step()`).join('\n');
+
+test('code after a triple-quoted string is still scanned, and its text is not', () => {
+  hits('a.py', 'SQL = """\nselect 1\n"""\neval(x)\n', 'unsafe-eval');
+  hits('a.py', 'r"""\nraw docstring\n"""\neval(x)\n', 'unsafe-eval');
+  hits('a.py', 'cur.execute(f"""\n  SELECT * FROM t WHERE id={x}\n""")', 'sql-injection');
+  hits('a.py', 'check("""\na\n""", """\nb\n""")\neval(x)\n', 'unsafe-eval');
+  hits('a.py', 'S = """\nan escaped \\\\""" quote\n"""\neval(x)\n'.replace('\\\\', '\\'), 'unsafe-eval');
+  clean('a.py', 'HELP = """\neval(x) runs code \u2705\n"""\n');
+  hits('a.py', '"""\nReady \u2705\n"""\n', 'emoji-in-code');
+});
+
+test('comment openers inside comments, templates and regexes do not hide the code after them', () => {
+  hits('a.js', '// matches src/*\neval(x);', 'unsafe-eval');
+  hits('a.js', 'const g = `src/*`;\neval(x);', 'unsafe-eval');
+  hits('a.js', "const p = q.replace(/\\/*$/, '');\neval(x);", 'unsafe-eval');
+  clean('a.js', '/* see http://example.com\neval(x);\n*/');
+});
+
+test('eval and shell checks only report real calls', () => {
+  clean('a.py', 'class Model:\n    def eval(self):\n        return 1\n');
+  hits('a.py', 'def f(x=eval(y)):\n    return x\n', 'unsafe-eval');
+  const calls = scanFileContent('a.py', 'subprocess.run(["ls"])\nsubprocess.run(\n    cmd,\n    shell=True,\n)\n');
+  assert.deepEqual(calls.map((f) => [f.ruleId, f.line, f.endLine]), [['command-injection', 2, 5]]);
+});
+
+test('measures functions whose signature or strings contain braces and closing brackets', () => {
+  hits('a.py', `def f(\n    a,\n) -> int:\n${longBody('    ')}\n`, 'oversized-function');
+  hits('a.py', `def f():\n    s = """\nflush left\n"""\n${longBody('    ')}\n`, 'oversized-function');
+  clean('a.py', `DOC = """\ndef f():\n${longBody('    ')}\n"""\n`);
+  clean('a.py', `def f(\n    a,\n):\n    return a\n\n${longBody('')}\n`);
+  hits('a.js', `function f(\n  a,\n  opts = {},\n) {\n${longBody('  ')}\n}`, 'oversized-function');
+  clean('a.js', `const v = (() => {\n  return 1;\n})();\n${longBody('')}\nif (v) {\n  step();\n}`);
+  hits('a.js', `function f() {\n  if (c === '{') return;\n${longBody('  ')}\n}`, 'oversized-function');
+  hits('a.js', `function f(u) {\n  if (/^https?:\\/\\//.test(u)) {\n    g();\n  }\n${longBody('  ')}\n}`, 'oversized-function');
+  clean('a.js', `function f(\n  a,\n  opts = {},\n) {\n  return a;\n}\n${longBody('')}`);
+});
+
+test('catches appended HTML and any FIXME, but not copyright signs', () => {
+  hits('a.js', 'node.innerHTML += value;', 'unsafe-dom-xss');
+  clean('a.js', "if (node.innerHTML == '') reset();");
+  hits('a.js', '// FIXME: breaks on empty input\nrun();', 'placeholder-stub');
+  clean('a.js', '// TODO: discuss with the API team\nrun();');
+  clean('a.js', '// \u00a9 2026 Acme\u2122\nrun();');
+});
+
+test('one suppression can list several rules', () => {
+  clean('a.js', '// clean-review-ignore-next-line unsafe-eval, debug-leftover\nconsole.log(eval(x));');
+  hits('a.js', '// clean-review-ignore-next-line debug-leftover because it is a tool\neval(x);', 'unsafe-eval');
+});

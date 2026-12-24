@@ -71,7 +71,7 @@ function reportTls(relPath, lines, index, endLine, findings) {
 }
 
 // Returns the text between a call's or signature's parentheses, with strings and comments blanked.
-function readParenthesised(lines, index, openRe) {
+export function readParenthesised(lines, index, openRe) {
   let depth = 0;
   let text = '';
   for (let i = index; i < Math.min(lines.length, index + CALL_WINDOW_LINES); i++) {
