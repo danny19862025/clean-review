@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { detectChecks } from '../src/verifier/stackDetector.mjs';
 import { runVerification } from '../src/verifier/verifyRunner.mjs';
 
@@ -140,4 +142,46 @@ test('executes passing and failing checks and enforces timeout', async (t) => {
   });
   assert.equal(timeoutRes.passed, false);
   assert.equal(timeoutRes.checks[0].timedOut, true);
+});
+
+// Stands in for npm, which runs the real test command as a child that shares its output.
+const PARENT_OF_SLOW_CHILD = `
+  const { spawn } = require('node:child_process');
+  const child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 8000)'], { stdio: 'inherit' });
+  console.log('child ' + child.pid);
+`;
+
+test('a timeout also stops the processes a check started', async (t) => {
+  const dir = makeTempDir();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  const { checks: [check] } = await runVerification(dir, {
+    timeoutSec: 1,
+    checks: [{ name: 'tree', command: process.execPath, args: ['-e', PARENT_OF_SLOW_CHILD] }],
+  });
+  assert.equal(check.timedOut, true);
+  assert.ok(check.durationMs < 5000, `returned after ${check.durationMs}ms`);
+  const childPid = Number(check.outputTail.match(/child (\d+)/)[1]);
+  assert.throws(() => process.kill(childPid, 0), { code: 'ESRCH' });
+});
+
+test('interrupting clean-review stops the running check', { skip: process.platform === 'win32' }, async () => {
+  const runnerUrl = new URL('../src/verifier/verifyRunner.mjs', import.meta.url).href;
+  const script = `
+    import { runVerification } from ${JSON.stringify(runnerUrl)};
+    await runVerification('.', { checks: [{ name: 'slow', command: 'sh', args: ['-c', 'echo $$ > "$PID_FILE"; sleep 8; true'] }] });
+  `;
+  const dir = makeTempDir();
+  const pidFile = path.join(dir, 'pid');
+  const cli = spawn(process.execPath, ['--input-type=module', '-e', script], { env: { ...process.env, PID_FILE: pidFile } });
+  while (!fs.existsSync(pidFile) || !fs.readFileSync(pidFile, 'utf8').trim()) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  const checkPid = Number(fs.readFileSync(pidFile, 'utf8'));
+  cli.kill('SIGINT');
+  const [, signal] = await once(cli, 'exit');
+  fs.rmSync(dir, { recursive: true, force: true });
+  assert.equal(signal, 'SIGINT');
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.throws(() => process.kill(checkPid, 0), { code: 'ESRCH' });
 });
