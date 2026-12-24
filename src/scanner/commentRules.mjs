@@ -35,7 +35,7 @@ function isInAbstractMethod(lines, index) {
 }
 
 export function checkPlaceholders(relPath, lines, findings) {
-  const commentStubRe = /^\s*(?:\/\/|#|\*)\s*(?:(?:TODO|FIXME)\s*[:\-]?\s*(?:implement|fix|replace|add\b)|\.\.\.\s*(?:rest of|existing code|remaining))/i;
+  const commentStubRe = /^\s*(?:\/\/|#|\*)\s*(?:FIXME\b|TODO\s*[:\-]?\s*(?:implement|fix|replace|add\b)|\.\.\.\s*(?:rest of|existing code|remaining))/i;
   const codeStubRe = /\bthrow\s+new\s+Error\s*\(\s*['"`]Not implemented|\braise\s+NotImplementedError\b|\btodo!\s*\(\)/i;
 
   for (let i = 0; i < lines.length; i++) {

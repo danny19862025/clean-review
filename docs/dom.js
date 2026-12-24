@@ -16,15 +16,17 @@ export function clearNode(node) {
 
 export function copyText(button, text) {
   if (!navigator.clipboard) return;
-  const prev = button.textContent;
+  // A second click must not mistake "Copied" for the button's own label.
+  button.dataset.label ??= button.textContent;
+  const { label } = button.dataset;
   navigator.clipboard.writeText(text).then(
     () => {
       button.textContent = 'Copied';
-      setTimeout(() => { button.textContent = prev; }, 1400);
+      setTimeout(() => { button.textContent = label; }, 1400);
     },
     () => {
       button.textContent = 'Select manually';
-      setTimeout(() => { button.textContent = prev; }, 1600);
+      setTimeout(() => { button.textContent = label; }, 1600);
     }
   );
 }

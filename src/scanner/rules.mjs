@@ -2,10 +2,10 @@ import path from 'node:path';
 import { makeFinding } from './finding.mjs';
 import { findSecret } from './secrets.mjs';
 import { checkFillerComment, checkPlaceholders } from './commentRules.mjs';
-import { checkJsBugs, checkPythonBugs } from './bugRules.mjs';
+import { checkJsBugs, checkPythonBugs, readParenthesised } from './bugRules.mjs';
 import {
+  classifyPyStringLines,
   computeJsBlockCommentMask,
-  computePyDocstringMask,
   extractComponentScript,
   stripNonCode,
   stripQuotedStrings,
@@ -22,7 +22,8 @@ const PY_EXTS = new Set(['.py']);
 const COMPONENT_EXTS = new Set(['.vue', '.svelte']);
 const DOC_OR_DATA_EXTS = new Set(['.md', '.mdx', '.txt', '.json', '.yaml', '.yml', '.toml', '.xml', '.html', '.css', '.scss', '.bak', '.orig']);
 
-const EMOJI_RE = /\p{Extended_Pictographic}/u;
+// Unicode counts the copyright and trademark signs as pictographs.
+const EMOJI_RE = /(?![©®™])\p{Extended_Pictographic}/u;
 
 export function detectLanguage(relPath) {
   const ext = path.posix.extname(relPath).toLowerCase();
@@ -95,7 +96,7 @@ function checkJsTsCodeSinks(relPath, lines, index, code, codeWithTpl, lang, meta
       'Fail fast at startup if the required secret env var is missing.'
     ));
   }
-  if (/\bdangerouslySetInnerHTML\s*=|\.innerHTML\s*=(?!=)|\bdocument\.write\s*\(/.test(code)) {
+  if (/\bdangerouslySetInnerHTML\s*=|\.innerHTML\s*\+?=(?!=)|\bdocument\.write\s*\(/.test(code)) {
     findings.push(makeFinding(
       'unsafe-dom-xss', 'security', 'HIGH', relPath, lineNo,
       'Unsafe raw HTML injection sink', line,
@@ -162,13 +163,12 @@ function checkJsTsLine(relPath, lines, index, inBlockComment, lang, meta, findin
   }
 }
 
-// Returns the 1-based line holding shell=True for a subprocess call, or 0.
-function findShellTrueLine(lines, index, code) {
-  if (!/\bsubprocess\.\w+\s*\(/.test(code)) return 0;
-  for (let j = index; j < Math.min(lines.length, index + 6); j++) {
-    if (/\bshell\s*=\s*True\b/.test(stripNonCode(lines[j], 'python', false))) return j + 1;
-  }
-  return 0;
+// Returns the 1-based last line of a subprocess call that passes shell=True, or 0.
+function findShellCallEnd(lines, index, code) {
+  const callRe = /\bsubprocess\.\w+\s*\(/;
+  if (!callRe.test(code)) return 0;
+  const { text, endLine } = readParenthesised(lines, index, callRe);
+  return /\bshell\s*=\s*True\b/.test(text) ? endLine : 0;
 }
 
 function checkPythonCodeSinks(relPath, lines, index, meta, findings) {
@@ -176,20 +176,20 @@ function checkPythonCodeSinks(relPath, lines, index, meta, findings) {
   const lineNo = index + 1;
   const code = stripNonCode(line, 'python', false);
 
-  if (/(?:^|[^\w.])(?:eval|exec)\s*\(/.test(code)) {
+  if (/(?<![\w.])(?<!\bdef\s+)(?:eval|exec)\s*\(/.test(code)) {
     findings.push(makeFinding(
       'unsafe-eval', 'security', 'CRITICAL', relPath, lineNo,
       'Dynamic Python code execution via eval() or exec()', line,
       'Replace with ast.literal_eval or explicit dispatch.'
     ));
   }
-  const shellTrueLine = findShellTrueLine(lines, index, code);
-  if (shellTrueLine || /\bos\.system\s*\(/.test(code)) {
+  const shellCallEnd = findShellCallEnd(lines, index, code);
+  if (shellCallEnd || /\bos\.system\s*\(/.test(code)) {
     findings.push(makeFinding(
       'command-injection', 'security', 'CRITICAL', relPath, lineNo,
       'Shell execution vulnerable to command injection', line,
       'Use subprocess.run([...], shell=False) with an argument list.',
-      { endLine: shellTrueLine || lineNo }
+      { endLine: shellCallEnd || lineNo }
     ));
   }
   if (/os\.(?:getenv|environ\.get)\(\s*['"][A-Z0-9_]*(?:SECRET|KEY|TOKEN|PASSWORD)[A-Z0-9_]*['"]\s*,\s*['"][^'"]+['"]\s*\)/.test(line) &&
@@ -285,14 +285,16 @@ function checkCodeLines(relPath, lines, lang, meta, findings) {
       checkJsTsLine(relPath, lines, i, blockMask[i], lang, meta, findings);
     }
     checkPermissiveCors(relPath, lines, findings);
-    checkOversizedJsFunctions(relPath, lines, findings);
+    checkOversizedJsFunctions(relPath, lines, blockMask, findings);
   } else if (lang === 'python') {
-    const docMask = computePyDocstringMask(lines);
+    const stringLines = classifyPyStringLines(lines);
     for (let i = 0; i < lines.length; i++) {
-      checkPythonLine(relPath, lines, i, docMask[i], meta, findings);
+      const { isDocstring, startsInString } = stringLines[i];
+      if (startsInString && !isDocstring) continue;
+      checkPythonLine(relPath, lines, i, isDocstring, meta, findings);
     }
     checkPermissiveCors(relPath, lines, findings);
-    checkOversizedPyFunctions(relPath, lines, findings);
+    checkOversizedPyFunctions(relPath, lines, stringLines, findings);
   } else {
     checkGenericCommentsEmoji(relPath, lines, meta, findings);
   }

@@ -14,7 +14,7 @@ const SEVERITY_WEIGHTS = {
 };
 
 const FILE_IGNORE_RE = /(?:\/\/|#)\s*clean-review-ignore-file\b/;
-const LINE_IGNORE_RE = /(?:\/\/|#)\s*clean-review-ignore-next-line(?:\s+([a-z0-9,-]+))?/i;
+const LINE_IGNORE_RE = /(?:\/\/|#)\s*clean-review-ignore-next-line(?:\s+([a-z0-9-]+(?:\s*,\s*[a-z0-9-]+)*))?/i;
 
 function parseLineSuppressions(lines) {
   const suppressions = new Map();

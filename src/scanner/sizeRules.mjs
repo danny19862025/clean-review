@@ -1,4 +1,5 @@
 import { makeFinding } from './finding.mjs';
+import { stripStringsAndTemplates } from './codeText.mjs';
 
 const MAX_FILE_LINES = 450;
 const MAX_FUNCTION_LINES = 90;
@@ -20,32 +21,40 @@ export function checkFileLength(relPath, lines, findings) {
   }
 }
 
-export function checkOversizedJsFunctions(relPath, lines, findings) {
+// Returns the 0-based line holding the function's closing brace, or -1. With `skipParams`, braces
+// between the signature's parentheses are parameters, not the body.
+function findJsFunctionEnd(lines, start, commentMask, skipParams) {
+  let parens = 0;
+  let depth = 0;
+  let opened = false;
+
+  for (let i = start; i < lines.length; i++) {
+    if (commentMask[i] || lines[i].trim().startsWith('//')) continue;
+    for (const ch of stripStringsAndTemplates(lines[i])) {
+      if (!opened && ch === '(') parens++;
+      else if (!opened && ch === ')') parens--;
+      else if (ch === '{' && (opened || !skipParams || parens === 0)) {
+        depth++;
+        opened = true;
+      } else if (ch === '}' && opened) {
+        depth--;
+      }
+    }
+    if (opened && depth <= 0) return i;
+  }
+  return -1;
+}
+
+export function checkOversizedJsFunctions(relPath, lines, commentMask, findings) {
   const fnStartRe = /^(?:\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\b|\s*(?:export\s+)?(?:const|let)\s+\w+\s*=\s*(?:async\s*)?\([^)]*\)\s*=>\s*\{)/;
 
   for (let i = 0; i < lines.length; i++) {
-    if (!fnStartRe.test(lines[i])) continue;
-    let depth = 0;
-    let opened = false;
-    let endLine = i;
-
-    for (let j = i; j < lines.length; j++) {
-      for (const ch of lines[j]) {
-        if (ch === '{') {
-          depth++;
-          opened = true;
-        } else if (ch === '}') {
-          depth--;
-        }
-      }
-      if (opened && depth <= 0) {
-        endLine = j;
-        break;
-      }
-    }
-
+    const match = lines[i].match(fnStartRe);
+    if (!match) continue;
+    const arrowBodyOpened = match[0].endsWith('{');
+    const endLine = findJsFunctionEnd(lines, i, commentMask, !arrowBodyOpened);
     const span = endLine - i + 1;
-    if (opened && span > MAX_FUNCTION_LINES) {
+    if (endLine !== -1 && span > MAX_FUNCTION_LINES) {
       findings.push(makeFinding(
         'oversized-function',
         'anti-vibe',
@@ -61,12 +70,12 @@ export function checkOversizedJsFunctions(relPath, lines, findings) {
   }
 }
 
-export function checkOversizedPyFunctions(relPath, lines, findings) {
+export function checkOversizedPyFunctions(relPath, lines, stringLines, findings) {
   const defRe = /^(\s*)(?:async\s+)?def\s+\w+\s*\(/;
 
   for (let i = 0; i < lines.length; i++) {
     const match = lines[i].match(defRe);
-    if (!match) continue;
+    if (!match || stringLines[i].startsInString) continue;
     const baseIndent = match[1].length;
     let endLine = i;
 
@@ -74,7 +83,8 @@ export function checkOversizedPyFunctions(relPath, lines, findings) {
       const trimmed = lines[j].trim();
       if (!trimmed || trimmed.startsWith('#')) continue;
       const indent = lines[j].length - lines[j].trimStart().length;
-      if (indent <= baseIndent) break;
+      const closesSignature = indent === baseIndent && /^[)\]}]/.test(trimmed);
+      if (indent <= baseIndent && !closesSignature && !stringLines[j].startsInString) break;
       endLine = j;
     }
 
