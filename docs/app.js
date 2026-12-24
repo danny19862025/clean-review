@@ -312,6 +312,16 @@ function initRules() {
 
 /* ---------- Workflow timeline: rail fills to a reading line ---------- */
 
+function phaseNote({ before, link, after }) {
+  const anchor = el('a', '', link.text);
+  anchor.href = link.href;
+  anchor.target = '_blank';
+  anchor.rel = 'noreferrer';
+  const note = el('p', 'phase-note');
+  note.append(before, anchor, after);
+  return note;
+}
+
 function initWorkflow() {
   const list = document.getElementById('phase-list');
   const timeline = document.getElementById('timeline');
@@ -323,6 +333,7 @@ function initWorkflow() {
     li.appendChild(el('span', 'phase-num', `Phase ${phase.step}`));
     li.appendChild(el('h3', '', phase.title));
     li.appendChild(el('p', '', phase.desc));
+    if (phase.note) li.appendChild(phaseNote(phase.note));
     list.appendChild(li);
     cards.push(li);
   }

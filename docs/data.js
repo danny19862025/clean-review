@@ -287,7 +287,16 @@ export const RULES_DATA = [
 ];
 
 export const WORKFLOW_PHASES = [
-  { step: '01', title: 'Scope the change', desc: 'Defaults to uncommitted changes, or takes a branch, staged files, or the full repository when requested.' },
+  {
+    step: '01',
+    title: 'Scope the change',
+    desc: 'Defaults to uncommitted changes, or takes a branch, staged files, or the full repository when requested.',
+    note: {
+      before: 'Optional: with ',
+      link: { text: 'clipcmd', href: 'https://github.com/Djain912/clipcmd' },
+      after: ' set up, say \u201cmy last test run failed, run /review\u201d and your agent reads that output without a paste.',
+    },
+  },
   { step: '02', title: 'Prepare the packet', desc: 'Collects the changed lines, scan results, project rules, and learnings into one file for your agent.' },
   { step: '03', title: 'Review and report', desc: 'Your agent reviews the change in context. Findings that do not point at a changed line are rejected.' },
   { step: '04', title: 'Fix and clean minimally', desc: 'Applies idiomatic edits matching repository conventions and adds unit tests for non-trivial bug fixes.' },

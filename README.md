@@ -92,6 +92,7 @@ You can also install the portable Agent Skill directly from this repository usin
   3. Fix confirmed issues cleanly.
   4. Run `clean-review check --diff --strict` until checks and tests pass (up to 3 passes).
 - **Report-only mode:** Ask `"run /review in report-only mode, don't edit files"`.
+- **Terminal failures (optional):** with [clipcmd](https://github.com/Djain912/clipcmd) set up, say `"my last test run failed, run /review"` and your agent reads that output through clipcmd's MCP server, with no pasting. Without clipcmd, `/review` works as before.
 
 ### Directly in the Terminal
 
