@@ -5,6 +5,7 @@ import { detectChecks } from './stackDetector.mjs';
 
 const WIN_CMD_SHIMS = new Set(['npm', 'npx', 'pnpm', 'yarn']);
 const MAX_OUTPUT_LINES = 60;
+const INTERRUPT_SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 
 function trimOutputTail(text) {
   const lines = text.trimEnd().split(/\r?\n/);
@@ -23,7 +24,26 @@ function terminateTree(child) {
       return;
     }
   }
-  child.kill('SIGKILL');
+  try {
+    process.kill(-child.pid, 'SIGKILL');
+  } catch (err) {
+    if (err.code !== 'ESRCH') throw err;
+  }
+}
+
+// A check runs in its own process group, which Ctrl+C in the terminal does not reach.
+function stopTreeWhenInterrupted(child) {
+  if (process.platform === 'win32') return () => {};
+  const onSignal = (signal) => {
+    removeListeners();
+    terminateTree(child);
+    process.kill(process.pid, signal);
+  };
+  const removeListeners = () => {
+    for (const signal of INTERRUPT_SIGNALS) process.removeListener(signal, onSignal);
+  };
+  for (const signal of INTERRUPT_SIGNALS) process.on(signal, onSignal);
+  return removeListeners;
 }
 
 function spawnCheck(check, cwd) {
@@ -38,9 +58,12 @@ function spawnCheck(check, cwd) {
     });
   }
 
+  // Elsewhere, killing npm alone leaves the test it started running, so each check gets its own
+  // process group that can be stopped as a whole.
   return spawn(check.command, check.args, {
     cwd,
     env,
+    detached: process.platform !== 'win32',
     windowsHide: true,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -51,6 +74,7 @@ function runSingleCheck(check, cwd, timeoutMs) {
     const start = Date.now();
     const displayCommand = [check.command, ...check.args].join(' ');
     const child = spawnCheck(check, cwd);
+    const removeListeners = stopTreeWhenInterrupted(child);
 
     let output = '';
     let timedOut = false;
@@ -69,6 +93,7 @@ function runSingleCheck(check, cwd, timeoutMs) {
 
     child.on('error', (err) => {
       clearTimeout(timer);
+      removeListeners();
       resolve({
         name: check.name,
         command: displayCommand,
@@ -82,6 +107,7 @@ function runSingleCheck(check, cwd, timeoutMs) {
 
     child.on('close', (code) => {
       clearTimeout(timer);
+      removeListeners();
       const passed = !timedOut && code === 0;
       resolve({
         name: check.name,
