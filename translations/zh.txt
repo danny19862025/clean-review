@@ -1,0 +1,170 @@
+1 | CleanReview — 确定性代码审查与反“随手代码”技能
+2 | 零依赖缺陷扫描器、真实项目验证，以及覆盖 11 个平台的代理技能包：Claude Code、Codex、Grok、Antigravity、Cursor、Windsurf、Copilot、Gemini CLI、OpenCode 和 Cline。
+3 | CleanReview — 会真正运行构建的代码审查
+4 | 找出安全漏洞，去掉 AI 套话代码，并在十一个编码代理上重新运行类型检查和测试，无任何外部依赖。
+6 | CleanReview 首页
+7 | 审查循环
+8 | 报告
+9 | 平台
+10 | 规则
+11 | 设置
+12 | 阶段
+13 | 主导航
+15 | 安装
+16 | <1/>v1.2.0 · MIT · 仅用 Node 18 内置模块
+17 | 会真正运行构建的代码审查
+18 | 点击重播
+19 | 用你已有的编码代理审查改动，拒绝与 diff 无关的发现，然后运行你的类型检查和测试。无需 API 密钥。
+20 | 为你的代理安装
+21 | 观看一次审查
+22 | 通过 lint 并不等于审查。CleanReview 针对 diff 标出问题，只修复能证明的部分，并在亮绿灯之前运行 <1>tsc</1> 和你的测试。
+23 | 介绍
+24 | 之前
+25 | 五个发现，两项检查失败
+26 | 第 1 轮
+27 | 已修复确认的问题，tsc 仍为红色
+28 | 之后
+29 | 零发现，严格检查通过
+31 | 重播循环
+32 | 查看各轮审查
+33 | CleanReview 互动演示
+34 | 依赖
+35 | 纯 Node.js 18 内置模块
+36 | 编码平台
+37 | 支持全局或按项目安装
+38 | 内置扫描规则
+39 | 安全与“随手代码”检查
+40 | 外部 API 密钥
+41 | 在你的终端离线运行
+42 | 项目关键数据
+43 | 审查报告
+44 | 每个发现都必须指向你的 diff
+45 | 你的代理会得到改动的代码、扫描结果和项目规则。CleanReview 会核对每个发现指向的位置，并拒绝落在改动之外的内容。
+46 | 一个安装程序，适配十一个编码代理
+47 | 可全局安装，或装进共享仓库：常驻的工程规则和五阶段审查技能，不会覆盖已有笔记。
+48 | 支持的 AI 编码平台
+50 | 全局
+51 | 项目仓库
+52 | 安装范围
+53 | 安装命令
+55 | 复制
+56 | 写入的文件
+57 | 用 /review 触发
+58 | 一次安装所有平台
+59 | 扫描器
+60 | 十九条确定性扫描规则
+61 | 完整支持 JavaScript、TypeScript 和 Python 检查；确有必要例外时，可在行内针对单条规则屏蔽。
+62 | 全部（19）
+63 | 严重
+64 | 高
+65 | 中
+66 | 低
+67 | 按严重程度筛选规则
+68 | 规则
+69 | 严重程度
+70 | 类别
+71 | 检测范围
+72 | 项目设置
+73 | 只需教它一次
+74 | 设置和经验都是仓库里的普通文件，整个团队共享。
+75 | 你的规则
+76 | 跳过生成的代码、调整规则的严重程度、告诉代理某个文件夹里什么最重要，或添加自己的检查。
+78 | 复制示例设置
+79 | 示例设置
+80 | 你的例外
+81 | 某个发现没有问题时，保存理由即可。它不会在该文件夹再次出现，计数仍然可见，不会有内容悄悄消失。
+82 | 保存一条经验
+83 | 复制 learn 命令
+84 | 下次扫描
+85 | 审查技能
+86 | 五个阶段，最多三轮
+87 | 每次审查都从确定的事实开始，只修改已确认的问题，并且在真实项目检查通过之前不会报告绿灯。
+88 | 自动识别的技术栈
+90 | CleanReview 会找出仓库中非 watch 模式的验证命令，自动去掉交互式监听，并为每条命令设置超时。
+91 | Node 和 TypeScript
+92 | <1>tsc --noEmit</1>、lint、build、Vitest <2>--run</2>、Jest <3>--watchAll=false</3>
+96 | 在下一个 diff 上试试
+97 | 克隆仓库，为你使用的每个代理安装，然后在下次改动后输入 <1>/review</1>。
+98 | 在 GitHub 上阅读源代码
+99 | 开始使用
+100 | CleanReview v1.2.0
+101 | MIT 许可证
+102 | 设计参考 <1>@heydamir 的 unslop</1>（CC BY 4.0）
+103 | 仓库
+106 | 阶段 {n}
+107 | 已复制
+108 | 请手动选择
+109 | CLAUDE.md 中的托管区块、代理技能和 /review 命令
+110 | 仅托管区块
+111 | 五阶段审查循环
+112 | /review 命令
+113 | 便携式 CLI 技能
+114 | 可开关的插件包，含常驻 AGENTS.md 规则和审查技能
+115 | 让它运行 clean-review
+116 | 插件清单
+117 | 常驻规则
+118 | 持久的 AGENTS.md 规范和原生 .codex 代理技能包
+119 | 调用 $clean-review 或请求审查
+120 | Codex 技能
+121 | GROK.md 持久规则、原生 Grok 技能和 /review 命令
+122 | Grok 技能
+123 | GEMINI.md 上下文说明，配合 .gemini/skills 包
+124 | 让 Gemini CLI 运行 clean-review
+125 | Gemini 技能
+126 | 始终应用的 .mdc 规则文件，加上原生 .cursor/skills 审查技能
+127 | 每次编辑都生效 + clean-review 技能
+129 | Cursor 技能
+130 | 全局 memories 规则、常驻工作区规则和 /review 工作流
+131 | 用 /review 工作流触发
+132 | Windsurf 技能
+134 | /review 工作流
+135 | 仓库说明、applyTo 通配规则和代理审查提示词
+136 | 在 Copilot Chat 中运行 /review 提示词
+137 | Copilot CLI 技能
+139 | 代理模式提示词
+140 | OpenCode 的 AGENTS.md 区块、原生技能文件夹和 /review 命令
+141 | OpenCode 技能
+142 | 原生 .clinerules、.roo/rules、工作流和 Cline 全局规则
+143 | 在 Cline 或 Roo 中运行审查工作流
+144 | 常驻 Cline 规则
+145 | Cline 技能
+146 | Cline 规则
+147 | Roo Code 规则
+148 | 审查工作流
+149 | 跨工具的 .agents/skills 标准，Codex、Grok、Antigravity 和 Amp 均可读取
+150 | 兼容的代理会自动发现
+151 | 共享技能标准
+152 | 安全
+153 | AWS、Stripe、GitHub、AI 服务商和 Google 密钥、私钥、JWT，以及含密码的数据库 URL
+154 | eval()、new Function()，以及 Python 的 eval() 或 exec() 调用
+155 | 带模板插值的 exec 或 execSync；Python 中 shell=True 的 subprocess 或 os.system
+156 | 用插值拼接 SQL 文本的 query、execute 和 raw 调用
+157 | rejectUnauthorized: false、NODE_TLS_REJECT_UNAUTHORIZED=0，以及 Python 的 verify=False
+158 | 未使用安全加载器的 Python yaml.load
+159 | process.env.*SECRET* 的硬编码后备值，以及 Python os.getenv 的默认密钥
+160 | dangerouslySetInnerHTML、对 .innerHTML 赋值和 document.write
+161 | 通配来源与 credentials: true 同时使用
+162 | 随手代码
+163 | TODO: implement、FIXME、NotImplementedError 和 todo!() 等占位代码
+164 | 缺陷
+165 | 单行和多行的空 catch 块，以及 Python 的 except: pass
+166 | forEach 使用异步回调，但从未等待其完成
+167 | [] 或 {} 这类在多次调用间共享的 Python 默认参数
+168 | TypeScript 的 : any、as any、@ts-ignore、@ts-nocheck，以及不带规则的 eslint-disable
+169 | 复述代码的注释和装饰性 ASCII 分隔线
+170 | 源码注释或日志中的装饰性表情符号（JSX、Markdown、测试除外）
+171 | 超过 90 行的 JavaScript、TypeScript 或 Python 函数
+172 | 超过 450 行的源文件
+173 | debugger、breakpoint()，以及 CLI 和测试之外遗留的 console.log 或 print
+174 | 确定改动范围
+175 | 默认审查未提交的改动；也可按需指定分支、已暂存的文件或整个仓库。
+176 | 可选：配置好
+177 | 后，说“my last test run failed, run /review”，代理就能直接读取那段输出，无需粘贴。
+178 | 准备材料
+179 | 把改动的行、扫描结果、项目规则和经验汇总到一个文件，交给你的代理。
+180 | 审查并报告
+181 | 代理结合上下文审查改动。没有指向改动行的发现会被拒绝。
+182 | 最小化修复与清理
+183 | 按仓库惯例进行修改，并为较重要的缺陷修复添加单元测试。
+184 | 反复运行直到通过
+185 | 运行静态规则和真实项目检查，最多三轮；若仍有失败，会报告真正的阻碍。

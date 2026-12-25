@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CleanReview — بررسی کد قطعی و مهارت‌های ضد کد سرسری</title>
+  <meta name="description" content="اسکنر باگ بدون وابستگی، اجرای واقعی آزمون‌های پروژه و بستهٔ مهارت برای 11 پلتفرم: Claude Code، Codex، Grok، Antigravity، Cursor، Windsurf، Copilot، Gemini CLI، OpenCode و Cline.">
+  <meta name="theme-color" content="#0B0E13">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://danny19862025.github.io/clean-review/fa/">
+  <meta property="og:title" content="CleanReview — بررسی کدی که بیلد را اجرا می‌کند">
+  <meta property="og:description" content="اسکنر باگ بدون وابستگی، اجرای واقعی آزمون‌های پروژه و بستهٔ مهارت برای 11 پلتفرم: Claude Code، Codex، Grok، Antigravity، Cursor، Windsurf، Copilot، Gemini CLI، OpenCode و Cline.">
+  <meta property="og:image" content="https://danny19862025.github.io/clean-review/assets/hero-loupe.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CleanReview — بررسی کدی که بیلد را اجرا می‌کند">
+  <meta name="twitter:description" content="ضعف‌های امنیتی را پیدا کنید، کد کلیشه‌ای هوش مصنوعی را حذف کنید و typecheck و آزمون‌ها را در یازده ایجنت کدنویسی بدون هیچ وابستگی خارجی دوباره اجرا کنید.">
+  <meta name="twitter:image" content="https://danny19862025.github.io/clean-review/assets/hero-loupe.jpg">
+  <link rel="canonical" href="https://danny19862025.github.io/clean-review/fa/">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/clean-review/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/clean-review/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/clean-review/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/clean-review/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/clean-review/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/clean-review/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/clean-review/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/clean-review/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/clean-review/">
+  <!-- /hreflang -->
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../lang.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="صفحهٔ اصلی CleanReview">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="2.25" y="2.25" width="15.5" height="15.5" rx="3.75" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M6.5 10.25L8.9 12.65L13.75 7.5" stroke="#E8913F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>CleanReview</span>
+      </a>
+
+      <nav class="nav-links" aria-label="منوی اصلی">
+        <a href="#reveal">چرخهٔ بررسی</a>
+        <a href="#report">گزارش</a>
+        <a href="#platforms">پلتفرم‌ها</a>
+        <a href="#rules">قواعد</a>
+        <a href="#settings">تنظیمات</a>
+        <a href="#workflow">مراحل</a>
+      </nav>
+
+      <div class="header-actions">
+        <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: فارسی"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">فارسی</span></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa" aria-current="true">فارسی</a></li><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li></ul></details><!-- /languages -->
+        <a class="nav-quiet-link" href="https://github.com/danny19862025/clean-review" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="btn btn-outline btn-sm" href="#platforms">نصب</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Scroll scene: daylight inspection that sinks into the night shift -->
+    <section class="scene" id="scene" aria-label="معرفی">
+      <div class="scene-sticky">
+        <svg class="scene-art" id="scene-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop id="sky-a" offset="0" stop-color="#B9C6D0"/>
+              <stop id="sky-b" offset="0.55" stop-color="#D9E0E5"/>
+              <stop id="sky-c" offset="1" stop-color="#EEF1F2"/>
+            </linearGradient>
+            <radialGradient id="glass" cx="0.38" cy="0.34" r="0.75">
+              <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
+              <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/>
+            </radialGradient>
+          </defs>
+          <rect width="1440" height="900" fill="url(#sky)"/>
+          <g id="lens" class="lens">
+            <circle cx="0" cy="0" r="118" fill="url(#glass)"/>
+            <circle cx="0" cy="0" r="118" fill="none" stroke="#10151C" stroke-width="14"/>
+            <circle cx="0" cy="0" r="98" fill="none" stroke="#10151C" stroke-opacity="0.28" stroke-width="1.5"/>
+            <g id="lens-ticks" stroke="#10151C" stroke-width="1.5" stroke-linecap="round"></g>
+          </g>
+          <g id="layer-back"></g>
+          <g id="layer-mid"></g>
+          <g id="layer-front"></g>
+        </svg>
+
+        <div class="container hero-copy" id="hero-copy">
+          <p class="kicker"><span class="kicker-mark" aria-hidden="true"></span>v1.2.0 · MIT · فقط ماژول‌های داخلی Node 18</p>
+          <h1 class="hero-headline" id="hero-headline" aria-label="بررسی کدی که بیلد را اجرا می‌کند" title="برای پخش دوباره کلیک کنید">
+            <span class="headline-chars" id="headline-chars" aria-hidden="true">بررسی کدی که بیلد را اجرا می‌کند</span>
+          </h1>
+          <p class="hero-subhead">تغییرات شما را با همان ایجنت کدنویسی که استفاده می‌کنید بررسی می‌کند، یافته‌های بی‌ربط به diff را رد می‌کند و بعد typecheck و آزمون‌ها را اجرا می‌کند. بدون کلید API.</p>
+          <div class="hero-actions">
+            <a class="btn btn-ink" href="#platforms">نصب برای ایجنت شما</a>
+            <a class="btn btn-ghost" href="#reveal">دیدن یک دور بررسی</a>
+          </div>
+        </div>
+
+        <div class="scene-caption" id="scene-caption">
+          <p>رد شدن از lint به معنی بررسی کد نیست. CleanReview روی diff ایراد می‌گیرد، فقط آنچه را می‌تواند ثابت کند اصلاح می‌کند و پیش از سبز اعلام کردن، <code>tsc</code> و آزمون‌های شما را اجرا می‌کند.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pinned review loop: scroll drives Before, Pass 1, After -->
+    <section id="reveal" class="loop" aria-label="نمایش تعاملی CleanReview">
+      <div class="loop-sticky">
+        <div class="container">
+          <div class="loop-head">
+            <ol class="loop-steps" id="loop-steps">
+              <li class="loop-step is-active" data-step="0"><span class="step-idx">قبل</span><span class="step-text">پنج یافته، دو بررسی ناموفق</span></li>
+              <li class="loop-step" data-step="1"><span class="step-idx">دور 1</span><span class="step-text">ایرادهای تأییدشده رفع شدند، tsc هنوز قرمز است</span></li>
+              <li class="loop-step" data-step="2"><span class="step-idx">بعد</span><span class="step-text">صفر یافته، بررسی سخت‌گیرانه قبول شد</span></li>
+            </ol>
+            <div class="loop-rail" aria-hidden="true"><span id="loop-rail-fill"></span></div>
+          </div>
+
+          <div class="workbench">
+            <div class="window-chrome">
+              <div class="window-left">
+                <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="window-title">clean-review check --diff --strict</span>
+              </div>
+
+              <div class="reveal-controls" role="group" aria-label="دیدن دورهای بررسی">
+                <button type="button" class="seg-btn is-active" data-pass="0">قبل</button>
+                <button type="button" class="seg-btn" data-pass="1">دور 1</button>
+                <button type="button" class="seg-btn" data-pass="2">بعد</button>
+                <button type="button" class="play-btn" id="replay-reveal">پخش دوباره</button>
+              </div>
+            </div>
+
+            <div class="workbench-body" translate="no">
+              <div class="code-pane">
+                <div class="pane-bar">
+                  <span class="mono-meta">src/auth/session.ts</span>
+                  <span class="mono-meta" id="diff-status">5 findings flagged</span>
+                </div>
+                <div class="code-lines" id="code-lines" role="region" aria-live="polite" aria-label="Reviewed file"></div>
+              </div>
+
+              <aside class="telemetry-pane" aria-label="Gate telemetry">
+                <div class="score-block">
+                  <span class="meta-label">Scan score</span>
+                  <div class="score-row">
+                    <span class="score-value tabular" id="score-value">67</span>
+                    <span class="score-max tabular">/ 100</span>
+                    <span class="gate-state is-fail" id="gate-state">Fail</span>
+                  </div>
+                  <div class="score-bar" aria-hidden="true"><div class="score-fill" id="score-fill"></div></div>
+                </div>
+
+                <div class="severity-grid">
+                  <div class="sev-cell"><span class="meta-label">Critical</span><span class="sev-num tabular" id="count-critical">0</span></div>
+                  <div class="sev-cell"><span class="meta-label">High</span><span class="sev-num tabular" id="count-high">2</span></div>
+                  <div class="sev-cell"><span class="meta-label">Medium</span><span class="sev-num tabular" id="count-medium">2</span></div>
+                  <div class="sev-cell"><span class="meta-label">Low</span><span class="sev-num tabular" id="count-low">1</span></div>
+                </div>
+
+                <div class="verify-block">
+                  <span class="meta-label">Verification gate</span>
+                  <ul class="verify-list" id="verify-list"></ul>
+                </div>
+
+                <div class="findings-block">
+                  <span class="meta-label">Active findings</span>
+                  <ul class="finding-list" id="finding-list"></ul>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="facts-band" aria-label="مشخصات اصلی پروژه">
+      <div class="container facts-grid">
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">0</span>
+          <span class="fact-label">وابستگی</span>
+          <span class="fact-note">فقط ماژول‌های داخلی Node.js 18</span>
+        </div>
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">11</span>
+          <span class="fact-label">پلتفرم کدنویسی</span>
+          <span class="fact-note">نصب سراسری یا برای یک پروژه</span>
+        </div>
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">19</span>
+          <span class="fact-label">قاعدهٔ اسکن داخلی</span>
+          <span class="fact-note">بررسی امنیت و کد سرسری</span>
+        </div>
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">0</span>
+          <span class="fact-label">کلید API خارجی</span>
+          <span class="fact-note">آفلاین در ترمینال شما اجرا می‌شود</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="report" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">گزارش بررسی</p>
+          <h2>هر یافته باید به diff شما اشاره کند</h2>
+          <p class="section-lead">ایجنت شما کد تغییرکرده، نتایج اسکن و قواعد پروژه را می‌گیرد. CleanReview بررسی می‌کند هر یافته به کجا اشاره دارد و هرچه بیرون از تغییر باشد رد می‌کند.</p>
+        </div>
+
+        <div class="workbench reveal" translate="no">
+          <div class="window-chrome">
+            <div class="window-left">
+              <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="window-title">clean-review review --report</span>
+            </div>
+            <span class="mono-meta" id="report-effort"></span>
+          </div>
+
+          <div class="workbench-body report-body">
+            <div class="code-pane">
+              <div class="pane-bar">
+                <span class="mono-meta">src/api/orders.ts</span>
+                <span class="mono-meta">Your change</span>
+              </div>
+              <div class="code-lines report-diff" id="review-diff"></div>
+              <div class="report-block">
+                <h3 class="meta-label">Summary</h3>
+                <p id="report-summary"></p>
+              </div>
+              <div class="report-block">
+                <h3 class="meta-label">Walkthrough</h3>
+                <ul class="report-files" id="report-files"></ul>
+              </div>
+              <div class="report-rejected">
+                <span class="meta-label">Rejected finding</span>
+                <p id="report-rejected-title"></p>
+                <code class="mono-meta" id="report-rejected-reason"></code>
+              </div>
+            </div>
+
+            <div class="report-pane">
+              <article class="report-finding">
+                <span class="sev-dot sev-critical" id="report-severity"></span>
+                <h3 id="report-title"></h3>
+                <code class="mono-meta" id="report-location"></code>
+                <p id="report-detail"></p>
+                <p><strong>Fix:</strong> <span id="report-fix"></span></p>
+                <div class="prompt-box">
+                  <div class="cmd-meta">
+                    <span class="meta-label">Fix prompt for your agent</span>
+                    <button type="button" class="copy-btn" id="copy-prompt" aria-label="Copy fix prompt">Copy</button>
+                  </div>
+                  <pre id="report-prompt"></pre>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="platforms" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">نصب</p>
+          <h2>یک نصب‌کننده برای یازده ایجنت کدنویسی</h2>
+          <p class="section-lead">قواعد مهندسی همیشه‌فعال و مهارت بررسی پنج‌مرحله‌ای را سراسری یا در یک مخزن مشترک نصب کنید، بدون اینکه یادداشت‌های موجود بازنویسی شوند.</p>
+        </div>
+
+        <div class="platform-shell reveal">
+          <div class="platform-rail" id="platform-rail" role="tablist" aria-label="پلتفرم‌های کدنویسی پشتیبانی‌شده"></div>
+
+          <div class="platform-detail" id="platform-detail" role="tabpanel">
+            <div class="detail-top">
+              <div>
+                <h3 id="platform-title">Claude Code</h3>
+                <p class="detail-desc" id="platform-summary"></p>
+              </div>
+              <div class="scope-switch" role="group" aria-label="محدودهٔ نصب">
+                <button type="button" class="seg-btn is-active" data-scope="global">سراسری</button>
+                <button type="button" class="seg-btn" data-scope="project">مخزن پروژه</button>
+              </div>
+            </div>
+
+            <div class="cmd-box">
+              <div class="cmd-meta">
+                <span class="meta-label">دستور نصب</span>
+                <span class="keycap" id="platform-flag">--claude</span>
+              </div>
+              <div class="cmd-row">
+                <code id="platform-cmd">node bin/clean-review.mjs install --claude</code>
+                <button type="button" class="copy-btn" id="copy-cmd">کپی</button>
+              </div>
+            </div>
+
+            <div class="files-box">
+              <div class="files-head">
+                <span class="meta-label">فایل‌های نوشته‌شده</span>
+                <span class="mono-meta" id="platform-invoke">با ‎/review اجرا کنید</span>
+              </div>
+              <ul class="file-tree" id="platform-files"></ul>
+            </div>
+
+            <div class="all-platforms-bar">
+              <span class="mono-meta">نصب همهٔ پلتفرم‌ها با هم</span>
+              <div class="inline-cmd">
+                <code>node bin/clean-review.mjs install</code>
+                <button type="button" class="copy-btn" id="copy-all-cmd">کپی</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules" class="section">
+      <div class="container">
+        <div class="section-head section-head-row reveal">
+          <div>
+            <p class="eyebrow">اسکنر</p>
+            <h2>نوزده قاعدهٔ اسکن قطعی</h2>
+            <p class="section-lead">بررسی کامل JavaScript، TypeScript و Python، با امکان نادیده گرفتن یک قاعدهٔ مشخص در همان خط وقتی استثنا عمدی است.</p>
+          </div>
+          <div class="rule-filters" id="rule-filters" role="group" aria-label="فیلتر قواعد بر اساس شدت">
+            <button type="button" class="seg-btn is-active" data-severity="ALL">همه (19)</button>
+            <button type="button" class="seg-btn" data-severity="CRITICAL">بحرانی</button>
+            <button type="button" class="seg-btn" data-severity="HIGH">زیاد</button>
+            <button type="button" class="seg-btn" data-severity="MEDIUM">متوسط</button>
+            <button type="button" class="seg-btn" data-severity="LOW">کم</button>
+          </div>
+        </div>
+
+        <div class="rules-table-wrap reveal">
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th scope="col">قاعده</th>
+                <th scope="col">شدت</th>
+                <th scope="col">دسته</th>
+                <th scope="col">محدودهٔ تشخیص</th>
+              </tr>
+            </thead>
+            <tbody id="rules-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">تنظیمات پروژه</p>
+          <h2>یک بار پروژه‌تان را به آن یاد بدهید</h2>
+          <p class="section-lead">تنظیمات و آموخته‌ها فایل‌های ساده‌ای در مخزن شما هستند، پس کل تیم از آن‌ها استفاده می‌کند.</p>
+        </div>
+
+        <div class="settings-grid reveal">
+          <div class="settings-panel">
+            <h3>قواعد شما</h3>
+            <p>کد تولیدشده را رد کنید، شدت یک قاعده را عوض کنید، به ایجنت بگویید در یک پوشه چه چیزی مهم است، یا بررسی خودتان را اضافه کنید.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta">
+                <span class="mono-meta">.clean-review/config.json</span>
+                <button type="button" class="copy-btn" id="copy-config" aria-label="کپی تنظیمات نمونه">کپی</button>
+              </div>
+              <pre id="config-example" tabindex="0" aria-label="تنظیمات نمونه"></pre>
+            </div>
+          </div>
+
+          <div class="settings-panel">
+            <h3>استثناهای شما</h3>
+            <p>وقتی یک یافته ایرادی ندارد، دلیلش را ذخیره کنید. در آن پوشه دوباره مطرح نمی‌شود و شمارش آن دیده می‌شود تا چیزی بی‌صدا ناپدید نشود.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta">
+                <span class="mono-meta">ذخیرهٔ یک آموخته</span>
+                <button type="button" class="copy-btn" id="copy-learn" aria-label="کپی دستور learn">کپی</button>
+              </div>
+              <pre class="is-wrapped" id="learn-command"></pre>
+            </div>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">اسکن بعدی</span></div>
+              <pre class="is-wrapped" id="learn-note"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="section">
+      <div class="container workflow-layout">
+        <div class="workflow-side">
+          <div class="section-head">
+            <p class="eyebrow">مهارت بررسی</p>
+            <h2>پنج مرحله، حداکثر سه دور</h2>
+            <p class="section-lead">هر بررسی با واقعیت‌های قطعی شروع می‌شود، فقط ایرادهای تأییدشده را ویرایش می‌کند و تا بررسی‌های واقعی پروژه قبول نشوند سبز اعلام نمی‌کند.</p>
+          </div>
+
+          <div class="verify-card">
+            <div class="verify-card-head">
+              <span class="meta-label">فناوری‌های شناسایی‌شدهٔ خودکار</span>
+              <span class="keycap">CI=true</span>
+            </div>
+            <p class="verify-card-copy">CleanReview دستورهای بررسی بدون حالت watch را در مخزن شما پیدا می‌کند، ناظرهای تعاملی را خودکار حذف می‌کند و برای هر دستور محدودیت زمانی می‌گذارد.</p>
+            <dl class="stack-list">
+              <div class="stack-row">
+                <dt>Node و TypeScript</dt>
+                <dd><code>tsc --noEmit</code>، lint، build، Vitest <code>--run</code>، Jest <code>--watchAll=false</code></dd>
+              </div>
+              <div class="stack-row">
+                <dt>Python</dt>
+                <dd><code>ruff check .</code>, <code>mypy .</code>, <code>pytest -q</code></dd>
+              </div>
+              <div class="stack-row">
+                <dt>Go</dt>
+                <dd><code>go vet ./...</code>, <code>go test ./...</code></dd>
+              </div>
+              <div class="stack-row">
+                <dt>Rust</dt>
+                <dd><code>cargo check</code>, <code>cargo test</code></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="timeline" id="timeline">
+          <div class="timeline-rail" aria-hidden="true"><span id="timeline-fill"></span></div>
+          <ol class="phase-list" id="phase-list"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" aria-label="شروع کنید">
+      <img class="cta-photo" src="../assets/hero-loupe.jpg" alt="" width="1600" height="900" loading="lazy">
+      <div class="container cta-inner reveal">
+        <h2>روی diff بعدی‌تان امتحانش کنید</h2>
+        <p class="section-lead">مخزن را کلون کنید، برای هر ایجنتی که استفاده می‌کنید نصب کنید و بعد از تغییر بعدی <code>/review</code> را بنویسید.</p>
+        <div class="cta-cmd">
+          <code>node bin/clean-review.mjs install</code>
+          <button type="button" class="copy-btn" id="copy-cta-cmd">کپی</button>
+        </div>
+        <a class="btn btn-light" href="https://github.com/danny19862025/clean-review" target="_blank" rel="noreferrer">خواندن کد در GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="footer-name">CleanReview v1.2.0</span>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <span>مجوز MIT</span>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <span>طراحی با راهنمایی <a href="https://heydamir.design/unslop" target="_blank" rel="noreferrer">unslop از @heydamir</a> (CC BY 4.0)</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/danny19862025/clean-review" target="_blank" rel="noreferrer">مخزن</a>
+        <a href="https://github.com/danny19862025/clean-review/blob/main/skills/clean-review/SKILL.md" target="_blank" rel="noreferrer">SKILL.md</a>
+        <a href="https://github.com/danny19862025/clean-review/blob/main/AGENTS.md" target="_blank" rel="noreferrer">AGENTS.md</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="application/json" id="js-text">{
+ "Phase {n}": "مرحلهٔ {n}",
+ "Copied": "کپی شد",
+ "Select manually": "دستی انتخاب کنید",
+ "Managed block in CLAUDE.md, Agent Skill, and /review slash command": "بلوک مدیریت‌شده در CLAUDE.md، مهارت ایجنت و دستور ‎/review",
+ "Trigger with /review": "با ‎/review اجرا کنید",
+ "Managed block only": "فقط بلوک مدیریت‌شده",
+ "5-phase review loop": "چرخهٔ بررسی 5 مرحله‌ای",
+ "/review command": "دستور ‎/review",
+ "Portable CLI skill": "مهارت CLI قابل حمل",
+ "Toggleable plugin bundle with always-on AGENTS.md rules and review skill": "افزونهٔ قابل خاموش و روشن کردن با قواعد همیشه‌فعال AGENTS.md و مهارت بررسی",
+ "Ask to run clean-review": "بخواهید clean-review را اجرا کند",
+ "Plugin manifest": "مانیفست افزونه",
+ "Always-on rules": "قواعد همیشه‌فعال",
+ "Review skill": "مهارت بررسی",
+ "Persistent AGENTS.md standards and native .codex Agent Skill package": "استانداردهای ماندگار AGENTS.md و بستهٔ مهارت بومی ‎.codex",
+ "Invoke $clean-review or ask to review": "‎$clean-review را صدا بزنید یا درخواست بررسی کنید",
+ "Codex skill": "مهارت Codex",
+ "GROK.md persistent rules, native Grok skill, and /review command": "قواعد ماندگار GROK.md، مهارت بومی Grok و دستور ‎/review",
+ "Grok skill": "مهارت Grok",
+ "GEMINI.md context instructions paired with .gemini/skills package": "دستورهای زمینه‌ای GEMINI.md همراه با بستهٔ ‎.gemini/skills",
+ "Ask Gemini CLI to run clean-review": "از Gemini CLI بخواهید clean-review را اجرا کند",
+ "Gemini skill": "مهارت Gemini",
+ "Always-apply .mdc rule file plus native .cursor/skills review skill": "فایل قواعد ‎.mdc همیشه‌فعال به‌همراه مهارت بررسی بومی ‎.cursor/skills",
+ "Active on every edit + clean-review skill": "فعال در هر ویرایش + مهارت clean-review",
+ "alwaysApply: true": "alwaysApply: true",
+ "Cursor skill": "مهارت Cursor",
+ "Global memories rules, always-on workspace rule, and /review workflow": "قواعد حافظهٔ سراسری، قاعدهٔ همیشه‌فعال فضای کاری و گردش‌کار ‎/review",
+ "Trigger with /review workflow": "با گردش‌کار ‎/review اجرا کنید",
+ "Windsurf skill": "مهارت Windsurf",
+ "trigger: always_on": "trigger: always_on",
+ "/review workflow": "گردش‌کار ‎/review",
+ "Repository instructions, applyTo glob rules, and agent review prompt": "دستورهای مخزن، قواعد glob با applyTo و پرامپت بررسی ایجنت",
+ "Run /review prompt in Copilot Chat": "پرامپت ‎/review را در Copilot Chat اجرا کنید",
+ "Copilot CLI skill": "مهارت Copilot CLI",
+ "applyTo: **": "applyTo: **",
+ "Agent mode prompt": "پرامپت حالت ایجنت",
+ "OpenCode AGENTS.md block, native skill folder, and /review command": "بلوک AGENTS.md برای OpenCode، پوشهٔ مهارت بومی و دستور ‎/review",
+ "OpenCode skill": "مهارت OpenCode",
+ "Native .clinerules, .roo/rules, workflow, and global Cline rules": "‎.clinerules و ‎.roo/rules بومی، گردش‌کار و قواعد سراسری Cline",
+ "Run review workflow in Cline or Roo": "گردش‌کار بررسی را در Cline یا Roo اجرا کنید",
+ "Always-on Cline rules": "قواعد همیشه‌فعال Cline",
+ "Cline skill": "مهارت Cline",
+ "Cline rules": "قواعد Cline",
+ "Roo Code rules": "قواعد Roo Code",
+ "Review workflow": "گردش‌کار بررسی",
+ "Cross-tool .agents/skills standard read by Codex, Grok, Antigravity, and Amp": "استاندارد مشترک ‎.agents/skills که Codex، Grok، Antigravity و Amp آن را می‌خوانند",
+ "Auto-discovered by compliant agents": "ایجنت‌های سازگار خودکار پیدایش می‌کنند",
+ "Shared skill standard": "استاندارد مشترک مهارت",
+ "Security": "امنیت",
+ "AWS, Stripe, GitHub, AI provider, Google keys, private keys, JWTs, DB URLs with passwords": "کلیدهای AWS، Stripe، GitHub، ارائه‌دهندگان هوش مصنوعی و Google، کلیدهای خصوصی، JWT و نشانی پایگاه داده همراه با رمز",
+ "eval(), new Function(), and Python eval() or exec() calls": "فراخوانی eval()‎ و new Function()‎، و eval()‎ یا exec()‎ در Python",
+ "exec or execSync with template interpolation; Python subprocess shell=True or os.system": "exec یا execSync با درج متغیر در قالب متنی؛ در Python هم subprocess با shell=True یا os.system",
+ "query, execute, and raw calls whose SQL text is built from interpolated values": "فراخوانی query، execute و raw که متن SQL آن از مقادیر درج‌شده ساخته شده است",
+ "rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED=0, and Python verify=False": "rejectUnauthorized: false، NODE_TLS_REJECT_UNAUTHORIZED=0 و verify=False در Python",
+ "Python yaml.load without a safe loader": "yaml.load در Python بدون بارگذار امن",
+ "process.env.*SECRET* fallback literals and Python os.getenv default secrets": "مقدار جایگزین ثابت برای process.env.*SECRET* و رمز پیش‌فرض در os.getenv پایتون",
+ "dangerouslySetInnerHTML, .innerHTML assignments, and document.write": "dangerouslySetInnerHTML، مقداردهی به ‎.innerHTML و document.write",
+ "Wildcard origin combined with credentials: true": "مبدأ آزاد (*) همراه با credentials: true",
+ "Anti-vibe": "ضد کد سرسری",
+ "TODO: implement, FIXME, NotImplementedError, and todo!() stubs": "جای‌خالی‌هایی مثل TODO: implement، FIXME، NotImplementedError و todo!()‎",
+ "Bug": "باگ",
+ "Single-line and multi-line empty catch blocks and Python except: pass": "بلوک catch خالی تک‌خطی و چندخطی، و except: pass در Python",
+ "forEach with an async callback, which is never awaited": "forEach با callback ناهمگام که هیچ‌وقت منتظرش نمی‌مانند",
+ "Python default arguments such as [] or {} that are shared between calls": "آرگومان پیش‌فرض Python مثل [] یا {} که بین فراخوانی‌ها مشترک می‌ماند",
+ "TypeScript : any, as any, @ts-ignore, @ts-nocheck, and bare eslint-disable": "‎: any، as any، @ts-ignore، @ts-nocheck در TypeScript و eslint-disable بدون قاعده",
+ "Narrating comments and decorative ASCII divider banners": "توضیح‌های روایتی و بنرهای تزئینی ASCII",
+ "Decorative emojis in source comments or log calls (exempts JSX, Markdown, tests)": "ایموجی تزئینی در توضیح‌ها یا لاگ‌ها (به‌جز JSX، Markdown و آزمون‌ها)",
+ "JavaScript, TypeScript, or Python functions exceeding 90 lines": "توابع JavaScript، TypeScript یا Python با بیش از 90 خط",
+ "Source files exceeding 450 lines": "فایل‌های کد با بیش از 450 خط",
+ "debugger, breakpoint(), and stray console.log or print outside CLI and tests": "debugger، breakpoint()‎ و console.log یا print جامانده بیرون از CLI و آزمون‌ها",
+ "Scope the change": "تعیین محدودهٔ تغییر",
+ "Defaults to uncommitted changes, or takes a branch, staged files, or the full repository when requested.": "به‌طور پیش‌فرض تغییرات کامیت‌نشده را بررسی می‌کند؛ در صورت درخواست، یک شاخه، فایل‌های staged یا کل مخزن را.",
+ "Optional: with": "اختیاری: اگر",
+ "set up, say “my last test run failed, run /review” and your agent reads that output without a paste.": "را راه انداخته‌اید، بگویید «my last test run failed, run /review» تا ایجنت بدون کپی کردن، آن خروجی را بخواند.",
+ "Prepare the packet": "آماده کردن بسته",
+ "Collects the changed lines, scan results, project rules, and learnings into one file for your agent.": "خط‌های تغییرکرده، نتایج اسکن، قواعد پروژه و آموخته‌ها را برای ایجنت در یک فایل جمع می‌کند.",
+ "Review and report": "بررسی و گزارش",
+ "Your agent reviews the change in context. Findings that do not point at a changed line are rejected.": "ایجنت تغییر را در بستر کد بررسی می‌کند. یافته‌هایی که به خط تغییرکرده اشاره نکنند رد می‌شوند.",
+ "Fix and clean minimally": "اصلاح و پاک‌سازی حداقلی",
+ "Applies idiomatic edits matching repository conventions and adds unit tests for non-trivial bug fixes.": "ویرایش‌هایی هماهنگ با سبک مخزن انجام می‌دهد و برای رفع باگ‌های مهم آزمون واحد اضافه می‌کند.",
+ "Re-run until green": "اجرای دوباره تا سبز شدن",
+ "Runs static rules and real project checks for up to three passes, reporting real blockers if anything remains failing.": "قواعد ایستا و بررسی‌های واقعی پروژه را تا سه دور اجرا می‌کند و اگر چیزی ناموفق بماند، مانع واقعی را گزارش می‌دهد."
+}</script>
+  <script src="../i18n.js"></script>
+  <script type="module" src="../app.js"></script>
+</body>
+</html>

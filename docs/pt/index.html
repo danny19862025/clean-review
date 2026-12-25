@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CleanReview — Revisão de código determinística e skills contra código feito às pressas</title>
+  <meta name="description" content="Scanner de bugs sem dependências, verificação real do projeto e kit de skills para 11 plataformas: Claude Code, Codex, Grok, Antigravity, Cursor, Windsurf, Copilot, Gemini CLI, OpenCode e Cline.">
+  <meta name="theme-color" content="#0B0E13">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://danny19862025.github.io/clean-review/pt/">
+  <meta property="og:title" content="CleanReview — Revisão de código que roda o build">
+  <meta property="og:description" content="Scanner de bugs sem dependências, verificação real do projeto e kit de skills para 11 plataformas: Claude Code, Codex, Grok, Antigravity, Cursor, Windsurf, Copilot, Gemini CLI, OpenCode e Cline.">
+  <meta property="og:image" content="https://danny19862025.github.io/clean-review/assets/hero-loupe.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CleanReview — Revisão de código que roda o build">
+  <meta name="twitter:description" content="Encontre falhas de segurança, remova o enchimento de IA e rode de novo typecheck e testes em onze agentes de código, sem dependências externas.">
+  <meta name="twitter:image" content="https://danny19862025.github.io/clean-review/assets/hero-loupe.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="canonical" href="https://danny19862025.github.io/clean-review/pt/">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/clean-review/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/clean-review/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/clean-review/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/clean-review/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/clean-review/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/clean-review/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/clean-review/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/clean-review/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/clean-review/">
+  <!-- /hreflang -->
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../lang.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Página inicial do CleanReview">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="2.25" y="2.25" width="15.5" height="15.5" rx="3.75" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M6.5 10.25L8.9 12.65L13.75 7.5" stroke="#E8913F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>CleanReview</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#reveal">Ciclo de revisão</a>
+        <a href="#report">Relatório</a>
+        <a href="#platforms">Plataformas</a>
+        <a href="#rules">Regras</a>
+        <a href="#settings">Configurações</a>
+        <a href="#workflow">Fases</a>
+      </nav>
+
+      <div class="header-actions">
+        <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: Português (Brasil)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">Português (Brasil)</span></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/" lang="pt-BR" hreflang="pt-BR" aria-current="true">Português (Brasil)</a></li><li><a href="../ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li></ul></details><!-- /languages -->
+        <a class="nav-quiet-link" href="https://github.com/danny19862025/clean-review" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="btn btn-outline btn-sm" href="#platforms">Instalar</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Scroll scene: daylight inspection that sinks into the night shift -->
+    <section class="scene" id="scene" aria-label="Introdução">
+      <div class="scene-sticky">
+        <svg class="scene-art" id="scene-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop id="sky-a" offset="0" stop-color="#B9C6D0"/>
+              <stop id="sky-b" offset="0.55" stop-color="#D9E0E5"/>
+              <stop id="sky-c" offset="1" stop-color="#EEF1F2"/>
+            </linearGradient>
+            <radialGradient id="glass" cx="0.38" cy="0.34" r="0.75">
+              <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
+              <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/>
+            </radialGradient>
+          </defs>
+          <rect width="1440" height="900" fill="url(#sky)"/>
+          <g id="lens" class="lens">
+            <circle cx="0" cy="0" r="118" fill="url(#glass)"/>
+            <circle cx="0" cy="0" r="118" fill="none" stroke="#10151C" stroke-width="14"/>
+            <circle cx="0" cy="0" r="98" fill="none" stroke="#10151C" stroke-opacity="0.28" stroke-width="1.5"/>
+            <g id="lens-ticks" stroke="#10151C" stroke-width="1.5" stroke-linecap="round"></g>
+          </g>
+          <g id="layer-back"></g>
+          <g id="layer-mid"></g>
+          <g id="layer-front"></g>
+        </svg>
+
+        <div class="container hero-copy" id="hero-copy">
+          <p class="kicker"><span class="kicker-mark" aria-hidden="true"></span>v1.2.0 · MIT · Só módulos nativos do Node 18</p>
+          <h1 class="hero-headline" id="hero-headline" aria-label="Revisão de código que roda o build" title="Clique para repetir">
+            <span class="headline-chars" id="headline-chars" aria-hidden="true">Revisão de código que roda o build</span>
+          </h1>
+          <p class="hero-subhead">Revisa suas mudanças com o agente de código que você já usa, rejeita achados fora do diff e depois roda seu typecheck e seus testes. Sem chave de API.</p>
+          <div class="hero-actions">
+            <a class="btn btn-ink" href="#platforms">Instalar no seu agente</a>
+            <a class="btn btn-ghost" href="#reveal">Ver uma revisão</a>
+          </div>
+        </div>
+
+        <div class="scene-caption" id="scene-caption">
+          <p>Passar no lint não é revisão. O CleanReview aponta o diff, corrige só o que consegue provar e roda <code>tsc</code> e seus testes antes de dar sinal verde.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pinned review loop: scroll drives Before, Pass 1, After -->
+    <section id="reveal" class="loop" aria-label="Demonstração interativa do CleanReview">
+      <div class="loop-sticky">
+        <div class="container">
+          <div class="loop-head">
+            <ol class="loop-steps" id="loop-steps">
+              <li class="loop-step is-active" data-step="0"><span class="step-idx">Antes</span><span class="step-text">Cinco achados, duas verificações com falha</span></li>
+              <li class="loop-step" data-step="1"><span class="step-idx">Passada 1</span><span class="step-text">Problemas confirmados corrigidos, tsc ainda vermelho</span></li>
+              <li class="loop-step" data-step="2"><span class="step-idx">Depois</span><span class="step-text">Zero achados, verificação rigorosa aprovada</span></li>
+            </ol>
+            <div class="loop-rail" aria-hidden="true"><span id="loop-rail-fill"></span></div>
+          </div>
+
+          <div class="workbench">
+            <div class="window-chrome">
+              <div class="window-left">
+                <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="window-title">clean-review check --diff --strict</span>
+              </div>
+
+              <div class="reveal-controls" role="group" aria-label="Ver as passadas de revisão">
+                <button type="button" class="seg-btn is-active" data-pass="0">Antes</button>
+                <button type="button" class="seg-btn" data-pass="1">Passada 1</button>
+                <button type="button" class="seg-btn" data-pass="2">Depois</button>
+                <button type="button" class="play-btn" id="replay-reveal">Repetir ciclo</button>
+              </div>
+            </div>
+
+            <div class="workbench-body" translate="no">
+              <div class="code-pane">
+                <div class="pane-bar">
+                  <span class="mono-meta">src/auth/session.ts</span>
+                  <span class="mono-meta" id="diff-status">5 findings flagged</span>
+                </div>
+                <div class="code-lines" id="code-lines" role="region" aria-live="polite" aria-label="Reviewed file"></div>
+              </div>
+
+              <aside class="telemetry-pane" aria-label="Gate telemetry">
+                <div class="score-block">
+                  <span class="meta-label">Scan score</span>
+                  <div class="score-row">
+                    <span class="score-value tabular" id="score-value">67</span>
+                    <span class="score-max tabular">/ 100</span>
+                    <span class="gate-state is-fail" id="gate-state">Fail</span>
+                  </div>
+                  <div class="score-bar" aria-hidden="true"><div class="score-fill" id="score-fill"></div></div>
+                </div>
+
+                <div class="severity-grid">
+                  <div class="sev-cell"><span class="meta-label">Critical</span><span class="sev-num tabular" id="count-critical">0</span></div>
+                  <div class="sev-cell"><span class="meta-label">High</span><span class="sev-num tabular" id="count-high">2</span></div>
+                  <div class="sev-cell"><span class="meta-label">Medium</span><span class="sev-num tabular" id="count-medium">2</span></div>
+                  <div class="sev-cell"><span class="meta-label">Low</span><span class="sev-num tabular" id="count-low">1</span></div>
+                </div>
+
+                <div class="verify-block">
+                  <span class="meta-label">Verification gate</span>
+                  <ul class="verify-list" id="verify-list"></ul>
+                </div>
+
+                <div class="findings-block">
+                  <span class="meta-label">Active findings</span>
+                  <ul class="finding-list" id="finding-list"></ul>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="facts-band" aria-label="Dados principais do projeto">
+      <div class="container facts-grid">
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">0</span>
+          <span class="fact-label">Dependências</span>
+          <span class="fact-note">Só módulos nativos do Node.js 18</span>
+        </div>
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">11</span>
+          <span class="fact-label">Plataformas de código</span>
+          <span class="fact-note">Instalação global ou por projeto</span>
+        </div>
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">19</span>
+          <span class="fact-label">Regras de análise incluídas</span>
+          <span class="fact-note">Segurança e código feito às pressas</span>
+        </div>
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">0</span>
+          <span class="fact-label">Chaves de API externas</span>
+          <span class="fact-note">Roda offline no seu terminal</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="report" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Relatório de revisão</p>
+          <h2>Todo achado precisa apontar para o seu diff</h2>
+          <p class="section-lead">Seu agente recebe o código alterado, os resultados da análise e as regras do projeto. O CleanReview confere para onde cada achado aponta e rejeita os que caem fora da mudança.</p>
+        </div>
+
+        <div class="workbench reveal" translate="no">
+          <div class="window-chrome">
+            <div class="window-left">
+              <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="window-title">clean-review review --report</span>
+            </div>
+            <span class="mono-meta" id="report-effort"></span>
+          </div>
+
+          <div class="workbench-body report-body">
+            <div class="code-pane">
+              <div class="pane-bar">
+                <span class="mono-meta">src/api/orders.ts</span>
+                <span class="mono-meta">Your change</span>
+              </div>
+              <div class="code-lines report-diff" id="review-diff"></div>
+              <div class="report-block">
+                <h3 class="meta-label">Summary</h3>
+                <p id="report-summary"></p>
+              </div>
+              <div class="report-block">
+                <h3 class="meta-label">Walkthrough</h3>
+                <ul class="report-files" id="report-files"></ul>
+              </div>
+              <div class="report-rejected">
+                <span class="meta-label">Rejected finding</span>
+                <p id="report-rejected-title"></p>
+                <code class="mono-meta" id="report-rejected-reason"></code>
+              </div>
+            </div>
+
+            <div class="report-pane">
+              <article class="report-finding">
+                <span class="sev-dot sev-critical" id="report-severity"></span>
+                <h3 id="report-title"></h3>
+                <code class="mono-meta" id="report-location"></code>
+                <p id="report-detail"></p>
+                <p><strong>Fix:</strong> <span id="report-fix"></span></p>
+                <div class="prompt-box">
+                  <div class="cmd-meta">
+                    <span class="meta-label">Fix prompt for your agent</span>
+                    <button type="button" class="copy-btn" id="copy-prompt" aria-label="Copy fix prompt">Copy</button>
+                  </div>
+                  <pre id="report-prompt"></pre>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="platforms" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Instalar</p>
+          <h2>Um instalador para onze agentes de código</h2>
+          <p class="section-lead">Instale regras de engenharia sempre ativas e a skill de revisão em cinco fases, globalmente ou em um repositório compartilhado, sem sobrescrever anotações existentes.</p>
+        </div>
+
+        <div class="platform-shell reveal">
+          <div class="platform-rail" id="platform-rail" role="tablist" aria-label="Plataformas de código com IA compatíveis"></div>
+
+          <div class="platform-detail" id="platform-detail" role="tabpanel">
+            <div class="detail-top">
+              <div>
+                <h3 id="platform-title">Claude Code</h3>
+                <p class="detail-desc" id="platform-summary"></p>
+              </div>
+              <div class="scope-switch" role="group" aria-label="Escopo da instalação">
+                <button type="button" class="seg-btn is-active" data-scope="global">Global</button>
+                <button type="button" class="seg-btn" data-scope="project">Repositório</button>
+              </div>
+            </div>
+
+            <div class="cmd-box">
+              <div class="cmd-meta">
+                <span class="meta-label">Comando de instalação</span>
+                <span class="keycap" id="platform-flag">--claude</span>
+              </div>
+              <div class="cmd-row">
+                <code id="platform-cmd">node bin/clean-review.mjs install --claude</code>
+                <button type="button" class="copy-btn" id="copy-cmd">Copiar</button>
+              </div>
+            </div>
+
+            <div class="files-box">
+              <div class="files-head">
+                <span class="meta-label">Arquivos gravados</span>
+                <span class="mono-meta" id="platform-invoke">Acione com /review</span>
+              </div>
+              <ul class="file-tree" id="platform-files"></ul>
+            </div>
+
+            <div class="all-platforms-bar">
+              <span class="mono-meta">Instale todas as plataformas de uma vez</span>
+              <div class="inline-cmd">
+                <code>node bin/clean-review.mjs install</code>
+                <button type="button" class="copy-btn" id="copy-all-cmd">Copiar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules" class="section">
+      <div class="container">
+        <div class="section-head section-head-row reveal">
+          <div>
+            <p class="eyebrow">Scanner</p>
+            <h2>Dezenove regras de análise determinísticas</h2>
+            <p class="section-lead">Verificações completas para JavaScript, TypeScript e Python, com supressão na linha por regra quando a exceção é intencional.</p>
+          </div>
+          <div class="rule-filters" id="rule-filters" role="group" aria-label="Filtrar regras por gravidade">
+            <button type="button" class="seg-btn is-active" data-severity="ALL">Todas (19)</button>
+            <button type="button" class="seg-btn" data-severity="CRITICAL">Crítica</button>
+            <button type="button" class="seg-btn" data-severity="HIGH">Alta</button>
+            <button type="button" class="seg-btn" data-severity="MEDIUM">Média</button>
+            <button type="button" class="seg-btn" data-severity="LOW">Baixa</button>
+          </div>
+        </div>
+
+        <div class="rules-table-wrap reveal">
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th scope="col">Regra</th>
+                <th scope="col">Gravidade</th>
+                <th scope="col">Categoria</th>
+                <th scope="col">O que detecta</th>
+              </tr>
+            </thead>
+            <tbody id="rules-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Configurações do projeto</p>
+          <h2>Ensine seu projeto uma vez só</h2>
+          <p class="section-lead">Configurações e aprendizados são arquivos simples no repositório, então o time todo compartilha.</p>
+        </div>
+
+        <div class="settings-grid reveal">
+          <div class="settings-panel">
+            <h3>Suas regras</h3>
+            <p>Ignore código gerado, mude a gravidade de uma regra, diga ao agente o que importa em uma pasta ou adicione sua própria verificação.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta">
+                <span class="mono-meta">.clean-review/config.json</span>
+                <button type="button" class="copy-btn" id="copy-config" aria-label="Copiar configurações de exemplo">Copiar</button>
+              </div>
+              <pre id="config-example" tabindex="0" aria-label="Configurações de exemplo"></pre>
+            </div>
+          </div>
+
+          <div class="settings-panel">
+            <h3>Suas exceções</h3>
+            <p>Quando um achado é aceitável, salve o motivo. Ele não volta naquela pasta, e a contagem continua visível para que nada suma em silêncio.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta">
+                <span class="mono-meta">Salvar um aprendizado</span>
+                <button type="button" class="copy-btn" id="copy-learn" aria-label="Copiar comando learn">Copiar</button>
+              </div>
+              <pre class="is-wrapped" id="learn-command"></pre>
+            </div>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">Próxima análise</span></div>
+              <pre class="is-wrapped" id="learn-note"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="section">
+      <div class="container workflow-layout">
+        <div class="workflow-side">
+          <div class="section-head">
+            <p class="eyebrow">Skill de revisão</p>
+            <h2>Cinco fases, no máximo três passadas</h2>
+            <p class="section-lead">Toda revisão começa com fatos determinísticos, edita só problemas confirmados e não dá sinal verde até as verificações reais do projeto passarem.</p>
+          </div>
+
+          <div class="verify-card">
+            <div class="verify-card-head">
+              <span class="meta-label">Ambientes detectados automaticamente</span>
+              <span class="keycap">CI=true</span>
+            </div>
+            <p class="verify-card-copy">O CleanReview encontra os comandos de verificação sem modo watch do seu repositório, remove observadores interativos e aplica um tempo limite a cada comando.</p>
+            <dl class="stack-list">
+              <div class="stack-row">
+                <dt>Node e TypeScript</dt>
+                <dd><code>tsc --noEmit</code>, lint, build, Vitest <code>--run</code>, Jest <code>--watchAll=false</code></dd>
+              </div>
+              <div class="stack-row">
+                <dt>Python</dt>
+                <dd><code>ruff check .</code>, <code>mypy .</code>, <code>pytest -q</code></dd>
+              </div>
+              <div class="stack-row">
+                <dt>Go</dt>
+                <dd><code>go vet ./...</code>, <code>go test ./...</code></dd>
+              </div>
+              <div class="stack-row">
+                <dt>Rust</dt>
+                <dd><code>cargo check</code>, <code>cargo test</code></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="timeline" id="timeline">
+          <div class="timeline-rail" aria-hidden="true"><span id="timeline-fill"></span></div>
+          <ol class="phase-list" id="phase-list"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" aria-label="Começar">
+      <img class="cta-photo" src="../assets/hero-loupe.jpg" alt="" width="1600" height="900" loading="lazy">
+      <div class="container cta-inner reveal">
+        <h2>Rode no seu próximo diff</h2>
+        <p class="section-lead">Clone o repositório, instale em cada agente que você usa e digite <code>/review</code> depois da próxima mudança.</p>
+        <div class="cta-cmd">
+          <code>node bin/clean-review.mjs install</code>
+          <button type="button" class="copy-btn" id="copy-cta-cmd">Copiar</button>
+        </div>
+        <a class="btn btn-light" href="https://github.com/danny19862025/clean-review" target="_blank" rel="noreferrer">Ler o código no GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="footer-name">CleanReview v1.2.0</span>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <span>Licença MIT</span>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <span>Design guiado pelo <a href="https://heydamir.design/unslop" target="_blank" rel="noreferrer">unslop de @heydamir</a> (CC BY 4.0)</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/danny19862025/clean-review" target="_blank" rel="noreferrer">Repositório</a>
+        <a href="https://github.com/danny19862025/clean-review/blob/main/skills/clean-review/SKILL.md" target="_blank" rel="noreferrer">SKILL.md</a>
+        <a href="https://github.com/danny19862025/clean-review/blob/main/AGENTS.md" target="_blank" rel="noreferrer">AGENTS.md</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="application/json" id="js-text">{
+ "Phase {n}": "Fase {n}",
+ "Copied": "Copiado",
+ "Select manually": "Selecione manualmente",
+ "Managed block in CLAUDE.md, Agent Skill, and /review slash command": "Bloco gerenciado no CLAUDE.md, Agent Skill e comando /review",
+ "Trigger with /review": "Acione com /review",
+ "Managed block only": "Só o bloco gerenciado",
+ "5-phase review loop": "Ciclo de revisão em 5 fases",
+ "/review command": "Comando /review",
+ "Portable CLI skill": "Skill CLI portátil",
+ "Toggleable plugin bundle with always-on AGENTS.md rules and review skill": "Pacote de plugin ativável com regras AGENTS.md sempre ativas e skill de revisão",
+ "Ask to run clean-review": "Peça para rodar o clean-review",
+ "Plugin manifest": "Manifesto do plugin",
+ "Always-on rules": "Regras sempre ativas",
+ "Review skill": "Skill de revisão",
+ "Persistent AGENTS.md standards and native .codex Agent Skill package": "Padrões persistentes no AGENTS.md e pacote nativo de Agent Skill em .codex",
+ "Invoke $clean-review or ask to review": "Chame $clean-review ou peça uma revisão",
+ "Codex skill": "Skill do Codex",
+ "GROK.md persistent rules, native Grok skill, and /review command": "Regras persistentes no GROK.md, skill nativa do Grok e comando /review",
+ "Grok skill": "Skill do Grok",
+ "GEMINI.md context instructions paired with .gemini/skills package": "Instruções de contexto no GEMINI.md com o pacote .gemini/skills",
+ "Ask Gemini CLI to run clean-review": "Peça ao Gemini CLI para rodar o clean-review",
+ "Gemini skill": "Skill do Gemini",
+ "Always-apply .mdc rule file plus native .cursor/skills review skill": "Arquivo de regras .mdc sempre aplicado e skill de revisão nativa em .cursor/skills",
+ "Active on every edit + clean-review skill": "Ativa em cada edição + skill clean-review",
+ "alwaysApply: true": "alwaysApply: true",
+ "Cursor skill": "Skill do Cursor",
+ "Global memories rules, always-on workspace rule, and /review workflow": "Regras globais em memories, regra de workspace sempre ativa e fluxo /review",
+ "Trigger with /review workflow": "Acione com o fluxo /review",
+ "Windsurf skill": "Skill do Windsurf",
+ "trigger: always_on": "trigger: always_on",
+ "/review workflow": "Fluxo /review",
+ "Repository instructions, applyTo glob rules, and agent review prompt": "Instruções do repositório, regras glob com applyTo e prompt de revisão para o agente",
+ "Run /review prompt in Copilot Chat": "Rode o prompt /review no Copilot Chat",
+ "Copilot CLI skill": "Skill do Copilot CLI",
+ "applyTo: **": "applyTo: **",
+ "Agent mode prompt": "Prompt no modo agente",
+ "OpenCode AGENTS.md block, native skill folder, and /review command": "Bloco AGENTS.md para o OpenCode, pasta nativa de skills e comando /review",
+ "OpenCode skill": "Skill do OpenCode",
+ "Native .clinerules, .roo/rules, workflow, and global Cline rules": ".clinerules e .roo/rules nativos, fluxo de trabalho e regras globais do Cline",
+ "Run review workflow in Cline or Roo": "Rode o fluxo de revisão no Cline ou no Roo",
+ "Always-on Cline rules": "Regras do Cline sempre ativas",
+ "Cline skill": "Skill do Cline",
+ "Cline rules": "Regras do Cline",
+ "Roo Code rules": "Regras do Roo Code",
+ "Review workflow": "Fluxo de revisão",
+ "Cross-tool .agents/skills standard read by Codex, Grok, Antigravity, and Amp": "Padrão comum .agents/skills lido por Codex, Grok, Antigravity e Amp",
+ "Auto-discovered by compliant agents": "Agentes compatíveis descobrem sozinhos",
+ "Shared skill standard": "Padrão de skill compartilhado",
+ "Security": "Segurança",
+ "AWS, Stripe, GitHub, AI provider, Google keys, private keys, JWTs, DB URLs with passwords": "Chaves da AWS, Stripe, GitHub, provedores de IA e Google, chaves privadas, JWTs e URLs de banco com senha",
+ "eval(), new Function(), and Python eval() or exec() calls": "Chamadas a eval() e new Function(), e a eval() ou exec() em Python",
+ "exec or execSync with template interpolation; Python subprocess shell=True or os.system": "exec ou execSync com interpolação de template; em Python, subprocess com shell=True ou os.system",
+ "query, execute, and raw calls whose SQL text is built from interpolated values": "Chamadas query, execute e raw cujo SQL é montado com valores interpolados",
+ "rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED=0, and Python verify=False": "rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED=0 e verify=False em Python",
+ "Python yaml.load without a safe loader": "yaml.load em Python sem um loader seguro",
+ "process.env.*SECRET* fallback literals and Python os.getenv default secrets": "Valores reserva fixos para process.env.*SECRET* e segredos padrão no os.getenv do Python",
+ "dangerouslySetInnerHTML, .innerHTML assignments, and document.write": "dangerouslySetInnerHTML, atribuições a .innerHTML e document.write",
+ "Wildcard origin combined with credentials: true": "Origem curinga combinada com credentials: true",
+ "Anti-vibe": "Código às pressas",
+ "TODO: implement, FIXME, NotImplementedError, and todo!() stubs": "Restos como TODO: implement, FIXME, NotImplementedError e todo!()",
+ "Bug": "Bug",
+ "Single-line and multi-line empty catch blocks and Python except: pass": "Blocos catch vazios de uma ou várias linhas e except: pass em Python",
+ "forEach with an async callback, which is never awaited": "forEach com callback assíncrono que nunca é aguardado",
+ "Python default arguments such as [] or {} that are shared between calls": "Argumentos padrão do Python como [] ou {} compartilhados entre chamadas",
+ "TypeScript : any, as any, @ts-ignore, @ts-nocheck, and bare eslint-disable": ": any, as any, @ts-ignore e @ts-nocheck em TypeScript, e eslint-disable sem regra",
+ "Narrating comments and decorative ASCII divider banners": "Comentários que narram o código e divisórias decorativas em ASCII",
+ "Decorative emojis in source comments or log calls (exempts JSX, Markdown, tests)": "Emojis decorativos em comentários ou logs (exceto JSX, Markdown e testes)",
+ "JavaScript, TypeScript, or Python functions exceeding 90 lines": "Funções JavaScript, TypeScript ou Python com mais de 90 linhas",
+ "Source files exceeding 450 lines": "Arquivos de código com mais de 450 linhas",
+ "debugger, breakpoint(), and stray console.log or print outside CLI and tests": "debugger, breakpoint() e console.log ou print esquecidos fora de CLI e testes",
+ "Scope the change": "Delimite a mudança",
+ "Defaults to uncommitted changes, or takes a branch, staged files, or the full repository when requested.": "Por padrão usa as mudanças sem commit; se pedido, um branch, os arquivos em staging ou o repositório inteiro.",
+ "Optional: with": "Opcional: com o",
+ "set up, say “my last test run failed, run /review” and your agent reads that output without a paste.": "configurado, diga “my last test run failed, run /review” e seu agente lê essa saída sem você colar nada.",
+ "Prepare the packet": "Prepare o pacote",
+ "Collects the changed lines, scan results, project rules, and learnings into one file for your agent.": "Reúne as linhas alteradas, os resultados da análise, as regras e os aprendizados em um único arquivo para o agente.",
+ "Review and report": "Revise e relate",
+ "Your agent reviews the change in context. Findings that do not point at a changed line are rejected.": "Seu agente revisa a mudança em contexto. Achados que não apontam para uma linha alterada são rejeitados.",
+ "Fix and clean minimally": "Corrija e limpe o mínimo",
+ "Applies idiomatic edits matching repository conventions and adds unit tests for non-trivial bug fixes.": "Aplica edições no estilo do repositório e adiciona testes unitários em correções não triviais.",
+ "Re-run until green": "Rode de novo até passar",
+ "Runs static rules and real project checks for up to three passes, reporting real blockers if anything remains failing.": "Executa as regras estáticas e as verificações reais em até três passadas e relata o bloqueio real se algo continuar falhando."
+}</script>
+  <script src="../i18n.js"></script>
+  <script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+1 | CleanReview — Deterministic code review and anti-vibe-code skills
+2 | Zero-dependency bug scanner, real project verifier, and 11-platform agent skill kit for Claude Code, Codex, Grok, Antigravity, Cursor, Windsurf, Copilot, Gemini CLI, OpenCode, and Cline.
+3 | CleanReview — Code review that runs the build
+4 | Catch security flaws, strip AI boilerplate, and re-run typecheck and tests across eleven coding agents with zero external dependencies.
+= | CleanReview
+6 | CleanReview home
+7 | Review loop
+8 | Report
+9 | Platforms
+10 | Rules
+11 | Settings
+12 | Phases
+13 | Primary
+= | GitHub
+15 | Install
+16 | <1/>v1.2.0 · MIT · Node 18 built-ins only
+17 | Code review that runs the build
+18 | Click to replay
+19 | Reviews your changes with the coding agent you already use, rejects findings that miss the diff, then runs your typecheck and tests. No API key.
+20 | Install for your agent
+21 | Watch a review pass
+22 | Lint passing is not a review. CleanReview flags the diff, fixes only what it can prove, then runs <1>tsc</1> and your tests before it says green.
+23 | Introduction
+24 | Before
+25 | Five findings, two failing checks
+26 | Pass 1
+27 | Confirmed issues fixed, tsc still red
+28 | After
+29 | Zero findings, strict gate passes
+= | clean-review check --diff --strict
+31 | Replay loop
+32 | Inspect review passes
+33 | Interactive CleanReview reveal
+34 | Dependencies
+35 | Pure Node.js 18 built-ins
+36 | Coding platforms
+37 | Global and project install targets
+38 | Built-in scan rules
+39 | Security and anti-vibe-code checks
+40 | External API keys
+41 | Runs offline in your terminal
+42 | Key project specifications
+43 | Review report
+44 | Findings have to point at your diff
+45 | Your agent gets the changed code, the scan results, and your project rules. CleanReview checks where each finding points and rejects any that land outside the change.
+46 | One installer for eleven coding agents
+47 | Install always-on engineering rules and the five-phase review skill globally or inside a shared repository without overwriting existing notes.
+48 | Supported AI coding platforms
+= | Claude Code
+50 | Global
+51 | Project repo
+52 | Install scope
+53 | Install command
+= | --claude
+55 | Copy
+56 | Files written
+57 | Trigger with /review
+58 | Install every platform at once
+59 | Scanner
+60 | Nineteen deterministic scan rules
+61 | First-class checks for JavaScript, TypeScript, and Python with inline rule-specific suppressions when an exception is intentional.
+62 | All (19)
+63 | Critical
+64 | High
+65 | Medium
+66 | Low
+67 | Filter rules by severity
+68 | Rule
+69 | Severity
+70 | Category
+71 | Detection scope
+72 | Project settings
+73 | Teach it your project once
+74 | Settings and learnings are plain files in your repository, so the whole team shares them.
+75 | Your rules
+76 | Skip generated code, change how serious a rule is, tell the agent what matters in a folder, or add a check of your own.
+= | .clean-review/config.json
+78 | Copy example settings
+79 | Example settings
+80 | Your exceptions
+81 | When a finding is fine, save the reason. It is not raised again in that folder, and the count stays visible so nothing disappears quietly.
+82 | Save a learning
+83 | Copy learn command
+84 | Next scan
+85 | Review skill
+86 | Five phases, capped at three passes
+87 | Every review starts with deterministic facts, edits only confirmed issues, and refuses to report green until real project checks pass.
+88 | Auto-detected stacks
+= | CI=true
+90 | CleanReview discovers non-watch verification commands for your repository, strips interactive watchers automatically, and enforces per-command timeouts.
+91 | Node & TypeScript
+92 | <1>tsc --noEmit</1>, lint, build, Vitest <2>--run</2>, Jest <3>--watchAll=false</3>
+= | Python
+= | Go
+= | Rust
+96 | Run it on your next diff
+97 | Clone the repository, install for every agent you use, and type <1>/review</1> after your next change.
+98 | Read source on GitHub
+99 | Get started
+100 | CleanReview v1.2.0
+101 | MIT License
+102 | Design pass guided by <1>unslop by @heydamir</1> (CC BY 4.0)
+103 | Repository
+= | SKILL.md
+= | AGENTS.md
+106 | Phase {n}
+107 | Copied
+108 | Select manually
+109 | Managed block in CLAUDE.md, Agent Skill, and /review slash command
+110 | Managed block only
+111 | 5-phase review loop
+112 | /review command
+113 | Portable CLI skill
+114 | Toggleable plugin bundle with always-on AGENTS.md rules and review skill
+115 | Ask to run clean-review
+116 | Plugin manifest
+117 | Always-on rules
+118 | Persistent AGENTS.md standards and native .codex Agent Skill package
+119 | Invoke $clean-review or ask to review
+120 | Codex skill
+121 | GROK.md persistent rules, native Grok skill, and /review command
+122 | Grok skill
+123 | GEMINI.md context instructions paired with .gemini/skills package
+124 | Ask Gemini CLI to run clean-review
+125 | Gemini skill
+126 | Always-apply .mdc rule file plus native .cursor/skills review skill
+127 | Active on every edit + clean-review skill
+= | alwaysApply: true
+129 | Cursor skill
+130 | Global memories rules, always-on workspace rule, and /review workflow
+131 | Trigger with /review workflow
+132 | Windsurf skill
+= | trigger: always_on
+134 | /review workflow
+135 | Repository instructions, applyTo glob rules, and agent review prompt
+136 | Run /review prompt in Copilot Chat
+137 | Copilot CLI skill
+= | applyTo: **
+139 | Agent mode prompt
+140 | OpenCode AGENTS.md block, native skill folder, and /review command
+141 | OpenCode skill
+142 | Native .clinerules, .roo/rules, workflow, and global Cline rules
+143 | Run review workflow in Cline or Roo
+144 | Always-on Cline rules
+145 | Cline skill
+146 | Cline rules
+147 | Roo Code rules
+148 | Review workflow
+149 | Cross-tool .agents/skills standard read by Codex, Grok, Antigravity, and Amp
+150 | Auto-discovered by compliant agents
+151 | Shared skill standard
+152 | Security
+153 | AWS, Stripe, GitHub, AI provider, Google keys, private keys, JWTs, DB URLs with passwords
+154 | eval(), new Function(), and Python eval() or exec() calls
+155 | exec or execSync with template interpolation; Python subprocess shell=True or os.system
+156 | query, execute, and raw calls whose SQL text is built from interpolated values
+157 | rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED=0, and Python verify=False
+158 | Python yaml.load without a safe loader
+159 | process.env.*SECRET* fallback literals and Python os.getenv default secrets
+160 | dangerouslySetInnerHTML, .innerHTML assignments, and document.write
+161 | Wildcard origin combined with credentials: true
+162 | Anti-vibe
+163 | TODO: implement, FIXME, NotImplementedError, and todo!() stubs
+164 | Bug
+165 | Single-line and multi-line empty catch blocks and Python except: pass
+166 | forEach with an async callback, which is never awaited
+167 | Python default arguments such as [] or {} that are shared between calls
+168 | TypeScript : any, as any, @ts-ignore, @ts-nocheck, and bare eslint-disable
+169 | Narrating comments and decorative ASCII divider banners
+170 | Decorative emojis in source comments or log calls (exempts JSX, Markdown, tests)
+171 | JavaScript, TypeScript, or Python functions exceeding 90 lines
+172 | Source files exceeding 450 lines
+173 | debugger, breakpoint(), and stray console.log or print outside CLI and tests
+174 | Scope the change
+175 | Defaults to uncommitted changes, or takes a branch, staged files, or the full repository when requested.
+176 | Optional: with
+177 | set up, say “my last test run failed, run /review” and your agent reads that output without a paste.
+178 | Prepare the packet
+179 | Collects the changed lines, scan results, project rules, and learnings into one file for your agent.
+180 | Review and report
+181 | Your agent reviews the change in context. Findings that do not point at a changed line are rejected.
+182 | Fix and clean minimally
+183 | Applies idiomatic edits matching repository conventions and adds unit tests for non-trivial bug fixes.
+184 | Re-run until green
+185 | Runs static rules and real project checks for up to three passes, reporting real blockers if anything remains failing.

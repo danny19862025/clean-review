@@ -21,11 +21,11 @@ export function copyText(button, text) {
   const { label } = button.dataset;
   navigator.clipboard.writeText(text).then(
     () => {
-      button.textContent = 'Copied';
+      button.textContent = tr('Copied');
       setTimeout(() => { button.textContent = label; }, 1400);
     },
     () => {
-      button.textContent = 'Select manually';
+      button.textContent = tr('Select manually');
       setTimeout(() => { button.textContent = label; }, 1600);
     }
   );

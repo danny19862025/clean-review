@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CleanReview — 确定性代码审查与反“随手代码”技能</title>
+  <meta name="description" content="零依赖缺陷扫描器、真实项目验证，以及覆盖 11 个平台的代理技能包：Claude Code、Codex、Grok、Antigravity、Cursor、Windsurf、Copilot、Gemini CLI、OpenCode 和 Cline。">
+  <meta name="theme-color" content="#0B0E13">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://danny19862025.github.io/clean-review/zh/">
+  <meta property="og:title" content="CleanReview — 会真正运行构建的代码审查">
+  <meta property="og:description" content="零依赖缺陷扫描器、真实项目验证，以及覆盖 11 个平台的代理技能包：Claude Code、Codex、Grok、Antigravity、Cursor、Windsurf、Copilot、Gemini CLI、OpenCode 和 Cline。">
+  <meta property="og:image" content="https://danny19862025.github.io/clean-review/assets/hero-loupe.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CleanReview — 会真正运行构建的代码审查">
+  <meta name="twitter:description" content="找出安全漏洞，去掉 AI 套话代码，并在十一个编码代理上重新运行类型检查和测试，无任何外部依赖。">
+  <meta name="twitter:image" content="https://danny19862025.github.io/clean-review/assets/hero-loupe.jpg">
+  <link rel="canonical" href="https://danny19862025.github.io/clean-review/zh/">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/clean-review/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/clean-review/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/clean-review/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/clean-review/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/clean-review/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/clean-review/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/clean-review/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/clean-review/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/clean-review/">
+  <!-- /hreflang -->
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../lang.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="CleanReview 首页">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="2.25" y="2.25" width="15.5" height="15.5" rx="3.75" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M6.5 10.25L8.9 12.65L13.75 7.5" stroke="#E8913F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>CleanReview</span>
+      </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#reveal">审查循环</a>
+        <a href="#report">报告</a>
+        <a href="#platforms">平台</a>
+        <a href="#rules">规则</a>
+        <a href="#settings">设置</a>
+        <a href="#workflow">阶段</a>
+      </nav>
+
+      <div class="header-actions">
+        <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: 简体中文"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">简体中文</span></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans" aria-current="true">简体中文</a></li></ul></details><!-- /languages -->
+        <a class="nav-quiet-link" href="https://github.com/danny19862025/clean-review" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="btn btn-outline btn-sm" href="#platforms">安装</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Scroll scene: daylight inspection that sinks into the night shift -->
+    <section class="scene" id="scene" aria-label="介绍">
+      <div class="scene-sticky">
+        <svg class="scene-art" id="scene-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop id="sky-a" offset="0" stop-color="#B9C6D0"/>
+              <stop id="sky-b" offset="0.55" stop-color="#D9E0E5"/>
+              <stop id="sky-c" offset="1" stop-color="#EEF1F2"/>
+            </linearGradient>
+            <radialGradient id="glass" cx="0.38" cy="0.34" r="0.75">
+              <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
+              <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/>
+            </radialGradient>
+          </defs>
+          <rect width="1440" height="900" fill="url(#sky)"/>
+          <g id="lens" class="lens">
+            <circle cx="0" cy="0" r="118" fill="url(#glass)"/>
+            <circle cx="0" cy="0" r="118" fill="none" stroke="#10151C" stroke-width="14"/>
+            <circle cx="0" cy="0" r="98" fill="none" stroke="#10151C" stroke-opacity="0.28" stroke-width="1.5"/>
+            <g id="lens-ticks" stroke="#10151C" stroke-width="1.5" stroke-linecap="round"></g>
+          </g>
+          <g id="layer-back"></g>
+          <g id="layer-mid"></g>
+          <g id="layer-front"></g>
+        </svg>
+
+        <div class="container hero-copy" id="hero-copy">
+          <p class="kicker"><span class="kicker-mark" aria-hidden="true"></span>v1.2.0 · MIT · 仅用 Node 18 内置模块</p>
+          <h1 class="hero-headline" id="hero-headline" aria-label="会真正运行构建的代码审查" title="点击重播">
+            <span class="headline-chars" id="headline-chars" aria-hidden="true">会真正运行构建的代码审查</span>
+          </h1>
+          <p class="hero-subhead">用你已有的编码代理审查改动，拒绝与 diff 无关的发现，然后运行你的类型检查和测试。无需 API 密钥。</p>
+          <div class="hero-actions">
+            <a class="btn btn-ink" href="#platforms">为你的代理安装</a>
+            <a class="btn btn-ghost" href="#reveal">观看一次审查</a>
+          </div>
+        </div>
+
+        <div class="scene-caption" id="scene-caption">
+          <p>通过 lint 并不等于审查。CleanReview 针对 diff 标出问题，只修复能证明的部分，并在亮绿灯之前运行 <code>tsc</code> 和你的测试。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pinned review loop: scroll drives Before, Pass 1, After -->
+    <section id="reveal" class="loop" aria-label="CleanReview 互动演示">
+      <div class="loop-sticky">
+        <div class="container">
+          <div class="loop-head">
+            <ol class="loop-steps" id="loop-steps">
+              <li class="loop-step is-active" data-step="0"><span class="step-idx">之前</span><span class="step-text">五个发现，两项检查失败</span></li>
+              <li class="loop-step" data-step="1"><span class="step-idx">第 1 轮</span><span class="step-text">已修复确认的问题，tsc 仍为红色</span></li>
+              <li class="loop-step" data-step="2"><span class="step-idx">之后</span><span class="step-text">零发现，严格检查通过</span></li>
+            </ol>
+            <div class="loop-rail" aria-hidden="true"><span id="loop-rail-fill"></span></div>
+          </div>
+
+          <div class="workbench">
+            <div class="window-chrome">
+              <div class="window-left">
+                <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="window-title">clean-review check --diff --strict</span>
+              </div>
+
+              <div class="reveal-controls" role="group" aria-label="查看各轮审查">
+                <button type="button" class="seg-btn is-active" data-pass="0">之前</button>
+                <button type="button" class="seg-btn" data-pass="1">第 1 轮</button>
+                <button type="button" class="seg-btn" data-pass="2">之后</button>
+                <button type="button" class="play-btn" id="replay-reveal">重播循环</button>
+              </div>
+            </div>
+
+            <div class="workbench-body" translate="no">
+              <div class="code-pane">
+                <div class="pane-bar">
+                  <span class="mono-meta">src/auth/session.ts</span>
+                  <span class="mono-meta" id="diff-status">5 findings flagged</span>
+                </div>
+                <div class="code-lines" id="code-lines" role="region" aria-live="polite" aria-label="Reviewed file"></div>
+              </div>
+
+              <aside class="telemetry-pane" aria-label="Gate telemetry">
+                <div class="score-block">
+                  <span class="meta-label">Scan score</span>
+                  <div class="score-row">
+                    <span class="score-value tabular" id="score-value">67</span>
+                    <span class="score-max tabular">/ 100</span>
+                    <span class="gate-state is-fail" id="gate-state">Fail</span>
+                  </div>
+                  <div class="score-bar" aria-hidden="true"><div class="score-fill" id="score-fill"></div></div>
+                </div>
+
+                <div class="severity-grid">
+                  <div class="sev-cell"><span class="meta-label">Critical</span><span class="sev-num tabular" id="count-critical">0</span></div>
+                  <div class="sev-cell"><span class="meta-label">High</span><span class="sev-num tabular" id="count-high">2</span></div>
+                  <div class="sev-cell"><span class="meta-label">Medium</span><span class="sev-num tabular" id="count-medium">2</span></div>
+                  <div class="sev-cell"><span class="meta-label">Low</span><span class="sev-num tabular" id="count-low">1</span></div>
+                </div>
+
+                <div class="verify-block">
+                  <span class="meta-label">Verification gate</span>
+                  <ul class="verify-list" id="verify-list"></ul>
+                </div>
+
+                <div class="findings-block">
+                  <span class="meta-label">Active findings</span>
+                  <ul class="finding-list" id="finding-list"></ul>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="facts-band" aria-label="项目关键数据">
+      <div class="container facts-grid">
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">0</span>
+          <span class="fact-label">依赖</span>
+          <span class="fact-note">纯 Node.js 18 内置模块</span>
+        </div>
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">11</span>
+          <span class="fact-label">编码平台</span>
+          <span class="fact-note">支持全局或按项目安装</span>
+        </div>
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">19</span>
+          <span class="fact-label">内置扫描规则</span>
+          <span class="fact-note">安全与“随手代码”检查</span>
+        </div>
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">0</span>
+          <span class="fact-label">外部 API 密钥</span>
+          <span class="fact-note">在你的终端离线运行</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="report" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">审查报告</p>
+          <h2>每个发现都必须指向你的 diff</h2>
+          <p class="section-lead">你的代理会得到改动的代码、扫描结果和项目规则。CleanReview 会核对每个发现指向的位置，并拒绝落在改动之外的内容。</p>
+        </div>
+
+        <div class="workbench reveal" translate="no">
+          <div class="window-chrome">
+            <div class="window-left">
+              <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="window-title">clean-review review --report</span>
+            </div>
+            <span class="mono-meta" id="report-effort"></span>
+          </div>
+
+          <div class="workbench-body report-body">
+            <div class="code-pane">
+              <div class="pane-bar">
+                <span class="mono-meta">src/api/orders.ts</span>
+                <span class="mono-meta">Your change</span>
+              </div>
+              <div class="code-lines report-diff" id="review-diff"></div>
+              <div class="report-block">
+                <h3 class="meta-label">Summary</h3>
+                <p id="report-summary"></p>
+              </div>
+              <div class="report-block">
+                <h3 class="meta-label">Walkthrough</h3>
+                <ul class="report-files" id="report-files"></ul>
+              </div>
+              <div class="report-rejected">
+                <span class="meta-label">Rejected finding</span>
+                <p id="report-rejected-title"></p>
+                <code class="mono-meta" id="report-rejected-reason"></code>
+              </div>
+            </div>
+
+            <div class="report-pane">
+              <article class="report-finding">
+                <span class="sev-dot sev-critical" id="report-severity"></span>
+                <h3 id="report-title"></h3>
+                <code class="mono-meta" id="report-location"></code>
+                <p id="report-detail"></p>
+                <p><strong>Fix:</strong> <span id="report-fix"></span></p>
+                <div class="prompt-box">
+                  <div class="cmd-meta">
+                    <span class="meta-label">Fix prompt for your agent</span>
+                    <button type="button" class="copy-btn" id="copy-prompt" aria-label="Copy fix prompt">Copy</button>
+                  </div>
+                  <pre id="report-prompt"></pre>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="platforms" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">安装</p>
+          <h2>一个安装程序，适配十一个编码代理</h2>
+          <p class="section-lead">可全局安装，或装进共享仓库：常驻的工程规则和五阶段审查技能，不会覆盖已有笔记。</p>
+        </div>
+
+        <div class="platform-shell reveal">
+          <div class="platform-rail" id="platform-rail" role="tablist" aria-label="支持的 AI 编码平台"></div>
+
+          <div class="platform-detail" id="platform-detail" role="tabpanel">
+            <div class="detail-top">
+              <div>
+                <h3 id="platform-title">Claude Code</h3>
+                <p class="detail-desc" id="platform-summary"></p>
+              </div>
+              <div class="scope-switch" role="group" aria-label="安装范围">
+                <button type="button" class="seg-btn is-active" data-scope="global">全局</button>
+                <button type="button" class="seg-btn" data-scope="project">项目仓库</button>
+              </div>
+            </div>
+
+            <div class="cmd-box">
+              <div class="cmd-meta">
+                <span class="meta-label">安装命令</span>
+                <span class="keycap" id="platform-flag">--claude</span>
+              </div>
+              <div class="cmd-row">
+                <code id="platform-cmd">node bin/clean-review.mjs install --claude</code>
+                <button type="button" class="copy-btn" id="copy-cmd">复制</button>
+              </div>
+            </div>
+
+            <div class="files-box">
+              <div class="files-head">
+                <span class="meta-label">写入的文件</span>
+                <span class="mono-meta" id="platform-invoke">用 /review 触发</span>
+              </div>
+              <ul class="file-tree" id="platform-files"></ul>
+            </div>
+
+            <div class="all-platforms-bar">
+              <span class="mono-meta">一次安装所有平台</span>
+              <div class="inline-cmd">
+                <code>node bin/clean-review.mjs install</code>
+                <button type="button" class="copy-btn" id="copy-all-cmd">复制</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules" class="section">
+      <div class="container">
+        <div class="section-head section-head-row reveal">
+          <div>
+            <p class="eyebrow">扫描器</p>
+            <h2>十九条确定性扫描规则</h2>
+            <p class="section-lead">完整支持 JavaScript、TypeScript 和 Python 检查；确有必要例外时，可在行内针对单条规则屏蔽。</p>
+          </div>
+          <div class="rule-filters" id="rule-filters" role="group" aria-label="按严重程度筛选规则">
+            <button type="button" class="seg-btn is-active" data-severity="ALL">全部（19）</button>
+            <button type="button" class="seg-btn" data-severity="CRITICAL">严重</button>
+            <button type="button" class="seg-btn" data-severity="HIGH">高</button>
+            <button type="button" class="seg-btn" data-severity="MEDIUM">中</button>
+            <button type="button" class="seg-btn" data-severity="LOW">低</button>
+          </div>
+        </div>
+
+        <div class="rules-table-wrap reveal">
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th scope="col">规则</th>
+                <th scope="col">严重程度</th>
+                <th scope="col">类别</th>
+                <th scope="col">检测范围</th>
+              </tr>
+            </thead>
+            <tbody id="rules-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">项目设置</p>
+          <h2>只需教它一次</h2>
+          <p class="section-lead">设置和经验都是仓库里的普通文件，整个团队共享。</p>
+        </div>
+
+        <div class="settings-grid reveal">
+          <div class="settings-panel">
+            <h3>你的规则</h3>
+            <p>跳过生成的代码、调整规则的严重程度、告诉代理某个文件夹里什么最重要，或添加自己的检查。</p>
+            <div class="cmd-box">
+              <div class="cmd-meta">
+                <span class="mono-meta">.clean-review/config.json</span>
+                <button type="button" class="copy-btn" id="copy-config" aria-label="复制示例设置">复制</button>
+              </div>
+              <pre id="config-example" tabindex="0" aria-label="示例设置"></pre>
+            </div>
+          </div>
+
+          <div class="settings-panel">
+            <h3>你的例外</h3>
+            <p>某个发现没有问题时，保存理由即可。它不会在该文件夹再次出现，计数仍然可见，不会有内容悄悄消失。</p>
+            <div class="cmd-box">
+              <div class="cmd-meta">
+                <span class="mono-meta">保存一条经验</span>
+                <button type="button" class="copy-btn" id="copy-learn" aria-label="复制 learn 命令">复制</button>
+              </div>
+              <pre class="is-wrapped" id="learn-command"></pre>
+            </div>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">下次扫描</span></div>
+              <pre class="is-wrapped" id="learn-note"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="section">
+      <div class="container workflow-layout">
+        <div class="workflow-side">
+          <div class="section-head">
+            <p class="eyebrow">审查技能</p>
+            <h2>五个阶段，最多三轮</h2>
+            <p class="section-lead">每次审查都从确定的事实开始，只修改已确认的问题，并且在真实项目检查通过之前不会报告绿灯。</p>
+          </div>
+
+          <div class="verify-card">
+            <div class="verify-card-head">
+              <span class="meta-label">自动识别的技术栈</span>
+              <span class="keycap">CI=true</span>
+            </div>
+            <p class="verify-card-copy">CleanReview 会找出仓库中非 watch 模式的验证命令，自动去掉交互式监听，并为每条命令设置超时。</p>
+            <dl class="stack-list">
+              <div class="stack-row">
+                <dt>Node 和 TypeScript</dt>
+                <dd><code>tsc --noEmit</code>、lint、build、Vitest <code>--run</code>、Jest <code>--watchAll=false</code></dd>
+              </div>
+              <div class="stack-row">
+                <dt>Python</dt>
+                <dd><code>ruff check .</code>, <code>mypy .</code>, <code>pytest -q</code></dd>
+              </div>
+              <div class="stack-row">
+                <dt>Go</dt>
+                <dd><code>go vet ./...</code>, <code>go test ./...</code></dd>
+              </div>
+              <div class="stack-row">
+                <dt>Rust</dt>
+                <dd><code>cargo check</code>, <code>cargo test</code></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="timeline" id="timeline">
+          <div class="timeline-rail" aria-hidden="true"><span id="timeline-fill"></span></div>
+          <ol class="phase-list" id="phase-list"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" aria-label="开始使用">
+      <img class="cta-photo" src="../assets/hero-loupe.jpg" alt="" width="1600" height="900" loading="lazy">
+      <div class="container cta-inner reveal">
+        <h2>在下一个 diff 上试试</h2>
+        <p class="section-lead">克隆仓库，为你使用的每个代理安装，然后在下次改动后输入 <code>/review</code>。</p>
+        <div class="cta-cmd">
+          <code>node bin/clean-review.mjs install</code>
+          <button type="button" class="copy-btn" id="copy-cta-cmd">复制</button>
+        </div>
+        <a class="btn btn-light" href="https://github.com/danny19862025/clean-review" target="_blank" rel="noreferrer">在 GitHub 上阅读源代码</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="footer-name">CleanReview v1.2.0</span>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <span>MIT 许可证</span>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <span>设计参考 <a href="https://heydamir.design/unslop" target="_blank" rel="noreferrer">@heydamir 的 unslop</a>（CC BY 4.0）</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/danny19862025/clean-review" target="_blank" rel="noreferrer">仓库</a>
+        <a href="https://github.com/danny19862025/clean-review/blob/main/skills/clean-review/SKILL.md" target="_blank" rel="noreferrer">SKILL.md</a>
+        <a href="https://github.com/danny19862025/clean-review/blob/main/AGENTS.md" target="_blank" rel="noreferrer">AGENTS.md</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="application/json" id="js-text">{
+ "Phase {n}": "阶段 {n}",
+ "Copied": "已复制",
+ "Select manually": "请手动选择",
+ "Managed block in CLAUDE.md, Agent Skill, and /review slash command": "CLAUDE.md 中的托管区块、代理技能和 /review 命令",
+ "Trigger with /review": "用 /review 触发",
+ "Managed block only": "仅托管区块",
+ "5-phase review loop": "五阶段审查循环",
+ "/review command": "/review 命令",
+ "Portable CLI skill": "便携式 CLI 技能",
+ "Toggleable plugin bundle with always-on AGENTS.md rules and review skill": "可开关的插件包，含常驻 AGENTS.md 规则和审查技能",
+ "Ask to run clean-review": "让它运行 clean-review",
+ "Plugin manifest": "插件清单",
+ "Always-on rules": "常驻规则",
+ "Review skill": "审查技能",
+ "Persistent AGENTS.md standards and native .codex Agent Skill package": "持久的 AGENTS.md 规范和原生 .codex 代理技能包",
+ "Invoke $clean-review or ask to review": "调用 $clean-review 或请求审查",
+ "Codex skill": "Codex 技能",
+ "GROK.md persistent rules, native Grok skill, and /review command": "GROK.md 持久规则、原生 Grok 技能和 /review 命令",
+ "Grok skill": "Grok 技能",
+ "GEMINI.md context instructions paired with .gemini/skills package": "GEMINI.md 上下文说明，配合 .gemini/skills 包",
+ "Ask Gemini CLI to run clean-review": "让 Gemini CLI 运行 clean-review",
+ "Gemini skill": "Gemini 技能",
+ "Always-apply .mdc rule file plus native .cursor/skills review skill": "始终应用的 .mdc 规则文件，加上原生 .cursor/skills 审查技能",
+ "Active on every edit + clean-review skill": "每次编辑都生效 + clean-review 技能",
+ "alwaysApply: true": "alwaysApply: true",
+ "Cursor skill": "Cursor 技能",
+ "Global memories rules, always-on workspace rule, and /review workflow": "全局 memories 规则、常驻工作区规则和 /review 工作流",
+ "Trigger with /review workflow": "用 /review 工作流触发",
+ "Windsurf skill": "Windsurf 技能",
+ "trigger: always_on": "trigger: always_on",
+ "/review workflow": "/review 工作流",
+ "Repository instructions, applyTo glob rules, and agent review prompt": "仓库说明、applyTo 通配规则和代理审查提示词",
+ "Run /review prompt in Copilot Chat": "在 Copilot Chat 中运行 /review 提示词",
+ "Copilot CLI skill": "Copilot CLI 技能",
+ "applyTo: **": "applyTo: **",
+ "Agent mode prompt": "代理模式提示词",
+ "OpenCode AGENTS.md block, native skill folder, and /review command": "OpenCode 的 AGENTS.md 区块、原生技能文件夹和 /review 命令",
+ "OpenCode skill": "OpenCode 技能",
+ "Native .clinerules, .roo/rules, workflow, and global Cline rules": "原生 .clinerules、.roo/rules、工作流和 Cline 全局规则",
+ "Run review workflow in Cline or Roo": "在 Cline 或 Roo 中运行审查工作流",
+ "Always-on Cline rules": "常驻 Cline 规则",
+ "Cline skill": "Cline 技能",
+ "Cline rules": "Cline 规则",
+ "Roo Code rules": "Roo Code 规则",
+ "Review workflow": "审查工作流",
+ "Cross-tool .agents/skills standard read by Codex, Grok, Antigravity, and Amp": "跨工具的 .agents/skills 标准，Codex、Grok、Antigravity 和 Amp 均可读取",
+ "Auto-discovered by compliant agents": "兼容的代理会自动发现",
+ "Shared skill standard": "共享技能标准",
+ "Security": "安全",
+ "AWS, Stripe, GitHub, AI provider, Google keys, private keys, JWTs, DB URLs with passwords": "AWS、Stripe、GitHub、AI 服务商和 Google 密钥、私钥、JWT，以及含密码的数据库 URL",
+ "eval(), new Function(), and Python eval() or exec() calls": "eval()、new Function()，以及 Python 的 eval() 或 exec() 调用",
+ "exec or execSync with template interpolation; Python subprocess shell=True or os.system": "带模板插值的 exec 或 execSync；Python 中 shell=True 的 subprocess 或 os.system",
+ "query, execute, and raw calls whose SQL text is built from interpolated values": "用插值拼接 SQL 文本的 query、execute 和 raw 调用",
+ "rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED=0, and Python verify=False": "rejectUnauthorized: false、NODE_TLS_REJECT_UNAUTHORIZED=0，以及 Python 的 verify=False",
+ "Python yaml.load without a safe loader": "未使用安全加载器的 Python yaml.load",
+ "process.env.*SECRET* fallback literals and Python os.getenv default secrets": "process.env.*SECRET* 的硬编码后备值，以及 Python os.getenv 的默认密钥",
+ "dangerouslySetInnerHTML, .innerHTML assignments, and document.write": "dangerouslySetInnerHTML、对 .innerHTML 赋值和 document.write",
+ "Wildcard origin combined with credentials: true": "通配来源与 credentials: true 同时使用",
+ "Anti-vibe": "随手代码",
+ "TODO: implement, FIXME, NotImplementedError, and todo!() stubs": "TODO: implement、FIXME、NotImplementedError 和 todo!() 等占位代码",
+ "Bug": "缺陷",
+ "Single-line and multi-line empty catch blocks and Python except: pass": "单行和多行的空 catch 块，以及 Python 的 except: pass",
+ "forEach with an async callback, which is never awaited": "forEach 使用异步回调，但从未等待其完成",
+ "Python default arguments such as [] or {} that are shared between calls": "[] 或 {} 这类在多次调用间共享的 Python 默认参数",
+ "TypeScript : any, as any, @ts-ignore, @ts-nocheck, and bare eslint-disable": "TypeScript 的 : any、as any、@ts-ignore、@ts-nocheck，以及不带规则的 eslint-disable",
+ "Narrating comments and decorative ASCII divider banners": "复述代码的注释和装饰性 ASCII 分隔线",
+ "Decorative emojis in source comments or log calls (exempts JSX, Markdown, tests)": "源码注释或日志中的装饰性表情符号（JSX、Markdown、测试除外）",
+ "JavaScript, TypeScript, or Python functions exceeding 90 lines": "超过 90 行的 JavaScript、TypeScript 或 Python 函数",
+ "Source files exceeding 450 lines": "超过 450 行的源文件",
+ "debugger, breakpoint(), and stray console.log or print outside CLI and tests": "debugger、breakpoint()，以及 CLI 和测试之外遗留的 console.log 或 print",
+ "Scope the change": "确定改动范围",
+ "Defaults to uncommitted changes, or takes a branch, staged files, or the full repository when requested.": "默认审查未提交的改动；也可按需指定分支、已暂存的文件或整个仓库。",
+ "Optional: with": "可选：配置好",
+ "set up, say “my last test run failed, run /review” and your agent reads that output without a paste.": "后，说“my last test run failed, run /review”，代理就能直接读取那段输出，无需粘贴。",
+ "Prepare the packet": "准备材料",
+ "Collects the changed lines, scan results, project rules, and learnings into one file for your agent.": "把改动的行、扫描结果、项目规则和经验汇总到一个文件，交给你的代理。",
+ "Review and report": "审查并报告",
+ "Your agent reviews the change in context. Findings that do not point at a changed line are rejected.": "代理结合上下文审查改动。没有指向改动行的发现会被拒绝。",
+ "Fix and clean minimally": "最小化修复与清理",
+ "Applies idiomatic edits matching repository conventions and adds unit tests for non-trivial bug fixes.": "按仓库惯例进行修改，并为较重要的缺陷修复添加单元测试。",
+ "Re-run until green": "反复运行直到通过",
+ "Runs static rules and real project checks for up to three passes, reporting real blockers if anything remains failing.": "运行静态规则和真实项目检查，最多三轮；若仍有失败，会报告真正的阻碍。"
+}</script>
+  <script src="../i18n.js"></script>
+  <script type="module" src="../app.js"></script>
+</body>
+</html>

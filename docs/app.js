@@ -162,7 +162,8 @@ function initHeadlineTyping() {
     }
     const wordEl = el('span', 'word');
     wordEl.style.whiteSpace = 'nowrap';
-    for (const c of word) {
+    // Arabic letters join, so right-to-left pages appear word by word.
+    for (const c of document.documentElement.dir === 'rtl' ? [word] : word) {
       const ch = el('span', 'ch', c);
       wordEl.appendChild(ch);
       chars.push(ch);
@@ -188,7 +189,7 @@ function initHeadlineTyping() {
       chars[index].classList.add('is-on', 'is-caret');
       index += 1;
       if (index < chars.length) {
-        const delay = index === 11 ? 220 : fullText[index - 1] === ' ' ? 75 : 46;
+        const delay = index === 11 ? 220 : chars[index - 1].textContent === ' ' ? 75 : 46;
         timerId = setTimeout(step, delay);
       } else {
         timerId = null;
@@ -219,10 +220,10 @@ function initPlatforms() {
       : `node bin/clean-review.mjs install ${platform.flag}`;
 
     document.getElementById('platform-title').textContent = platform.label;
-    document.getElementById('platform-summary').textContent = platform.summary;
+    document.getElementById('platform-summary').textContent = tr(platform.summary);
     document.getElementById('platform-flag').textContent = platform.flag;
     document.getElementById('platform-cmd').textContent = cmd;
-    document.getElementById('platform-invoke').textContent = platform.invoke;
+    document.getElementById('platform-invoke').textContent = tr(platform.invoke);
 
     const list = document.getElementById('platform-files');
     clearNode(list);
@@ -230,7 +231,7 @@ function initPlatforms() {
     for (const file of files) {
       const li = el('li');
       li.appendChild(el('span', '', file.path));
-      li.appendChild(el('span', 'file-note', file.note));
+      li.appendChild(el('span', 'file-note', tr(file.note)));
       list.appendChild(li);
     }
 
@@ -285,16 +286,16 @@ function initRules() {
     clearNode(tbody);
     const items = severity === 'ALL' ? RULES_DATA : RULES_DATA.filter((r) => r.severity === severity);
     for (const rule of items) {
-      const tr = el('tr');
+      const row = el('tr');
       const idCell = el('td');
       idCell.appendChild(el('span', 'rule-id', rule.id));
       const sevCell = el('td');
       sevCell.appendChild(el('span', `sev-dot sev-${rule.severity.toLowerCase()}`, rule.severity));
-      tr.appendChild(idCell);
-      tr.appendChild(sevCell);
-      tr.appendChild(el('td', '', rule.category));
-      tr.appendChild(el('td', '', rule.scope));
-      tbody.appendChild(tr);
+      row.appendChild(idCell);
+      row.appendChild(sevCell);
+      row.appendChild(el('td', '', tr(rule.category)));
+      row.appendChild(el('td', '', tr(rule.scope)));
+      tbody.appendChild(row);
     }
   };
 
@@ -318,7 +319,7 @@ function phaseNote({ before, link, after }) {
   anchor.target = '_blank';
   anchor.rel = 'noreferrer';
   const note = el('p', 'phase-note');
-  note.append(before, anchor, after);
+  note.append(tr(before.trim()), ' ', anchor, ' ', tr(after.trim()));
   return note;
 }
 
@@ -330,9 +331,9 @@ function initWorkflow() {
 
   for (const phase of WORKFLOW_PHASES) {
     const li = el('li', 'phase-card');
-    li.appendChild(el('span', 'phase-num', `Phase ${phase.step}`));
-    li.appendChild(el('h3', '', phase.title));
-    li.appendChild(el('p', '', phase.desc));
+    li.appendChild(el('span', 'phase-num', tr('Phase {n}').replace('{n}', phase.step)));
+    li.appendChild(el('h3', '', tr(phase.title)));
+    li.appendChild(el('p', '', tr(phase.desc)));
     if (phase.note) li.appendChild(phaseNote(phase.note));
     list.appendChild(li);
     cards.push(li);

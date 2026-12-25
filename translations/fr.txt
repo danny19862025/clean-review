@@ -1,0 +1,170 @@
+1 | CleanReview — Revue de code déterministe et skills contre le code bâclé
+2 | Détecteur de bugs sans dépendance, vérification réelle du projet et kit de skills pour 11 plateformes : Claude Code, Codex, Grok, Antigravity, Cursor, Windsurf, Copilot, Gemini CLI, OpenCode et Cline.
+3 | CleanReview — La revue de code qui lance le build
+4 | Repérez les failles, retirez le remplissage d’IA et relancez typecheck et tests avec onze agents de code, sans aucune dépendance externe.
+6 | Accueil de CleanReview
+7 | Boucle de revue
+8 | Rapport
+9 | Plateformes
+10 | Règles
+11 | Réglages
+12 | Phases
+13 | Navigation principale
+15 | Installer
+16 | <1/>v1.2.0 · MIT · Modules intégrés de Node 18 uniquement
+17 | La revue de code qui lance le build
+18 | Cliquez pour rejouer
+19 | Relit vos changements avec l’agent de code que vous utilisez déjà, écarte les remarques hors du diff, puis lance votre typecheck et vos tests. Sans clé d’API.
+20 | Installer pour votre agent
+21 | Voir une passe de revue
+22 | Un lint qui passe n’est pas une revue. CleanReview annote le diff, ne corrige que ce qu’il peut prouver, puis lance <1>tsc</1> et vos tests avant de donner le feu vert.
+23 | Introduction
+24 | Avant
+25 | Cinq remarques, deux vérifications en échec
+26 | Passe 1
+27 | Problèmes confirmés corrigés, tsc encore rouge
+28 | Après
+29 | Zéro remarque, contrôle strict réussi
+31 | Rejouer la boucle
+32 | Parcourir les passes de revue
+33 | Démonstration interactive de CleanReview
+34 | Dépendance
+35 | Uniquement les modules intégrés de Node.js 18
+36 | Plateformes de code
+37 | Installation globale ou par projet
+38 | Règles d’analyse intégrées
+39 | Sécurité et code bâclé
+40 | Clé d’API externe
+41 | Fonctionne hors ligne dans votre terminal
+42 | Chiffres clés du projet
+43 | Rapport de revue
+44 | Chaque remarque doit viser votre diff
+45 | Votre agent reçoit le code modifié, les résultats d’analyse et les règles du projet. CleanReview vérifie où pointe chaque remarque et écarte celles qui tombent hors du changement.
+46 | Un installateur pour onze agents de code
+47 | Installez des règles d’ingénierie toujours actives et le skill de revue en cinq phases, globalement ou dans un dépôt partagé, sans écraser les notes existantes.
+48 | Plateformes de code IA prises en charge
+50 | Global
+51 | Dépôt du projet
+52 | Portée de l’installation
+53 | Commande d’installation
+55 | Copier
+56 | Fichiers écrits
+57 | Se lance avec /review
+58 | Installer toutes les plateformes d’un coup
+59 | Analyse
+60 | Dix-neuf règles d’analyse déterministes
+61 | Des contrôles complets pour JavaScript, TypeScript et Python, avec suppression en ligne règle par règle quand l’exception est voulue.
+62 | Toutes (19)
+63 | Critique
+64 | Élevée
+65 | Moyenne
+66 | Faible
+67 | Filtrer les règles par gravité
+68 | Règle
+69 | Gravité
+70 | Catégorie
+71 | Ce qui est détecté
+72 | Réglages du projet
+73 | Apprenez-lui votre projet une fois
+74 | Réglages et apprentissages sont de simples fichiers dans votre dépôt : toute l’équipe les partage.
+75 | Vos règles
+76 | Ignorez le code généré, changez la gravité d’une règle, indiquez à l’agent ce qui compte dans un dossier, ou ajoutez votre propre contrôle.
+78 | Copier les réglages d’exemple
+79 | Réglages d’exemple
+80 | Vos exceptions
+81 | Quand une remarque est acceptable, enregistrez la raison. Elle n’est plus signalée dans ce dossier, et le compteur reste visible pour que rien ne disparaisse en silence.
+82 | Enregistrer un apprentissage
+83 | Copier la commande learn
+84 | Analyse suivante
+85 | Skill de revue
+86 | Cinq phases, trois passes au plus
+87 | Chaque revue part de faits déterministes, ne modifie que les problèmes confirmés et refuse le feu vert tant que les vrais contrôles du projet échouent.
+88 | Environnements détectés automatiquement
+90 | CleanReview trouve les commandes de vérification sans mode watch de votre dépôt, retire les observateurs interactifs et impose un délai maximal à chaque commande.
+91 | Node et TypeScript
+92 | <1>tsc --noEmit</1>, lint, build, Vitest <2>--run</2>, Jest <3>--watchAll=false</3>
+96 | Lancez-le sur votre prochain diff
+97 | Clonez le dépôt, installez-le pour chaque agent que vous utilisez, puis tapez <1>/review</1> après votre prochain changement.
+98 | Lire le code sur GitHub
+99 | Commencer
+100 | CleanReview v1.2.0
+101 | Licence MIT
+102 | Design guidé par <1>unslop de @heydamir</1> (CC BY 4.0)
+103 | Dépôt
+106 | Phase {n}
+107 | Copié
+108 | À sélectionner à la main
+109 | Bloc géré dans CLAUDE.md, Agent Skill et commande /review
+110 | Bloc géré uniquement
+111 | Boucle de revue en 5 phases
+112 | Commande /review
+113 | Skill CLI portable
+114 | Plugin activable avec règles AGENTS.md permanentes et skill de revue
+115 | Demandez de lancer clean-review
+116 | Manifeste du plugin
+117 | Règles toujours actives
+118 | Standards permanents dans AGENTS.md et paquet Agent Skill natif .codex
+119 | Appelez $clean-review ou demandez une revue
+120 | Skill Codex
+121 | Règles permanentes GROK.md, skill Grok natif et commande /review
+122 | Skill Grok
+123 | Instructions de contexte GEMINI.md avec le paquet .gemini/skills
+124 | Demandez à Gemini CLI de lancer clean-review
+125 | Skill Gemini
+126 | Fichier de règles .mdc toujours appliqué et skill de revue natif .cursor/skills
+127 | Actif à chaque modification + skill clean-review
+129 | Skill Cursor
+130 | Règles globales memories, règle d’espace toujours active et workflow /review
+131 | Se lance avec le workflow /review
+132 | Skill Windsurf
+134 | Workflow /review
+135 | Instructions du dépôt, règles glob applyTo et prompt de revue pour l’agent
+136 | Lancez le prompt /review dans Copilot Chat
+137 | Skill Copilot CLI
+139 | Prompt en mode agent
+140 | Bloc AGENTS.md pour OpenCode, dossier de skill natif et commande /review
+141 | Skill OpenCode
+142 | .clinerules et .roo/rules natifs, workflow et règles globales Cline
+143 | Lancez le workflow de revue dans Cline ou Roo
+144 | Règles Cline toujours actives
+145 | Skill Cline
+146 | Règles Cline
+147 | Règles Roo Code
+148 | Workflow de revue
+149 | Standard commun .agents/skills lu par Codex, Grok, Antigravity et Amp
+150 | Détecté seul par les agents compatibles
+151 | Standard de skill partagé
+152 | Sécurité
+153 | Clés AWS, Stripe, GitHub, fournisseurs d’IA et Google, clés privées, JWT et URL de base de données avec mot de passe
+154 | Appels à eval() et new Function(), et à eval() ou exec() en Python
+155 | exec ou execSync avec interpolation de gabarit ; en Python, subprocess avec shell=True ou os.system
+156 | Appels query, execute et raw dont le SQL est construit avec des valeurs interpolées
+157 | rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED=0 et verify=False en Python
+158 | yaml.load en Python sans chargeur sûr
+159 | Valeurs de repli en dur pour process.env.*SECRET* et secrets par défaut dans os.getenv en Python
+160 | dangerouslySetInnerHTML, affectations à .innerHTML et document.write
+161 | Origine générique combinée à credentials: true
+162 | Code bâclé
+163 | Ébauches TODO: implement, FIXME, NotImplementedError et todo!()
+164 | Bug
+165 | Blocs catch vides sur une ou plusieurs lignes et except: pass en Python
+166 | forEach avec un callback asynchrone jamais attendu
+167 | Arguments par défaut Python comme [] ou {} partagés entre les appels
+168 | : any, as any, @ts-ignore, @ts-nocheck en TypeScript et eslint-disable sans règle
+169 | Commentaires qui racontent le code et bannières ASCII décoratives
+170 | Emojis décoratifs dans les commentaires ou les logs (sauf JSX, Markdown et tests)
+171 | Fonctions JavaScript, TypeScript ou Python de plus de 90 lignes
+172 | Fichiers source de plus de 450 lignes
+173 | debugger, breakpoint() et console.log ou print oubliés hors CLI et tests
+174 | Délimiter le changement
+175 | Par défaut, les changements non validés ; sur demande, une branche, les fichiers indexés ou tout le dépôt.
+176 | Facultatif : avec
+177 | configuré, dites « my last test run failed, run /review » et votre agent lit cette sortie sans copier-coller.
+178 | Préparer le dossier
+179 | Rassemble les lignes modifiées, les résultats d’analyse, les règles et les apprentissages dans un seul fichier pour votre agent.
+180 | Relire et rapporter
+181 | Votre agent relit le changement dans son contexte. Les remarques qui ne visent pas une ligne modifiée sont écartées.
+182 | Corriger au plus juste
+183 | Applique des modifications conformes aux conventions du dépôt et ajoute des tests unitaires pour les corrections non triviales.
+184 | Relancer jusqu’au vert
+185 | Exécute les règles statiques et les vrais contrôles du projet sur trois passes au plus, et signale le blocage réel si un échec persiste.

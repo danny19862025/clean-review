@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CleanReview — مراجعة شيفرة حتمية ومهارات ضد الشيفرة المرتجلة</title>
+  <meta name="description" content="ماسح أخطاء بلا اعتماديات، وتحقق فعلي من المشروع، وحزمة مهارات لـ 11 منصة: Claude Code وCodex وGrok وAntigravity وCursor وWindsurf وCopilot وGemini CLI وOpenCode وCline.">
+  <meta name="theme-color" content="#0B0E13">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://danny19862025.github.io/clean-review/ar/">
+  <meta property="og:title" content="CleanReview — مراجعة شيفرة تُشغّل البناء">
+  <meta property="og:description" content="ماسح أخطاء بلا اعتماديات، وتحقق فعلي من المشروع، وحزمة مهارات لـ 11 منصة: Claude Code وCodex وGrok وAntigravity وCursor وWindsurf وCopilot وGemini CLI وOpenCode وCline.">
+  <meta property="og:image" content="https://danny19862025.github.io/clean-review/assets/hero-loupe.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CleanReview — مراجعة شيفرة تُشغّل البناء">
+  <meta name="twitter:description" content="اكتشف الثغرات، وأزل حشو الذكاء الاصطناعي، وأعد تشغيل فحص الأنواع والاختبارات عبر أحد عشر وكيل برمجة بلا أي اعتماديات خارجية.">
+  <meta name="twitter:image" content="https://danny19862025.github.io/clean-review/assets/hero-loupe.jpg">
+  <link rel="canonical" href="https://danny19862025.github.io/clean-review/ar/">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/clean-review/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/clean-review/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/clean-review/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/clean-review/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/clean-review/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/clean-review/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/clean-review/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/clean-review/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/clean-review/">
+  <!-- /hreflang -->
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../lang.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="الصفحة الرئيسية لـ CleanReview">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="2.25" y="2.25" width="15.5" height="15.5" rx="3.75" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M6.5 10.25L8.9 12.65L13.75 7.5" stroke="#E8913F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>CleanReview</span>
+      </a>
+
+      <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <a href="#reveal">حلقة المراجعة</a>
+        <a href="#report">التقرير</a>
+        <a href="#platforms">المنصات</a>
+        <a href="#rules">القواعد</a>
+        <a href="#settings">الإعدادات</a>
+        <a href="#workflow">المراحل</a>
+      </nav>
+
+      <div class="header-actions">
+        <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: العربية"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">العربية</span></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/" lang="ar" hreflang="ar" aria-current="true">العربية</a></li><li><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li></ul></details><!-- /languages -->
+        <a class="nav-quiet-link" href="https://github.com/danny19862025/clean-review" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="btn btn-outline btn-sm" href="#platforms">التثبيت</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Scroll scene: daylight inspection that sinks into the night shift -->
+    <section class="scene" id="scene" aria-label="مقدمة">
+      <div class="scene-sticky">
+        <svg class="scene-art" id="scene-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop id="sky-a" offset="0" stop-color="#B9C6D0"/>
+              <stop id="sky-b" offset="0.55" stop-color="#D9E0E5"/>
+              <stop id="sky-c" offset="1" stop-color="#EEF1F2"/>
+            </linearGradient>
+            <radialGradient id="glass" cx="0.38" cy="0.34" r="0.75">
+              <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
+              <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/>
+            </radialGradient>
+          </defs>
+          <rect width="1440" height="900" fill="url(#sky)"/>
+          <g id="lens" class="lens">
+            <circle cx="0" cy="0" r="118" fill="url(#glass)"/>
+            <circle cx="0" cy="0" r="118" fill="none" stroke="#10151C" stroke-width="14"/>
+            <circle cx="0" cy="0" r="98" fill="none" stroke="#10151C" stroke-opacity="0.28" stroke-width="1.5"/>
+            <g id="lens-ticks" stroke="#10151C" stroke-width="1.5" stroke-linecap="round"></g>
+          </g>
+          <g id="layer-back"></g>
+          <g id="layer-mid"></g>
+          <g id="layer-front"></g>
+        </svg>
+
+        <div class="container hero-copy" id="hero-copy">
+          <p class="kicker"><span class="kicker-mark" aria-hidden="true"></span>v1.2.0 · MIT · وحدات Node 18 المدمجة فقط</p>
+          <h1 class="hero-headline" id="hero-headline" aria-label="مراجعة شيفرة تُشغّل البناء" title="انقر لإعادة العرض">
+            <span class="headline-chars" id="headline-chars" aria-hidden="true">مراجعة شيفرة تُشغّل البناء</span>
+          </h1>
+          <p class="hero-subhead">تراجع تغييراتك بوكيل البرمجة الذي تستخدمه أصلًا، وترفض الملاحظات الخارجة عن الـ diff، ثم تُشغّل فحص الأنواع واختباراتك. دون مفتاح API.</p>
+          <div class="hero-actions">
+            <a class="btn btn-ink" href="#platforms">التثبيت لوكيلك</a>
+            <a class="btn btn-ghost" href="#reveal">شاهد جولة مراجعة</a>
+          </div>
+        </div>
+
+        <div class="scene-caption" id="scene-caption">
+          <p>نجاح lint ليس مراجعة. يضع CleanReview ملاحظاته على الـ diff، ولا يصلح إلا ما يمكنه إثباته، ثم يشغّل <code>tsc</code> واختباراتك قبل أن يعطي الضوء الأخضر.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pinned review loop: scroll drives Before, Pass 1, After -->
+    <section id="reveal" class="loop" aria-label="عرض تفاعلي لـ CleanReview">
+      <div class="loop-sticky">
+        <div class="container">
+          <div class="loop-head">
+            <ol class="loop-steps" id="loop-steps">
+              <li class="loop-step is-active" data-step="0"><span class="step-idx">قبل</span><span class="step-text">خمس ملاحظات وفحصان فاشلان</span></li>
+              <li class="loop-step" data-step="1"><span class="step-idx">الجولة 1</span><span class="step-text">أُصلحت المشكلات المؤكدة، وtsc ما زال أحمر</span></li>
+              <li class="loop-step" data-step="2"><span class="step-idx">بعد</span><span class="step-text">لا ملاحظات، والفحص الصارم ناجح</span></li>
+            </ol>
+            <div class="loop-rail" aria-hidden="true"><span id="loop-rail-fill"></span></div>
+          </div>
+
+          <div class="workbench">
+            <div class="window-chrome">
+              <div class="window-left">
+                <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="window-title">clean-review check --diff --strict</span>
+              </div>
+
+              <div class="reveal-controls" role="group" aria-label="تصفّح جولات المراجعة">
+                <button type="button" class="seg-btn is-active" data-pass="0">قبل</button>
+                <button type="button" class="seg-btn" data-pass="1">الجولة 1</button>
+                <button type="button" class="seg-btn" data-pass="2">بعد</button>
+                <button type="button" class="play-btn" id="replay-reveal">إعادة العرض</button>
+              </div>
+            </div>
+
+            <div class="workbench-body" translate="no">
+              <div class="code-pane">
+                <div class="pane-bar">
+                  <span class="mono-meta">src/auth/session.ts</span>
+                  <span class="mono-meta" id="diff-status">5 findings flagged</span>
+                </div>
+                <div class="code-lines" id="code-lines" role="region" aria-live="polite" aria-label="Reviewed file"></div>
+              </div>
+
+              <aside class="telemetry-pane" aria-label="Gate telemetry">
+                <div class="score-block">
+                  <span class="meta-label">Scan score</span>
+                  <div class="score-row">
+                    <span class="score-value tabular" id="score-value">67</span>
+                    <span class="score-max tabular">/ 100</span>
+                    <span class="gate-state is-fail" id="gate-state">Fail</span>
+                  </div>
+                  <div class="score-bar" aria-hidden="true"><div class="score-fill" id="score-fill"></div></div>
+                </div>
+
+                <div class="severity-grid">
+                  <div class="sev-cell"><span class="meta-label">Critical</span><span class="sev-num tabular" id="count-critical">0</span></div>
+                  <div class="sev-cell"><span class="meta-label">High</span><span class="sev-num tabular" id="count-high">2</span></div>
+                  <div class="sev-cell"><span class="meta-label">Medium</span><span class="sev-num tabular" id="count-medium">2</span></div>
+                  <div class="sev-cell"><span class="meta-label">Low</span><span class="sev-num tabular" id="count-low">1</span></div>
+                </div>
+
+                <div class="verify-block">
+                  <span class="meta-label">Verification gate</span>
+                  <ul class="verify-list" id="verify-list"></ul>
+                </div>
+
+                <div class="findings-block">
+                  <span class="meta-label">Active findings</span>
+                  <ul class="finding-list" id="finding-list"></ul>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="facts-band" aria-label="مواصفات المشروع الأساسية">
+      <div class="container facts-grid">
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">0</span>
+          <span class="fact-label">اعتماديات</span>
+          <span class="fact-note">وحدات Node.js 18 المدمجة فقط</span>
+        </div>
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">11</span>
+          <span class="fact-label">منصة برمجة</span>
+          <span class="fact-note">تثبيت عام أو لكل مشروع</span>
+        </div>
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">19</span>
+          <span class="fact-label">قاعدة فحص مدمجة</span>
+          <span class="fact-note">فحوص الأمان والشيفرة المرتجلة</span>
+        </div>
+        <div class="fact-item reveal">
+          <span class="fact-figure tabular">0</span>
+          <span class="fact-label">مفاتيح API خارجية</span>
+          <span class="fact-note">يعمل دون اتصال في طرفيتك</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="report" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">تقرير المراجعة</p>
+          <h2>يجب أن تشير الملاحظات إلى الـ diff</h2>
+          <p class="section-lead">يحصل وكيلك على الشيفرة المعدّلة ونتائج الفحص وقواعد مشروعك. ويتحقق CleanReview من موضع كل ملاحظة ويرفض ما يقع خارج التغيير.</p>
+        </div>
+
+        <div class="workbench reveal" translate="no">
+          <div class="window-chrome">
+            <div class="window-left">
+              <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="window-title">clean-review review --report</span>
+            </div>
+            <span class="mono-meta" id="report-effort"></span>
+          </div>
+
+          <div class="workbench-body report-body">
+            <div class="code-pane">
+              <div class="pane-bar">
+                <span class="mono-meta">src/api/orders.ts</span>
+                <span class="mono-meta">Your change</span>
+              </div>
+              <div class="code-lines report-diff" id="review-diff"></div>
+              <div class="report-block">
+                <h3 class="meta-label">Summary</h3>
+                <p id="report-summary"></p>
+              </div>
+              <div class="report-block">
+                <h3 class="meta-label">Walkthrough</h3>
+                <ul class="report-files" id="report-files"></ul>
+              </div>
+              <div class="report-rejected">
+                <span class="meta-label">Rejected finding</span>
+                <p id="report-rejected-title"></p>
+                <code class="mono-meta" id="report-rejected-reason"></code>
+              </div>
+            </div>
+
+            <div class="report-pane">
+              <article class="report-finding">
+                <span class="sev-dot sev-critical" id="report-severity"></span>
+                <h3 id="report-title"></h3>
+                <code class="mono-meta" id="report-location"></code>
+                <p id="report-detail"></p>
+                <p><strong>Fix:</strong> <span id="report-fix"></span></p>
+                <div class="prompt-box">
+                  <div class="cmd-meta">
+                    <span class="meta-label">Fix prompt for your agent</span>
+                    <button type="button" class="copy-btn" id="copy-prompt" aria-label="Copy fix prompt">Copy</button>
+                  </div>
+                  <pre id="report-prompt"></pre>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="platforms" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">التثبيت</p>
+          <h2>مثبّت واحد لأحد عشر وكيل برمجة</h2>
+          <p class="section-lead">ثبّت قواعد هندسية دائمة التفعيل ومهارة مراجعة من خمس مراحل بشكل عام أو داخل مستودع مشترك، دون الكتابة فوق الملاحظات الموجودة.</p>
+        </div>
+
+        <div class="platform-shell reveal">
+          <div class="platform-rail" id="platform-rail" role="tablist" aria-label="منصات البرمجة المدعومة"></div>
+
+          <div class="platform-detail" id="platform-detail" role="tabpanel">
+            <div class="detail-top">
+              <div>
+                <h3 id="platform-title">Claude Code</h3>
+                <p class="detail-desc" id="platform-summary"></p>
+              </div>
+              <div class="scope-switch" role="group" aria-label="نطاق التثبيت">
+                <button type="button" class="seg-btn is-active" data-scope="global">عام</button>
+                <button type="button" class="seg-btn" data-scope="project">مستودع المشروع</button>
+              </div>
+            </div>
+
+            <div class="cmd-box">
+              <div class="cmd-meta">
+                <span class="meta-label">أمر التثبيت</span>
+                <span class="keycap" id="platform-flag">--claude</span>
+              </div>
+              <div class="cmd-row">
+                <code id="platform-cmd">node bin/clean-review.mjs install --claude</code>
+                <button type="button" class="copy-btn" id="copy-cmd">نسخ</button>
+              </div>
+            </div>
+
+            <div class="files-box">
+              <div class="files-head">
+                <span class="meta-label">الملفات المكتوبة</span>
+                <span class="mono-meta" id="platform-invoke">شغّله بـ ‎/review</span>
+              </div>
+              <ul class="file-tree" id="platform-files"></ul>
+            </div>
+
+            <div class="all-platforms-bar">
+              <span class="mono-meta">ثبّت كل المنصات دفعة واحدة</span>
+              <div class="inline-cmd">
+                <code>node bin/clean-review.mjs install</code>
+                <button type="button" class="copy-btn" id="copy-all-cmd">نسخ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules" class="section">
+      <div class="container">
+        <div class="section-head section-head-row reveal">
+          <div>
+            <p class="eyebrow">الماسح</p>
+            <h2>تسع عشرة قاعدة فحص حتمية</h2>
+            <p class="section-lead">فحوص كاملة لـ JavaScript وTypeScript وPython، مع إمكانية تعطيل قاعدة بعينها داخل السطر عندما يكون الاستثناء مقصودًا.</p>
+          </div>
+          <div class="rule-filters" id="rule-filters" role="group" aria-label="تصفية القواعد حسب الخطورة">
+            <button type="button" class="seg-btn is-active" data-severity="ALL">الكل (19)</button>
+            <button type="button" class="seg-btn" data-severity="CRITICAL">حرجة</button>
+            <button type="button" class="seg-btn" data-severity="HIGH">عالية</button>
+            <button type="button" class="seg-btn" data-severity="MEDIUM">متوسطة</button>
+            <button type="button" class="seg-btn" data-severity="LOW">منخفضة</button>
+          </div>
+        </div>
+
+        <div class="rules-table-wrap reveal">
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th scope="col">القاعدة</th>
+                <th scope="col">الخطورة</th>
+                <th scope="col">الفئة</th>
+                <th scope="col">ما تكتشفه</th>
+              </tr>
+            </thead>
+            <tbody id="rules-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">إعدادات المشروع</p>
+          <h2>علّمه مشروعك مرة واحدة</h2>
+          <p class="section-lead">الإعدادات والدروس ملفات عادية في مستودعك، فيتشاركها الفريق كله.</p>
+        </div>
+
+        <div class="settings-grid reveal">
+          <div class="settings-panel">
+            <h3>قواعدك</h3>
+            <p>تجاوز الشيفرة المولَّدة، أو غيّر خطورة قاعدة، أو أخبر الوكيل بما يهم في مجلد معين، أو أضف فحصًا خاصًا بك.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta">
+                <span class="mono-meta">.clean-review/config.json</span>
+                <button type="button" class="copy-btn" id="copy-config" aria-label="نسخ إعدادات المثال">نسخ</button>
+              </div>
+              <pre id="config-example" tabindex="0" aria-label="إعدادات مثال"></pre>
+            </div>
+          </div>
+
+          <div class="settings-panel">
+            <h3>استثناءاتك</h3>
+            <p>عندما تكون الملاحظة مقبولة احفظ السبب. لن تظهر مجددًا في ذلك المجلد، ويبقى العدد ظاهرًا كي لا يختفي شيء بصمت.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta">
+                <span class="mono-meta">حفظ درس</span>
+                <button type="button" class="copy-btn" id="copy-learn" aria-label="نسخ أمر learn">نسخ</button>
+              </div>
+              <pre class="is-wrapped" id="learn-command"></pre>
+            </div>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">الفحص التالي</span></div>
+              <pre class="is-wrapped" id="learn-note"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="section">
+      <div class="container workflow-layout">
+        <div class="workflow-side">
+          <div class="section-head">
+            <p class="eyebrow">مهارة المراجعة</p>
+            <h2>خمس مراحل، وثلاث جولات كحد أقصى</h2>
+            <p class="section-lead">تبدأ كل مراجعة بحقائق حتمية، ولا تعدّل إلا المشكلات المؤكدة، ولا تعطي الضوء الأخضر حتى تنجح فحوص المشروع الفعلية.</p>
+          </div>
+
+          <div class="verify-card">
+            <div class="verify-card-head">
+              <span class="meta-label">بيئات تُكتشف تلقائيًا</span>
+              <span class="keycap">CI=true</span>
+            </div>
+            <p class="verify-card-copy">يعثر CleanReview على أوامر التحقق في مستودعك دون وضع watch، ويزيل المراقبات التفاعلية تلقائيًا، ويفرض مهلة لكل أمر.</p>
+            <dl class="stack-list">
+              <div class="stack-row">
+                <dt>Node وTypeScript</dt>
+                <dd><code>tsc --noEmit</code>، وlint، وbuild، وVitest <code>--run</code>، وJest <code>--watchAll=false</code></dd>
+              </div>
+              <div class="stack-row">
+                <dt>Python</dt>
+                <dd><code>ruff check .</code>, <code>mypy .</code>, <code>pytest -q</code></dd>
+              </div>
+              <div class="stack-row">
+                <dt>Go</dt>
+                <dd><code>go vet ./...</code>, <code>go test ./...</code></dd>
+              </div>
+              <div class="stack-row">
+                <dt>Rust</dt>
+                <dd><code>cargo check</code>, <code>cargo test</code></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="timeline" id="timeline">
+          <div class="timeline-rail" aria-hidden="true"><span id="timeline-fill"></span></div>
+          <ol class="phase-list" id="phase-list"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" aria-label="ابدأ الآن">
+      <img class="cta-photo" src="../assets/hero-loupe.jpg" alt="" width="1600" height="900" loading="lazy">
+      <div class="container cta-inner reveal">
+        <h2>جرّبه على الـ diff القادم</h2>
+        <p class="section-lead">استنسخ المستودع، وثبّته لكل وكيل تستخدمه، ثم اكتب <code>/review</code> بعد تغييرك التالي.</p>
+        <div class="cta-cmd">
+          <code>node bin/clean-review.mjs install</code>
+          <button type="button" class="copy-btn" id="copy-cta-cmd">نسخ</button>
+        </div>
+        <a class="btn btn-light" href="https://github.com/danny19862025/clean-review" target="_blank" rel="noreferrer">اقرأ المصدر على GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="footer-name">CleanReview v1.2.0</span>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <span>رخصة MIT</span>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <span>التصميم بإرشاد <a href="https://heydamir.design/unslop" target="_blank" rel="noreferrer">unslop من @heydamir</a> (CC BY 4.0)</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/danny19862025/clean-review" target="_blank" rel="noreferrer">المستودع</a>
+        <a href="https://github.com/danny19862025/clean-review/blob/main/skills/clean-review/SKILL.md" target="_blank" rel="noreferrer">SKILL.md</a>
+        <a href="https://github.com/danny19862025/clean-review/blob/main/AGENTS.md" target="_blank" rel="noreferrer">AGENTS.md</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="application/json" id="js-text">{
+ "Phase {n}": "المرحلة {n}",
+ "Copied": "تم النسخ",
+ "Select manually": "حدّد يدويًا",
+ "Managed block in CLAUDE.md, Agent Skill, and /review slash command": "كتلة مُدارة في CLAUDE.md ومهارة وكيل وأمر ‎/review",
+ "Trigger with /review": "شغّله بـ ‎/review",
+ "Managed block only": "الكتلة المُدارة فقط",
+ "5-phase review loop": "حلقة مراجعة من 5 مراحل",
+ "/review command": "أمر ‎/review",
+ "Portable CLI skill": "مهارة CLI محمولة",
+ "Toggleable plugin bundle with always-on AGENTS.md rules and review skill": "إضافة قابلة للتفعيل بقواعد AGENTS.md دائمة ومهارة مراجعة",
+ "Ask to run clean-review": "اطلب تشغيل clean-review",
+ "Plugin manifest": "بيان الإضافة",
+ "Always-on rules": "قواعد دائمة التفعيل",
+ "Review skill": "مهارة المراجعة",
+ "Persistent AGENTS.md standards and native .codex Agent Skill package": "معايير دائمة في AGENTS.md وحزمة مهارة أصلية في ‎.codex",
+ "Invoke $clean-review or ask to review": "استدعِ ‎$clean-review أو اطلب مراجعة",
+ "Codex skill": "مهارة Codex",
+ "GROK.md persistent rules, native Grok skill, and /review command": "قواعد GROK.md الدائمة ومهارة Grok الأصلية وأمر ‎/review",
+ "Grok skill": "مهارة Grok",
+ "GEMINI.md context instructions paired with .gemini/skills package": "تعليمات سياق في GEMINI.md مع حزمة ‎.gemini/skills",
+ "Ask Gemini CLI to run clean-review": "اطلب من Gemini CLI تشغيل clean-review",
+ "Gemini skill": "مهارة Gemini",
+ "Always-apply .mdc rule file plus native .cursor/skills review skill": "ملف قواعد ‎.mdc يُطبّق دائمًا مع مهارة مراجعة أصلية في ‎.cursor/skills",
+ "Active on every edit + clean-review skill": "نشط عند كل تعديل + مهارة clean-review",
+ "alwaysApply: true": "alwaysApply: true",
+ "Cursor skill": "مهارة Cursor",
+ "Global memories rules, always-on workspace rule, and /review workflow": "قواعد ذاكرة عامة وقاعدة مساحة عمل دائمة وسير عمل ‎/review",
+ "Trigger with /review workflow": "شغّله بسير عمل ‎/review",
+ "Windsurf skill": "مهارة Windsurf",
+ "trigger: always_on": "trigger: always_on",
+ "/review workflow": "سير عمل ‎/review",
+ "Repository instructions, applyTo glob rules, and agent review prompt": "تعليمات المستودع وقواعد glob عبر applyTo وموجّه مراجعة للوكيل",
+ "Run /review prompt in Copilot Chat": "شغّل موجّه ‎/review في Copilot Chat",
+ "Copilot CLI skill": "مهارة Copilot CLI",
+ "applyTo: **": "applyTo: **",
+ "Agent mode prompt": "موجّه وضع الوكيل",
+ "OpenCode AGENTS.md block, native skill folder, and /review command": "كتلة AGENTS.md لـ OpenCode ومجلد مهارات أصلي وأمر ‎/review",
+ "OpenCode skill": "مهارة OpenCode",
+ "Native .clinerules, .roo/rules, workflow, and global Cline rules": "ملفات ‎.clinerules و‎.roo/rules أصلية وسير عمل وقواعد Cline عامة",
+ "Run review workflow in Cline or Roo": "شغّل سير عمل المراجعة في Cline أو Roo",
+ "Always-on Cline rules": "قواعد Cline دائمة التفعيل",
+ "Cline skill": "مهارة Cline",
+ "Cline rules": "قواعد Cline",
+ "Roo Code rules": "قواعد Roo Code",
+ "Review workflow": "سير عمل المراجعة",
+ "Cross-tool .agents/skills standard read by Codex, Grok, Antigravity, and Amp": "معيار ‎.agents/skills مشترك تقرأه Codex وGrok وAntigravity وAmp",
+ "Auto-discovered by compliant agents": "تكتشفه الوكلاء المتوافقة تلقائيًا",
+ "Shared skill standard": "معيار مهارات مشترك",
+ "Security": "الأمان",
+ "AWS, Stripe, GitHub, AI provider, Google keys, private keys, JWTs, DB URLs with passwords": "مفاتيح AWS وStripe وGitHub ومزوّدي الذكاء الاصطناعي وGoogle، والمفاتيح الخاصة، وJWT، وروابط قواعد البيانات التي تحوي كلمات مرور",
+ "eval(), new Function(), and Python eval() or exec() calls": "استدعاءات eval()‎ وnew Function()‎، وeval()‎ أو exec()‎ في Python",
+ "exec or execSync with template interpolation; Python subprocess shell=True or os.system": "exec أو execSync مع إدراج قيم في القالب؛ وفي Python استخدام subprocess مع shell=True أو os.system",
+ "query, execute, and raw calls whose SQL text is built from interpolated values": "استدعاءات query وexecute وraw التي يُبنى نص SQL فيها من قيم مُدرجة",
+ "rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED=0, and Python verify=False": "rejectUnauthorized: false وNODE_TLS_REJECT_UNAUTHORIZED=0 وverify=False في Python",
+ "Python yaml.load without a safe loader": "yaml.load في Python دون مُحمِّل آمن",
+ "process.env.*SECRET* fallback literals and Python os.getenv default secrets": "قيم بديلة ثابتة لـ process.env.*SECRET* وأسرار افتراضية في os.getenv في Python",
+ "dangerouslySetInnerHTML, .innerHTML assignments, and document.write": "dangerouslySetInnerHTML والإسناد إلى ‎.innerHTML وdocument.write",
+ "Wildcard origin combined with credentials: true": "أصل مفتوح (*) مع credentials: true",
+ "Anti-vibe": "شيفرة مرتجلة",
+ "TODO: implement, FIXME, NotImplementedError, and todo!() stubs": "بقايا مثل TODO: implement وFIXME وNotImplementedError وtodo!()‎",
+ "Bug": "خطأ",
+ "Single-line and multi-line empty catch blocks and Python except: pass": "كتل catch فارغة بسطر أو أكثر، وexcept: pass في Python",
+ "forEach with an async callback, which is never awaited": "forEach مع دالة غير متزامنة لا يُنتظر اكتمالها أبدًا",
+ "Python default arguments such as [] or {} that are shared between calls": "وسائط Python الافتراضية مثل [] أو {} المشتركة بين الاستدعاءات",
+ "TypeScript : any, as any, @ts-ignore, @ts-nocheck, and bare eslint-disable": "‎: any وas any و@ts-ignore و@ts-nocheck في TypeScript، وeslint-disable دون قاعدة",
+ "Narrating comments and decorative ASCII divider banners": "تعليقات تسرد الشيفرة وفواصل ASCII زخرفية",
+ "Decorative emojis in source comments or log calls (exempts JSX, Markdown, tests)": "رموز تعبيرية زخرفية في التعليقات أو السجلات (باستثناء JSX وMarkdown والاختبارات)",
+ "JavaScript, TypeScript, or Python functions exceeding 90 lines": "دوال JavaScript أو TypeScript أو Python تتجاوز 90 سطرًا",
+ "Source files exceeding 450 lines": "ملفات مصدر تتجاوز 450 سطرًا",
+ "debugger, breakpoint(), and stray console.log or print outside CLI and tests": "debugger وbreakpoint()‎ وconsole.log أو print المنسية خارج CLI والاختبارات",
+ "Scope the change": "حدّد نطاق التغيير",
+ "Defaults to uncommitted changes, or takes a branch, staged files, or the full repository when requested.": "الافتراضي هو التغييرات غير المودعة، أو فرع أو ملفات مجهّزة أو المستودع كله عند الطلب.",
+ "Optional: with": "اختياري: بعد إعداد",
+ "set up, say “my last test run failed, run /review” and your agent reads that output without a paste.": "قل “my last test run failed, run /review” فيقرأ وكيلك ذلك الخرج دون لصق.",
+ "Prepare the packet": "جهّز الحزمة",
+ "Collects the changed lines, scan results, project rules, and learnings into one file for your agent.": "يجمع الأسطر المعدّلة ونتائج الفحص وقواعد المشروع والدروس في ملف واحد لوكيلك.",
+ "Review and report": "راجع وأبلغ",
+ "Your agent reviews the change in context. Findings that do not point at a changed line are rejected.": "يراجع وكيلك التغيير في سياقه. وتُرفض الملاحظات التي لا تشير إلى سطر معدّل.",
+ "Fix and clean minimally": "أصلح ونظّف بأقل قدر",
+ "Applies idiomatic edits matching repository conventions and adds unit tests for non-trivial bug fixes.": "يطبّق تعديلات تتبع أسلوب المستودع ويضيف اختبارات وحدة لإصلاحات الأخطاء المهمة.",
+ "Re-run until green": "أعد التشغيل حتى ينجح",
+ "Runs static rules and real project checks for up to three passes, reporting real blockers if anything remains failing.": "يشغّل القواعد الثابتة وفحوص المشروع الفعلية حتى ثلاث جولات، ويبلّغ عن العائق الحقيقي إن بقي شيء فاشلًا."
+}</script>
+  <script src="../i18n.js"></script>
+  <script type="module" src="../app.js"></script>
+</body>
+</html>
