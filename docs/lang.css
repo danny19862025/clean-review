@@ -26,3 +26,4 @@ html:lang(zh) :is(h1, h2) { line-height: 1.25; }
 [dir="rtl"] :is(#loop-rail-fill, #score-fill) { transform-origin: right; }
 @media (max-width: 480px) { .nav-quiet-link { display: none; } }
 [dir="rtl"] :is(.file-tree li > span:first-child, #platform-flag, .tab-flag, .rule-id, .settings-panel .mono-meta:not(:only-child)) { direction: ltr; unicode-bidi: isolate; }
+@media (min-width: 861px) and (max-width: 1100px) { .nav-links { gap: 18px; white-space: nowrap; } }
