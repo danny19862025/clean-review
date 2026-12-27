@@ -14,9 +14,7 @@ for (const pass of REVEAL_PASSES) {
     const shown = pass.findings.map((f) => `${f.line} ${f.rule} ${f.sev}`).sort();
     assert.deepEqual(shown, actual);
 
-    const counts = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 };
-    for (const finding of findings) counts[finding.severity]++;
-    assert.equal(pass.score, computeScore(counts));
+    assert.equal(pass.score, computeScore(findings));
   });
 }
 

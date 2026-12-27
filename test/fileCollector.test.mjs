@@ -50,6 +50,8 @@ test('classifies CLI and test files automatically', (t) => {
   writeFile(dir, 'src/app.test.ts', 'console.log("test");\n');
   writeFile(dir, 'tests/helper.py', 'print("py test")\n');
   writeFile(dir, 'src/core.ts', 'export const v = 42;\n');
+  writeFile(dir, 'src/cloud/tests.rs', 'use super::*;\n');
+  writeFile(dir, 'src/latest.rs', 'pub fn run() {}\n');
 
   const result = collectFiles(dir);
   const byPath = new Map(result.files.map((f) => [f.relPath, f]));
@@ -59,6 +61,8 @@ test('classifies CLI and test files automatically', (t) => {
   assert.equal(byPath.get('src/cli.ts')?.isCli, true);
   assert.equal(byPath.get('src/app.test.ts')?.isTest, true);
   assert.equal(byPath.get('tests/helper.py')?.isTest, true);
+  assert.equal(byPath.get('src/cloud/tests.rs')?.isTest, true);
+  assert.equal(byPath.get('src/latest.rs')?.isTest, false);
   assert.equal(byPath.get('src/core.ts')?.isCli, false);
   assert.equal(byPath.get('src/core.ts')?.isTest, false);
 });

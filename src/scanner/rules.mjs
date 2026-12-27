@@ -6,7 +6,9 @@ import { checkJsBugs, checkPythonBugs, readParenthesised } from './bugRules.mjs'
 import {
   classifyPyStringLines,
   computeJsBlockCommentMask,
+  computeRustTestMask,
   extractComponentScript,
+  isCommandLineScript,
   stripNonCode,
   stripQuotedStrings,
 } from './codeText.mjs';
@@ -42,8 +44,10 @@ function isExampleEnvFile(relPath) {
 
 function checkSecrets(relPath, lines, isTest, findings) {
   if (isTest || isExampleEnvFile(relPath)) return;
+  const testMask = relPath.endsWith('.rs') ? computeRustTestMask(lines) : [];
 
   for (let i = 0; i < lines.length; i++) {
+    if (testMask[i]) continue;
     const label = findSecret(lines[i]);
     if (!label) continue;
     findings.push(makeFinding(
@@ -119,7 +123,7 @@ function checkJsTsCodeSinks(relPath, lines, index, code, codeWithTpl, lang, meta
       'Use unknown with narrowing or define an explicit interface/type.'
     ));
   }
-  if (!meta.isTest && !meta.isCli && (/\bdebugger\s*;?/.test(code) || /\bconsole\.log\s*\(/.test(code))) {
+  if (!meta.isTest && !meta.isCli && (/\bdebugger\s*;?/.test(code) || (!meta.printsOutput && /\bconsole\.log\s*\(/.test(code)))) {
     findings.push(makeFinding(
       'debug-leftover', 'anti-vibe', 'LOW', relPath, lineNo,
       'Debug statement left in source file', line,
@@ -210,7 +214,9 @@ function checkPythonCodeSinks(relPath, lines, index, meta, findings) {
       { endLine: nextPass ? lineNo + 1 : lineNo }
     ));
   }
-  if (!meta.isTest && !meta.isCli && /\bbreakpoint\s*\(|\bpdb\.set_trace\s*\(|^\s*print\s*\(/.test(code)) {
+  const isBreakpoint = /\bbreakpoint\s*\(|\bpdb\.set_trace\s*\(/.test(code);
+  const isStrayPrint = !meta.printsOutput && /^\s*print\s*\(/.test(code);
+  if (!meta.isTest && !meta.isCli && (isBreakpoint || isStrayPrint)) {
     findings.push(makeFinding(
       'debug-leftover', 'anti-vibe', 'LOW', relPath, lineNo,
       'Debug statement left in Python module', line,
@@ -278,7 +284,8 @@ function checkGenericCommentsEmoji(relPath, lines, meta, findings) {
   }
 }
 
-function checkCodeLines(relPath, lines, lang, meta, findings) {
+function checkCodeLines(relPath, lines, lang, fileMeta, findings) {
+  const meta = { ...fileMeta, printsOutput: isCommandLineScript(lines, lang) };
   if (lang === 'js' || lang === 'ts') {
     const blockMask = computeJsBlockCommentMask(lines);
     for (let i = 0; i < lines.length; i++) {

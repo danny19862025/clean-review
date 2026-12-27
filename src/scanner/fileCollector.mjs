@@ -75,7 +75,8 @@ function loadPackageBinPaths(rootDir) {
 
 function isTestPath(relPosix) {
   const base = path.posix.basename(relPosix);
-  if (/\.(test|spec)\.[^.]+$/i.test(base) || /^test_.*\.py$/i.test(base) || /_test\.(py|go)$/i.test(base)) {
+  if (/\.(test|spec)\.[^.]+$/i.test(base) || /^test_.*\.py$/i.test(base) || /_test\.(py|go)$/i.test(base) ||
+      /^(?:.*_)?tests?\.rs$/i.test(base)) {
     return true;
   }
   const segments = relPosix.split('/');

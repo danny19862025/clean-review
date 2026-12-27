@@ -106,3 +106,31 @@ export function extractComponentScript(content) {
   }
   return { script: script + blank(content.slice(last)), lang };
 }
+
+export function isCommandLineScript(lines, lang) {
+  if (lines[0].startsWith('#!')) return true;
+  if (lang !== 'python') return false;
+  const stringLines = classifyPyStringLines(lines);
+  return lines.some((line, i) => {
+    if (stringLines[i].startsInString) return false;
+    return /^if\s+__name__\s*==/.test(line) || /\bsys\.argv\b/.test(stripNonCode(line, 'python'));
+  });
+}
+
+// Marks the lines of inline `#[cfg(test)] mod name { ... }` blocks. A block whose closing brace is
+// not found at the indentation of `mod` stays unmarked, so it is still scanned.
+export function computeRustTestMask(lines) {
+  const mask = new Array(lines.length).fill(false);
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\s*#\[cfg\(test\)\]\s*$/.test(lines[i])) continue;
+    let start = i + 1;
+    while (/^\s*#\[.*\]\s*$/.test(lines[start] ?? '')) start++;
+    const opened = (lines[start] ?? '').match(/^(\s*)(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*\{\s*$/);
+    if (!opened) continue;
+    const end = lines.findIndex((line, j) => j > start && line.trimEnd() === `${opened[1]}}`);
+    if (end === -1) continue;
+    mask.fill(true, i, end + 1);
+    i = end;
+  }
+  return mask;
+}

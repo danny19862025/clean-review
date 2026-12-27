@@ -13,6 +13,9 @@ const SEVERITY_WEIGHTS = {
   LOW: 1,
 };
 
+// Large projects collect many style findings; without a limit those alone bring the score to 0.
+const MAX_STYLE_PENALTY = 40;
+
 const FILE_IGNORE_RE = /(?:\/\/|#)\s*clean-review-ignore-file\b/;
 const LINE_IGNORE_RE = /(?:\/\/|#)\s*clean-review-ignore-next-line(?:\s+([a-z0-9-]+(?:\s*,\s*[a-z0-9-]+)*))?/i;
 
@@ -53,13 +56,14 @@ export function scanFileContent(relPath, content, meta = {}) {
   return rawFindings.filter((finding) => !isSuppressed(finding, suppressions));
 }
 
-export function computeScore(counts) {
-  const penalty =
-    counts.CRITICAL * SEVERITY_WEIGHTS.CRITICAL +
-    counts.HIGH * SEVERITY_WEIGHTS.HIGH +
-    counts.MEDIUM * SEVERITY_WEIGHTS.MEDIUM +
-    counts.LOW * SEVERITY_WEIGHTS.LOW;
-  return Math.max(0, 100 - penalty);
+export function computeScore(findings) {
+  let stylePenalty = 0;
+  let problemPenalty = 0;
+  for (const { category, severity } of findings) {
+    if (category === 'anti-vibe') stylePenalty += SEVERITY_WEIGHTS[severity];
+    else problemPenalty += SEVERITY_WEIGHTS[severity];
+  }
+  return Math.max(0, 100 - problemPenalty - Math.min(stylePenalty, MAX_STYLE_PENALTY));
 }
 
 function applyRuleOverrides(findings, overrides) {
@@ -86,7 +90,7 @@ export function analyzeProject(rootDir, options = {}) {
   const scan = {
     filesScanned: files.length,
     skippedBinary: collected.skippedBinary,
-    score: computeScore(counts),
+    score: computeScore(findings),
     counts,
     findings,
     muted,

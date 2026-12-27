@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scanFileContent } from '../src/scanner/scanEngine.mjs';
+import { computeScore, scanFileContent } from '../src/scanner/scanEngine.mjs';
 
 const rulesIn = (file, code) => scanFileContent(file, code).map((f) => f.ruleId);
 const hits = (file, code, rule) => assert.ok(rulesIn(file, code).includes(rule), `${rule} missed in: ${code}`);
@@ -118,4 +118,35 @@ test('catches appended HTML and any FIXME, but not copyright signs', () => {
 test('one suppression can list several rules', () => {
   clean('a.js', '// clean-review-ignore-next-line unsafe-eval, debug-leftover\nconsole.log(eval(x));');
   hits('a.js', '// clean-review-ignore-next-line debug-leftover because it is a tool\neval(x);', 'unsafe-eval');
+});
+
+test('command-line scripts may print, but not keep debugger calls', () => {
+  clean('tools/build.py', 'def main():\n    print("built")\n\n\nif __name__ == "__main__":\n    main()');
+  clean('tools/build.py', '#!/usr/bin/env python3\nprint("built")');
+  clean('tools/build.py', 'import sys\nprint(sys.argv[1])');
+  clean('tools/build.mjs', '#!/usr/bin/env node\nconsole.log("built");');
+  hits('tools/build.py', '#!/usr/bin/env python3\nbreakpoint()', 'debug-leftover');
+  hits('tools/build.mjs', '#!/usr/bin/env node\ndebugger;', 'debug-leftover');
+  hits('app/service.py', '# run with sys.argv\nprint(user)', 'debug-leftover');
+  hits('app/service.py', 'HELP = """\nif __name__ == "__main__":\n"""\nprint(user)', 'debug-leftover');
+});
+
+test('secrets are ignored only inside an inline Rust test module', () => {
+  const secret = `const KEY: &str = "${['AKIA', 'QWERTYUIOPASDFGH'].join('')}";`;
+  const testModule = `#[cfg(test)]\n#[allow(dead_code)]\nmod tests {\n    ${secret}\n}`;
+  clean('src/a.rs', testModule);
+  hits('src/a.rs', secret, 'hardcoded-secret');
+  hits('src/a.rs', `${testModule}\n${secret}`, 'hardcoded-secret');
+  hits('src/a.rs', `#[cfg(test)]\nmod tests;\n${secret}\nmod live {\n}`, 'hardcoded-secret');
+  hits('src/a.rs', `#[cfg(not(test))]\nmod live {\n    ${secret}\n}`, 'hardcoded-secret');
+  hits('src/a.rs', `#[cfg(test)]\nmod tests {\n    ${secret}`, 'hardcoded-secret');
+});
+
+test('style findings cannot use up the whole score, but real problems can', () => {
+  const findings = (category, severity, count) => Array.from({ length: count }, () => ({ category, severity }));
+  assert.equal(computeScore(findings('anti-vibe', 'LOW', 5)), 95);
+  assert.equal(computeScore(findings('anti-vibe', 'MEDIUM', 200)), 60);
+  assert.equal(computeScore([...findings('anti-vibe', 'MEDIUM', 200), ...findings('security', 'CRITICAL', 1)]), 35);
+  assert.equal(computeScore(findings('security', 'CRITICAL', 4)), 0);
+  assert.equal(computeScore(findings('bug', 'MEDIUM', 25)), 0);
 });
