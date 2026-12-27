@@ -11,7 +11,7 @@
 12 | Fases
 13 | Navegação principal
 15 | Instalar
-16 | <1/>v1.2.0 · MIT · Só módulos nativos do Node 18
+16 | <1/>v1.3.0 · MIT · Só módulos nativos do Node 18
 17 | Revisão de código que roda o build
 18 | Clique para repetir
 19 | Revisa suas mudanças com o agente de código que você já usa, rejeita achados fora do diff e depois roda seu typecheck e seus testes. Sem chave de API.
@@ -87,7 +87,7 @@
 97 | Clone o repositório, instale em cada agente que você usa e digite <1>/review</1> depois da próxima mudança.
 98 | Ler o código no GitHub
 99 | Começar
-100 | CleanReview v1.2.0
+100 | CleanReview v1.3.0
 101 | Licença MIT
 102 | Design guiado pelo <1>unslop de @heydamir</1> (CC BY 4.0)
 103 | Repositório

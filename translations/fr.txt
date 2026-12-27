@@ -11,7 +11,7 @@
 12 | Phases
 13 | Navigation principale
 15 | Installer
-16 | <1/>v1.2.0 · MIT · Modules intégrés de Node 18 uniquement
+16 | <1/>v1.3.0 · MIT · Modules intégrés de Node 18 uniquement
 17 | La revue de code qui lance le build
 18 | Cliquez pour rejouer
 19 | Relit vos changements avec l’agent de code que vous utilisez déjà, écarte les remarques hors du diff, puis lance votre typecheck et vos tests. Sans clé d’API.
@@ -87,7 +87,7 @@
 97 | Clonez le dépôt, installez-le pour chaque agent que vous utilisez, puis tapez <1>/review</1> après votre prochain changement.
 98 | Lire le code sur GitHub
 99 | Commencer
-100 | CleanReview v1.2.0
+100 | CleanReview v1.3.0
 101 | Licence MIT
 102 | Design guidé par <1>unslop de @heydamir</1> (CC BY 4.0)
 103 | Dépôt

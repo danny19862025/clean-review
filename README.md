@@ -193,7 +193,7 @@ CleanReview provides first-class scanning for **JavaScript / TypeScript** (inclu
 
 | Rule ID | Category | Severity | What It Catches |
 |---|---|---|---|
-| `hardcoded-secret` | Security | `CRITICAL` | AWS, Stripe, GitHub, OpenAI/Anthropic/DeepSeek, Google keys, private keys, JWTs, DB URLs with passwords *(ignores `.env.example` & tests; values are masked in all output)* |
+| `hardcoded-secret` | Security | `CRITICAL` | AWS, Stripe, GitHub, OpenAI/Anthropic/DeepSeek, Google keys, private keys, JWTs, DB URLs with passwords *(ignores `.env.example` & tests, including Rust `#[cfg(test)]` modules; values are masked in all output)* |
 | `unsafe-eval` | Security | `CRITICAL` | `eval(`, `new Function(`, Python `eval(` / `exec(` |
 | `command-injection` | Security | `CRITICAL` | `exec`/`execSync` with `${...}` interpolation; Python `subprocess.*(..., shell=True)` or `os.system(` |
 | `sql-injection` | Security | `HIGH` | `query`/`execute`/`raw` calls whose SQL text is built from interpolated values *(allows `${UPPER_CASE}` constants and placeholder lists)* |
@@ -211,7 +211,9 @@ CleanReview provides first-class scanning for **JavaScript / TypeScript** (inclu
 | `emoji-in-code` | Anti-Vibe | `MEDIUM` | Decorative emojis in source comments or log calls *(ignores JSX text, Markdown, and tests)* |
 | `oversized-function` | Anti-Vibe | `MEDIUM` | JS/TS or Python functions longer than 90 lines |
 | `oversized-file` | Anti-Vibe | `MEDIUM` | Source files longer than 450 lines *(ignores data files and `.bak`/`.orig` backups)* |
-| `debug-leftover` | Anti-Vibe | `LOW` | `debugger`, `breakpoint()`, stray `console.log(` / `print(` *(exempts CLI entrypoints & tests)* |
+| `debug-leftover` | Anti-Vibe | `LOW` | `debugger`, `breakpoint()`, stray `console.log(` / `print(` *(exempts CLI entrypoints & tests; scripts with a `#!` line, a Python `__main__` guard, or `sys.argv` may print)* |
+
+The score starts at 100. Each finding takes off 25 (`CRITICAL`), 12 (`HIGH`), 4 (`MEDIUM`), or 1 (`LOW`), but Anti-Vibe findings, including `empty-catch`, take off at most 40 in total, so a score below 60 always includes security problems, bugs, or hits from your own project checks. The score does not decide pass or fail: `CRITICAL` and `HIGH` findings always fail the scan, and `MEDIUM` ones do with `--strict`.
 
 ### Inline Suppressions
 
