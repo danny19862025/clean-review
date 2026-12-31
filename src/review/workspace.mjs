@@ -28,12 +28,20 @@ export function startSession(rootDir, packet, session) {
   fs.writeFileSync(path.join(paths.dir, '.gitignore'), '*\n');
   for (const stale of [paths.findings, paths.report]) fs.rmSync(stale, { force: true });
   fs.writeFileSync(paths.packet, packet, 'utf8');
-  writeJsonFile(paths.session, session);
+  saveSession(rootDir, session);
   return paths;
 }
 
+export function readSession(rootDir) {
+  return readJsonFile(workspacePaths(rootDir).session);
+}
+
+export function saveSession(rootDir, session) {
+  writeJsonFile(workspacePaths(rootDir).session, session);
+}
+
 export function loadSession(rootDir) {
-  const session = readJsonFile(workspacePaths(rootDir).session);
+  const session = readSession(rootDir);
   if (!session) throw new Error('No review in progress; run "clean-review review" first.');
   return session;
 }

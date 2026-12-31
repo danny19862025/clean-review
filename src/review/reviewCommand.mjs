@@ -8,10 +8,11 @@ import { readJsonFile } from '../project/jsonFile.mjs';
 import { splitMuted } from '../project/learnings.mjs';
 import { describeEffort } from './effort.mjs';
 import { validateReview } from './findings.mjs';
+import { lastReviewFor, planFollowUp, summarizeReview } from './followUp.mjs';
 import { buildPacket } from './packet.mjs';
 import { renderReport } from './report.mjs';
 import { splitReviewScope } from './reviewScope.mjs';
-import { fingerprint, loadSession, startSession, workspacePaths } from './workspace.mjs';
+import { fingerprint, loadSession, readSession, saveSession, startSession, workspacePaths } from './workspace.mjs';
 
 export function prepareReview(rootDir, flags, stdout) {
   const options = { diffRef: flags.diffRef || !flags.staged, staged: flags.staged };
@@ -26,14 +27,18 @@ export function prepareReview(rootDir, flags, stdout) {
 
   const guidelines = discoverGuidelines(rootDir, [...split.reviewed.keys()], analysis.config);
   const commits = listBranchCommits(rootDir, options.diffRef);
-  const paths = startSession(rootDir, buildPacket({ ...analysis, guidelines, commits }, split), {
+  const last = lastReviewFor(readSession(rootDir), options);
+  const followUp = planFollowUp(last, split.reviewed, analysis.learnings);
+  const paths = startSession(rootDir, buildPacket({ ...analysis, guidelines, commits, followUp }, split), {
     ...options,
     fingerprint: fingerprint(split.reviewed),
+    last,
   });
   const guidelineNote = guidelines.length > 0 ? `, ${guidelines.length} guideline file(s)` : '';
   stdout.write([
     `Review packet: ${paths.packet}`,
     `Scope: ${label}, effort ${describeEffort(split.reviewed)}, ${analysis.scan.findings.length} scan finding(s)${guidelineNote}`,
+    ...(followUp.findings.length > 0 ? [`${followUp.findings.length} finding(s) from the last review to re-check`] : []),
     `Next: review the packet, write your answer to ${paths.findings},`,
     'then run "clean-review review --report" before changing any code.',
     '',
@@ -59,7 +64,8 @@ function fromScan(finding) {
 }
 
 export function reportReview(rootDir, flags, stdout) {
-  const { diffRef, staged, fingerprint: expected } = loadSession(rootDir);
+  const session = loadSession(rootDir);
+  const { diffRef, staged, fingerprint: expected } = session;
   const paths = workspacePaths(rootDir);
   const raw = readJsonFile(paths.findings);
   if (raw === null) throw new Error(`No review answer found. Write it to ${path.relative(rootDir, paths.findings)} first.`);
@@ -83,16 +89,18 @@ export function reportReview(rootDir, flags, stdout) {
     findings,
     muted: [...analysis.scan.muted, ...muted],
     rejected: review.rejected,
+    notDescribed: [...reviewed.keys()].filter((file) => !review.fileSummaries.has(file)),
+    notReviewed: hidden,
   };
 
   const report = renderReport({
     ...result,
     label: analysis.scope.label,
     reviewed,
-    hidden,
     fileSummaries: review.fileSummaries,
   });
   fs.writeFileSync(paths.report, report, 'utf8');
+  saveSession(rootDir, { ...session, last: summarizeReview(kept, reviewed) });
   stdout.write(flags.json ? `${JSON.stringify(result, null, 2)}\n` : `${report}\nSaved to ${paths.report}\n`);
   return result.passed ? 0 : 1;
 }

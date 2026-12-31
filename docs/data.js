@@ -265,9 +265,9 @@ export const PLATFORMS_DATA = [
 ];
 
 export const RULES_DATA = [
-  { id: 'hardcoded-secret', severity: 'CRITICAL', category: 'Security', scope: 'AWS, Stripe, GitHub, AI provider, Google keys, private keys, JWTs, DB URLs with passwords' },
+  { id: 'hardcoded-secret', severity: 'CRITICAL', category: 'Security', scope: 'AWS, Stripe, GitHub, GitLab, Slack, npm, AI provider, Google keys, private keys, JWTs, DB URLs with passwords' },
   { id: 'unsafe-eval', severity: 'CRITICAL', category: 'Security', scope: 'eval(), new Function(), and Python eval() or exec() calls' },
-  { id: 'command-injection', severity: 'CRITICAL', category: 'Security', scope: 'exec or execSync with template interpolation; Python subprocess shell=True or os.system' },
+  { id: 'command-injection', severity: 'CRITICAL', category: 'Security', scope: 'exec or execSync with interpolated or joined text; Python subprocess shell=True or os.system' },
   { id: 'sql-injection', severity: 'HIGH', category: 'Security', scope: 'query, execute, and raw calls whose SQL text is built from interpolated values' },
   { id: 'tls-verification-disabled', severity: 'HIGH', category: 'Security', scope: 'rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED=0, and Python verify=False' },
   { id: 'unsafe-yaml-load', severity: 'HIGH', category: 'Security', scope: 'Python yaml.load without a safe loader' },

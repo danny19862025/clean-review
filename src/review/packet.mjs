@@ -56,12 +56,12 @@ function formatRows(rows) {
     .join('\n');
 }
 
-function formatChange(change, instructions) {
+function formatChange(change, instructions, unchanged) {
   const { added, removed } = lineTotals(change);
   const renamed = change.oldPath ? `, was ${change.oldPath}` : '';
   const rules = instructions.filter((i) => i.path && i.matches(change.path));
   return [
-    `### ${change.path} (${change.status}${renamed}, +${added} -${removed})`,
+    `### ${change.path} (${change.status}${renamed}, +${added} -${removed}${unchanged.has(change.path) ? ', unchanged since the last review' : ''})`,
     ...(rules.length > 0 ? [rules.map((r) => `- Project rule: ${oneLine(r.text)}`).join('\n')] : []),
     change.rows.length > 0 ? fence(formatRows(change.rows)) : 'No text changes.',
   ].join('\n\n');
@@ -73,12 +73,27 @@ function formatList(title, items, empty) {
 }
 
 function formatGuidelines(guidelines) {
-  if (!guidelines || guidelines.length === 0) return [];
-  const blocks = guidelines.map((g) => `### \`${g.file}\` (applies to ${g.scopeLabel})\n\n${fence(g.content, 'markdown')}`);
+  if (guidelines.length === 0) return [];
+  const blocks = guidelines.map((g) => `### \`${g.file}\` (applies to ${g.scopeLabel})\n\n${
+    g.content ? fence(g.content, 'markdown') : 'Not shown here to save space. Open the file and follow it.'}`);
   return [`## Repository guidelines (auto-discovered)\n\n${blocks.join('\n\n')}`];
 }
 
-export function buildPacket({ scan, scope, config, learnings, guidelines = [], commits = [] }, { reviewed, hidden }) {
+function formatFollowUp(findings) {
+  if (findings.length === 0) return [];
+  const items = findings.map((f) => {
+    const rule = f.ruleId ? ` \`${f.ruleId}\`` : '';
+    const cause = f.causedBy ? ` (caused by ${f.causedBy})` : '';
+    return `- ${f.severity} ${f.file}:${f.line}${rule} ${oneLine(f.title)}: ${oneLine(f.detail)}${cause}`;
+  });
+  return [[
+    '## Findings from the last review',
+    'Check each one against the current code; line numbers may have moved. Report it again if the problem is still there, and look for new problems its fix introduced.',
+    items.join('\n'),
+  ].join('\n\n')];
+}
+
+export function buildPacket({ scan, scope, config, learnings, guidelines, commits, followUp }, { reviewed, hidden }) {
   const shown = [...reviewed.values()];
   const relevant = learnings.filter((l) => shown.some((c) => l.matches(c.path)));
 
@@ -91,10 +106,11 @@ export function buildPacket({ scan, scope, config, learnings, guidelines = [], c
     ...formatGuidelines(guidelines),
     ...formatList('Learnings from earlier reviews (do not raise these again)', relevant.map((l) =>
       `${l.rule ? `\`${l.rule}\` in ` : ''}${l.path ? `\`${l.path}\`: ` : ''}${oneLine(l.reason)}`)),
+    ...formatFollowUp(followUp.findings),
     ...formatList('Scan results', scan.findings.map((f) =>
       `${f.severity} ${f.file}:${f.line} \`${f.ruleId}\` ${oneLine(f.message)}`), 'No scan findings on changed lines.'),
     ...formatList('Changed but not shown (binary, generated, too large, or ignored)', hidden),
     `## Changed code\n\nNumbers are line numbers in the new version. \`+\` is added, \`-\` is removed.`,
-    ...shown.map((change) => formatChange(change, config.instructions)),
+    ...shown.map((change) => formatChange(change, config.instructions, followUp.unchanged)),
   ].join('\n\n')}\n`;
 }

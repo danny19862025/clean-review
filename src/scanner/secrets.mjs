@@ -7,7 +7,12 @@ const KEY_BODY_LINE_RE = /^[\s"'`+]*(?:[A-Za-z0-9+/=]{16,}|(?:Proc-Type|DEK-Info
 const SECRET_PATTERNS = [
   { label: 'AWS Access Key', re: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/ },
   { label: 'Stripe Live Key', re: /\b(?:sk|pk|rk)_live_[0-9a-zA-Z]{20,}\b/ },
-  { label: 'GitHub Token', re: /\b(?:ghp_[0-9a-zA-Z]{30,}|github_pat_[0-9a-zA-Z_]{30,}|gho_[0-9a-zA-Z]{30,})\b/ },
+  { label: 'GitHub Token', re: /\b(?:gh[oprsu]_[0-9a-zA-Z]{30,}|github_pat_[0-9a-zA-Z_]{30,})\b/ },
+  { label: 'GitLab Token', re: /\bglpat-[0-9a-zA-Z_-]{20,}/ },
+  { label: 'Slack Token', re: /\bxox[abeoprs]-[0-9]+-[0-9a-zA-Z-]{20,}/ },
+  { label: 'Slack Webhook', re: /\bhttps:\/\/hooks\.slack\.com\/services\/T[0-9A-Z]+\/B[0-9A-Z]+\/[0-9a-zA-Z]{20,}/ },
+  { label: 'npm Token', re: /\bnpm_[0-9a-zA-Z]{36}\b/ },
+  { label: 'Hugging Face Token', re: /\bhf_[0-9a-zA-Z]{30,}\b/ },
   { label: 'OpenAI / DeepSeek / Anthropic Key', re: /\bsk-(?:ant-|proj-)?[0-9a-zA-Z_-]{28,}\b/ },
   { label: 'Google API Key', re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
   { label: 'Private Key Header', re: /-----BEGIN[A-Z ]*PRIVATE KEY-----/ },

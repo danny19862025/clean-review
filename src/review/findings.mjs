@@ -69,6 +69,11 @@ function readOutsideFileLines(rootDir, relPath, config, staged) {
   return decodeFileLines(fs.readFileSync(realPath), relPath);
 }
 
+// Masks the text as a whole, because a private key body is only recognisable next to its header.
+function snippetAt(texts, index) {
+  return (maskSecrets(texts.join('\n')).split('\n')[index] ?? '').trim();
+}
+
 function validateFinding(raw, changes, context) {
   if (!isPlainObject(raw)) return { error: 'is not an object' };
   const missing = REQUIRED_TEXT.find((field) => !isNonEmptyString(raw[field]));
@@ -92,14 +97,14 @@ function validateFinding(raw, changes, context) {
     if (raw.line > disk.lines.length || endLine > disk.lines.length) {
       return { error: `${raw.file} line ${endLine} is past end of file (${disk.lines.length} lines)` };
     }
-    return { snippet: maskSecrets((disk.lines[raw.line - 1] ?? '').trim()), outsideDiff: true };
+    return { snippet: snippetAt(disk.lines, raw.line - 1), outsideDiff: true };
   }
 
   const change = changes.get(raw.file);
   if (!change) return { error: `${raw.file} was not part of this review` };
   if (!isChangedLine(change, raw.line)) return { error: `${raw.file} line ${raw.line} is not part of the change` };
-  const text = change.rows.find((row) => row.line === raw.line)?.text ?? '';
-  return { snippet: maskSecrets(text.trim()), outsideDiff: false };
+  const rowIndex = change.rows.findIndex((row) => row.line === raw.line);
+  return { snippet: snippetAt(change.rows.map((row) => row.text), rowIndex), outsideDiff: false };
 }
 
 function toFinding(raw, validated) {
