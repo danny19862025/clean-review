@@ -69,6 +69,16 @@ export const REVIEW_EXAMPLE = {
     'Suggested fix: Restore both checks before returning the order.',
     'First confirm the problem exists in the current code. Keep the change minimal, add a test if behaviour changes, then run the project tests and clean-review check --strict on the same scope.',
   ].join('\n\n'),
+  followUp: [
+    '## Findings from the last review',
+    '- CRITICAL src/api/orders.ts:2 `missing-auth-check` Anyone can read any order',
+    '### src/api/orderView.ts (added, +1 -0, unchanged since the last review)',
+  ],
+  skippedFile: 'package-lock.json',
+  coverage: [
+    'Coverage: 2 of 2 files described by the reviewer, 1 not reviewed',
+    '- package-lock.json',
+  ],
 };
 
 export const CONFIG_EXAMPLE = `{

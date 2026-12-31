@@ -68,7 +68,7 @@
 73 | Bring ihm dein Projekt einmal bei
 74 | Einstellungen und Gelerntes sind einfache Dateien in deinem Repository, also hat sie das ganze Team.
 75 | Deine Regeln
-76 | Überspringe generierten Code, ändere den Schweregrad einer Regel, sag dem Agenten, was in einem Ordner zählt, oder füge eine eigene Prüfung hinzu.
+76 | Überspringe generierten Code, ändere den Schweregrad einer Regel, sag dem Agenten, was in einem Ordner zählt, oder füge eine eigene Prüfung hinzu. Regeln aus AGENTS.md, CLAUDE.md, REVIEW.md, Cursor, Windsurf und Copilot werden automatisch gelesen.
 78 | Beispieleinstellungen kopieren
 79 | Beispieleinstellungen
 80 | Deine Ausnahmen
@@ -161,10 +161,14 @@
 176 | Optional: Mit eingerichtetem
 177 | sagst du „my last test run failed, run /review“ und dein Agent liest die Ausgabe ohne Kopieren.
 178 | Paket vorbereiten
-179 | Sammelt geänderte Zeilen, Scan-Ergebnisse, Projektregeln und Gelerntes in einer Datei für deinen Agenten.
+179 | Sammelt geänderte Zeilen, Scan-Ergebnisse, die Regeldateien deines Repositorys und Gelerntes in einer Datei für deinen Agenten.
 180 | Prüfen und berichten
-181 | Dein Agent prüft die Änderung im Zusammenhang. Befunde, die nicht auf eine geänderte Zeile zeigen, werden verworfen.
+181 | Dein Agent prüft die Änderung im Zusammenhang. Jeder Befund muss auf eine geänderte Zeile zeigen oder auf Code an anderer Stelle, den die Änderung kaputt gemacht hat.
 182 | Sparsam beheben und aufräumen
 183 | Nimmt Änderungen im Stil des Repositorys vor und ergänzt Unit-Tests bei nicht trivialen Fehlerbehebungen.
 184 | Wiederholen, bis es grün ist
-185 | Führt statische Regeln und echte Projektprüfungen in bis zu drei Durchläufen aus und nennt echte Hindernisse, falls etwas fehlschlägt.
+185 | Führt statische Regeln und echte Projektprüfungen in bis zu drei Durchläufen aus und prüft danach die Korrekturen einmal. Was dann noch fehlschlägt, wird als Hindernis gemeldet.
+186 | Auch Korrekturen werden geprüft
+187 | Prüfe nach dem Beheben noch einmal. Dein Agent bekommt die früheren Befunde zur erneuten Kontrolle und sieht, welche Dateien seitdem unverändert sind.
+189 | Übersprungene Dateien werden genannt
+190 | Der Bericht zählt die Dateien, die dein Agent beschrieben hat, und listet die auf, die er nie gesehen hat. So wirkt eine halbe Prüfung nicht wie eine saubere.

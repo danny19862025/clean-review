@@ -262,6 +262,26 @@
             </div>
           </div>
         </div>
+
+        <div class="settings-grid follow-up-grid reveal">
+          <div class="settings-panel">
+            <h3>Auch Korrekturen werden geprüft</h3>
+            <p>Prüfe nach dem Beheben noch einmal. Dein Agent bekommt die früheren Befunde zur erneuten Kontrolle und sieht, welche Dateien seitdem unverändert sind.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">.clean-review/local/packet.md</span></div>
+              <pre class="is-wrapped" id="follow-up-example"></pre>
+            </div>
+          </div>
+
+          <div class="settings-panel">
+            <h3>Übersprungene Dateien werden genannt</h3>
+            <p>Der Bericht zählt die Dateien, die dein Agent beschrieben hat, und listet die auf, die er nie gesehen hat. So wirkt eine halbe Prüfung nicht wie eine saubere.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">.clean-review/local/report.md</span></div>
+              <pre class="is-wrapped" id="coverage-example"></pre>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -363,7 +383,7 @@
         <div class="settings-grid reveal">
           <div class="settings-panel">
             <h3>Deine Regeln</h3>
-            <p>Überspringe generierten Code, ändere den Schweregrad einer Regel, sag dem Agenten, was in einem Ordner zählt, oder füge eine eigene Prüfung hinzu.</p>
+            <p>Überspringe generierten Code, ändere den Schweregrad einer Regel, sag dem Agenten, was in einem Ordner zählt, oder füge eine eigene Prüfung hinzu. Regeln aus AGENTS.md, CLAUDE.md, REVIEW.md, Cursor, Windsurf und Copilot werden automatisch gelesen.</p>
             <div class="cmd-box">
               <div class="cmd-meta">
                 <span class="mono-meta">.clean-review/config.json</span>
@@ -542,13 +562,13 @@
  "Optional: with": "Optional: Mit eingerichtetem",
  "set up, say “my last test run failed, run /review” and your agent reads that output without a paste.": "sagst du „my last test run failed, run /review“ und dein Agent liest die Ausgabe ohne Kopieren.",
  "Prepare the packet": "Paket vorbereiten",
- "Collects the changed lines, scan results, project rules, and learnings into one file for your agent.": "Sammelt geänderte Zeilen, Scan-Ergebnisse, Projektregeln und Gelerntes in einer Datei für deinen Agenten.",
+ "Collects the changed lines, scan results, your repository's rule files, and learnings into one file for your agent.": "Sammelt geänderte Zeilen, Scan-Ergebnisse, die Regeldateien deines Repositorys und Gelerntes in einer Datei für deinen Agenten.",
  "Review and report": "Prüfen und berichten",
- "Your agent reviews the change in context. Findings that do not point at a changed line are rejected.": "Dein Agent prüft die Änderung im Zusammenhang. Befunde, die nicht auf eine geänderte Zeile zeigen, werden verworfen.",
+ "Your agent reviews the change in context. Each finding must point at a changed line, or at code elsewhere that the change broke.": "Dein Agent prüft die Änderung im Zusammenhang. Jeder Befund muss auf eine geänderte Zeile zeigen oder auf Code an anderer Stelle, den die Änderung kaputt gemacht hat.",
  "Fix and clean minimally": "Sparsam beheben und aufräumen",
  "Applies idiomatic edits matching repository conventions and adds unit tests for non-trivial bug fixes.": "Nimmt Änderungen im Stil des Repositorys vor und ergänzt Unit-Tests bei nicht trivialen Fehlerbehebungen.",
  "Re-run until green": "Wiederholen, bis es grün ist",
- "Runs static rules and real project checks for up to three passes, reporting real blockers if anything remains failing.": "Führt statische Regeln und echte Projektprüfungen in bis zu drei Durchläufen aus und nennt echte Hindernisse, falls etwas fehlschlägt."
+ "Runs static rules and real project checks for up to three passes, then reviews the fixes once. Anything still failing is reported as a blocker.": "Führt statische Regeln und echte Projektprüfungen in bis zu drei Durchläufen aus und prüft danach die Korrekturen einmal. Was dann noch fehlschlägt, wird als Hindernis gemeldet."
 }</script>
   <script src="../i18n.js"></script>
   <script type="module" src="../app.js"></script>

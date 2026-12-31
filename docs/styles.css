@@ -1484,6 +1484,10 @@ h3 {
   text-decoration-color: var(--faint);
 }
 
+.follow-up-grid {
+  margin-top: 48px;
+}
+
 /* ---------- Project settings ---------- */
 
 .settings-grid {

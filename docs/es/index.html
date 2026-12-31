@@ -262,6 +262,26 @@
             </div>
           </div>
         </div>
+
+        <div class="settings-grid follow-up-grid reveal">
+          <div class="settings-panel">
+            <h3>Las correcciones también se revisan</h3>
+            <p>Vuelve a revisar después de corregir. Tu agente recibe los hallazgos anteriores para comprobarlos de nuevo y ve qué archivos no han cambiado desde entonces.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">.clean-review/local/packet.md</span></div>
+              <pre class="is-wrapped" id="follow-up-example"></pre>
+            </div>
+          </div>
+
+          <div class="settings-panel">
+            <h3>Los archivos omitidos aparecen por su nombre</h3>
+            <p>El informe cuenta los archivos que describió tu agente y enumera los que nunca vio, para que media revisión no parezca una revisión limpia.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">.clean-review/local/report.md</span></div>
+              <pre class="is-wrapped" id="coverage-example"></pre>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -363,7 +383,7 @@
         <div class="settings-grid reveal">
           <div class="settings-panel">
             <h3>Tus reglas</h3>
-            <p>Omite código generado, cambia la gravedad de una regla, dile al agente qué importa en una carpeta o añade tu propia comprobación.</p>
+            <p>Omite código generado, cambia la gravedad de una regla, dile al agente qué importa en una carpeta o añade tu propia comprobación. Las reglas de AGENTS.md, CLAUDE.md, REVIEW.md, Cursor, Windsurf y Copilot se leen automáticamente.</p>
             <div class="cmd-box">
               <div class="cmd-meta">
                 <span class="mono-meta">.clean-review/config.json</span>
@@ -542,13 +562,13 @@
  "Optional: with": "Opcional: con",
  "set up, say “my last test run failed, run /review” and your agent reads that output without a paste.": "configurado, di «my last test run failed, run /review» y tu agente lee esa salida sin que la pegues.",
  "Prepare the packet": "Prepara el paquete",
- "Collects the changed lines, scan results, project rules, and learnings into one file for your agent.": "Reúne las líneas modificadas, los resultados del análisis, las reglas y los aprendizajes en un solo archivo para tu agente.",
+ "Collects the changed lines, scan results, your repository's rule files, and learnings into one file for your agent.": "Reúne las líneas modificadas, los resultados del análisis, los archivos de reglas del repositorio y los aprendizajes en un solo archivo para tu agente.",
  "Review and report": "Revisa e informa",
- "Your agent reviews the change in context. Findings that do not point at a changed line are rejected.": "Tu agente revisa el cambio en contexto. Los hallazgos que no apuntan a una línea modificada se rechazan.",
+ "Your agent reviews the change in context. Each finding must point at a changed line, or at code elsewhere that the change broke.": "Tu agente revisa el cambio en contexto. Cada hallazgo debe apuntar a una línea modificada o a código de otro lugar que el cambio haya roto.",
  "Fix and clean minimally": "Corrige y limpia lo mínimo",
  "Applies idiomatic edits matching repository conventions and adds unit tests for non-trivial bug fixes.": "Aplica cambios acordes al estilo del repositorio y añade pruebas unitarias cuando la corrección no es trivial.",
  "Re-run until green": "Repite hasta que pase",
- "Runs static rules and real project checks for up to three passes, reporting real blockers if anything remains failing.": "Ejecuta las reglas estáticas y las comprobaciones reales hasta tres pasadas, e informa del bloqueo real si algo sigue fallando."
+ "Runs static rules and real project checks for up to three passes, then reviews the fixes once. Anything still failing is reported as a blocker.": "Ejecuta las reglas estáticas y las comprobaciones reales hasta tres pasadas y luego revisa las correcciones una vez. Lo que siga fallando se informa como bloqueo."
 }</script>
   <script src="../i18n.js"></script>
   <script type="module" src="../app.js"></script>

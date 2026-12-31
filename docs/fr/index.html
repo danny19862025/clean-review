@@ -262,6 +262,26 @@
             </div>
           </div>
         </div>
+
+        <div class="settings-grid follow-up-grid reveal">
+          <div class="settings-panel">
+            <h3>Les corrections sont relues aussi</h3>
+            <p>Relancez la revue après correction. Votre agent reçoit les remarques précédentes à revérifier et voit quels fichiers n’ont pas changé depuis.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">.clean-review/local/packet.md</span></div>
+              <pre class="is-wrapped" id="follow-up-example"></pre>
+            </div>
+          </div>
+
+          <div class="settings-panel">
+            <h3>Les fichiers ignorés sont nommés</h3>
+            <p>Le rapport compte les fichiers décrits par votre agent et liste ceux qu’il n’a jamais vus, pour qu’une demi-revue ne passe pas pour une revue sans problème.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">.clean-review/local/report.md</span></div>
+              <pre class="is-wrapped" id="coverage-example"></pre>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -363,7 +383,7 @@
         <div class="settings-grid reveal">
           <div class="settings-panel">
             <h3>Vos règles</h3>
-            <p>Ignorez le code généré, changez la gravité d’une règle, indiquez à l’agent ce qui compte dans un dossier, ou ajoutez votre propre contrôle.</p>
+            <p>Ignorez le code généré, changez la gravité d’une règle, indiquez à l’agent ce qui compte dans un dossier, ou ajoutez votre propre contrôle. Les règles de AGENTS.md, CLAUDE.md, REVIEW.md, Cursor, Windsurf et Copilot sont lues automatiquement.</p>
             <div class="cmd-box">
               <div class="cmd-meta">
                 <span class="mono-meta">.clean-review/config.json</span>
@@ -542,13 +562,13 @@
  "Optional: with": "Facultatif : avec",
  "set up, say “my last test run failed, run /review” and your agent reads that output without a paste.": "configuré, dites « my last test run failed, run /review » et votre agent lit cette sortie sans copier-coller.",
  "Prepare the packet": "Préparer le dossier",
- "Collects the changed lines, scan results, project rules, and learnings into one file for your agent.": "Rassemble les lignes modifiées, les résultats d’analyse, les règles et les apprentissages dans un seul fichier pour votre agent.",
+ "Collects the changed lines, scan results, your repository's rule files, and learnings into one file for your agent.": "Rassemble les lignes modifiées, les résultats d’analyse, les fichiers de règles du dépôt et les apprentissages dans un seul fichier pour votre agent.",
  "Review and report": "Relire et rapporter",
- "Your agent reviews the change in context. Findings that do not point at a changed line are rejected.": "Votre agent relit le changement dans son contexte. Les remarques qui ne visent pas une ligne modifiée sont écartées.",
+ "Your agent reviews the change in context. Each finding must point at a changed line, or at code elsewhere that the change broke.": "Votre agent relit le changement dans son contexte. Chaque remarque doit viser une ligne modifiée, ou du code situé ailleurs que le changement a cassé.",
  "Fix and clean minimally": "Corriger au plus juste",
  "Applies idiomatic edits matching repository conventions and adds unit tests for non-trivial bug fixes.": "Applique des modifications conformes aux conventions du dépôt et ajoute des tests unitaires pour les corrections non triviales.",
  "Re-run until green": "Relancer jusqu’au vert",
- "Runs static rules and real project checks for up to three passes, reporting real blockers if anything remains failing.": "Exécute les règles statiques et les vrais contrôles du projet sur trois passes au plus, et signale le blocage réel si un échec persiste."
+ "Runs static rules and real project checks for up to three passes, then reviews the fixes once. Anything still failing is reported as a blocker.": "Exécute les règles statiques et les vrais contrôles du projet sur trois passes au plus, puis relit les corrections une fois. Ce qui échoue encore est signalé comme blocage."
 }</script>
   <script src="../i18n.js"></script>
   <script type="module" src="../app.js"></script>

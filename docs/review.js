@@ -45,7 +45,7 @@ function onCopy(id, text) {
 }
 
 export function initReviewSections() {
-  const { answer, effort, rejectedReason, fixPrompt } = REVIEW_EXAMPLE;
+  const { answer, effort, rejectedReason, fixPrompt, followUp, coverage } = REVIEW_EXAMPLE;
   const [finding, rejected] = answer.findings;
 
   renderDiff();
@@ -61,6 +61,8 @@ export function initReviewSections() {
   setText('report-rejected-title', rejected.title);
   setText('report-rejected-reason', rejectedReason);
   onCopy('copy-prompt', fixPrompt);
+  setText('follow-up-example', followUp.join('\n\n'));
+  setText('coverage-example', coverage.join('\n'));
 
   setText('config-example', CONFIG_EXAMPLE);
   renderCommand('learn-command', LEARN_EXAMPLE.command);

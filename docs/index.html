@@ -262,6 +262,26 @@
             </div>
           </div>
         </div>
+
+        <div class="settings-grid follow-up-grid reveal">
+          <div class="settings-panel">
+            <h3>Fixes get reviewed too</h3>
+            <p>Review again after fixing. Your agent gets the earlier findings to re-check and sees which files have not changed since.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">.clean-review/local/packet.md</span></div>
+              <pre class="is-wrapped" id="follow-up-example"></pre>
+            </div>
+          </div>
+
+          <div class="settings-panel">
+            <h3>Skipped files are named</h3>
+            <p>The report counts the files your agent described and lists the ones it never saw, so half a review does not look like a clean one.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">.clean-review/local/report.md</span></div>
+              <pre class="is-wrapped" id="coverage-example"></pre>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -363,7 +383,7 @@
         <div class="settings-grid reveal">
           <div class="settings-panel">
             <h3>Your rules</h3>
-            <p>Skip generated code, change how serious a rule is, tell the agent what matters in a folder, or add a check of your own.</p>
+            <p>Skip generated code, change how serious a rule is, tell the agent what matters in a folder, or add a check of your own. AGENTS.md, CLAUDE.md, REVIEW.md, Cursor, Windsurf, and Copilot rules are read automatically.</p>
             <div class="cmd-box">
               <div class="cmd-meta">
                 <span class="mono-meta">.clean-review/config.json</span>

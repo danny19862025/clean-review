@@ -68,7 +68,7 @@
 73 | Enséñale tu proyecto una sola vez
 74 | Los ajustes y aprendizajes son archivos de texto en tu repositorio, así que todo el equipo los comparte.
 75 | Tus reglas
-76 | Omite código generado, cambia la gravedad de una regla, dile al agente qué importa en una carpeta o añade tu propia comprobación.
+76 | Omite código generado, cambia la gravedad de una regla, dile al agente qué importa en una carpeta o añade tu propia comprobación. Las reglas de AGENTS.md, CLAUDE.md, REVIEW.md, Cursor, Windsurf y Copilot se leen automáticamente.
 78 | Copiar ajustes de ejemplo
 79 | Ajustes de ejemplo
 80 | Tus excepciones
@@ -161,10 +161,14 @@
 176 | Opcional: con
 177 | configurado, di «my last test run failed, run /review» y tu agente lee esa salida sin que la pegues.
 178 | Prepara el paquete
-179 | Reúne las líneas modificadas, los resultados del análisis, las reglas y los aprendizajes en un solo archivo para tu agente.
+179 | Reúne las líneas modificadas, los resultados del análisis, los archivos de reglas del repositorio y los aprendizajes en un solo archivo para tu agente.
 180 | Revisa e informa
-181 | Tu agente revisa el cambio en contexto. Los hallazgos que no apuntan a una línea modificada se rechazan.
+181 | Tu agente revisa el cambio en contexto. Cada hallazgo debe apuntar a una línea modificada o a código de otro lugar que el cambio haya roto.
 182 | Corrige y limpia lo mínimo
 183 | Aplica cambios acordes al estilo del repositorio y añade pruebas unitarias cuando la corrección no es trivial.
 184 | Repite hasta que pase
-185 | Ejecuta las reglas estáticas y las comprobaciones reales hasta tres pasadas, e informa del bloqueo real si algo sigue fallando.
+185 | Ejecuta las reglas estáticas y las comprobaciones reales hasta tres pasadas y luego revisa las correcciones una vez. Lo que siga fallando se informa como bloqueo.
+186 | Las correcciones también se revisan
+187 | Vuelve a revisar después de corregir. Tu agente recibe los hallazgos anteriores para comprobarlos de nuevo y ve qué archivos no han cambiado desde entonces.
+189 | Los archivos omitidos aparecen por su nombre
+190 | El informe cuenta los archivos que describió tu agente y enumera los que nunca vio, para que media revisión no parezca una revisión limpia.

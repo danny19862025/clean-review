@@ -297,8 +297,8 @@ export const WORKFLOW_PHASES = [
       after: ' set up, say \u201cmy last test run failed, run /review\u201d and your agent reads that output without a paste.',
     },
   },
-  { step: '02', title: 'Prepare the packet', desc: 'Collects the changed lines, scan results, project rules, and learnings into one file for your agent.' },
-  { step: '03', title: 'Review and report', desc: 'Your agent reviews the change in context. Findings that do not point at a changed line are rejected.' },
+  { step: '02', title: 'Prepare the packet', desc: 'Collects the changed lines, scan results, your repository\'s rule files, and learnings into one file for your agent.' },
+  { step: '03', title: 'Review and report', desc: 'Your agent reviews the change in context. Each finding must point at a changed line, or at code elsewhere that the change broke.' },
   { step: '04', title: 'Fix and clean minimally', desc: 'Applies idiomatic edits matching repository conventions and adds unit tests for non-trivial bug fixes.' },
-  { step: '05', title: 'Re-run until green', desc: 'Runs static rules and real project checks for up to three passes, reporting real blockers if anything remains failing.' },
+  { step: '05', title: 'Re-run until green', desc: 'Runs static rules and real project checks for up to three passes, then reviews the fixes once. Anything still failing is reported as a blocker.' },
 ];

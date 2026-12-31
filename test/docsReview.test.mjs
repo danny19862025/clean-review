@@ -34,6 +34,16 @@ test('website review example matches what clean-review really produces', async (
 
   const result = JSON.parse(await run(dir, 'review', '--report', '--json'));
   assert.deepEqual(result.findings.map((f) => f.title), [example.answer.findings[0].title]);
+
+  write(dir, example.skippedFile, '{}\n');
+  write(dir, example.shownFile, `${example.before[example.shownFile].join('\n')}\n// fixed\n`);
+  await run(dir, 'review');
+  const packet = fs.readFileSync(path.join(dir, '.clean-review/local/packet.md'), 'utf8');
+  for (const line of example.followUp) assert.ok(packet.includes(line), line);
+
+  fs.writeFileSync(path.join(dir, '.clean-review/local/findings.json'), JSON.stringify({ ...example.answer, findings: [] }));
+  const plainReport = (await run(dir, 'review', '--report')).replace(/\*\*|`/g, '');
+  for (const line of example.coverage) assert.ok(plainReport.includes(line), line);
 });
 
 test('website settings and learning examples work', async (t) => {

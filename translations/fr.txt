@@ -68,7 +68,7 @@
 73 | Apprenez-lui votre projet une fois
 74 | Réglages et apprentissages sont de simples fichiers dans votre dépôt : toute l’équipe les partage.
 75 | Vos règles
-76 | Ignorez le code généré, changez la gravité d’une règle, indiquez à l’agent ce qui compte dans un dossier, ou ajoutez votre propre contrôle.
+76 | Ignorez le code généré, changez la gravité d’une règle, indiquez à l’agent ce qui compte dans un dossier, ou ajoutez votre propre contrôle. Les règles de AGENTS.md, CLAUDE.md, REVIEW.md, Cursor, Windsurf et Copilot sont lues automatiquement.
 78 | Copier les réglages d’exemple
 79 | Réglages d’exemple
 80 | Vos exceptions
@@ -161,10 +161,14 @@
 176 | Facultatif : avec
 177 | configuré, dites « my last test run failed, run /review » et votre agent lit cette sortie sans copier-coller.
 178 | Préparer le dossier
-179 | Rassemble les lignes modifiées, les résultats d’analyse, les règles et les apprentissages dans un seul fichier pour votre agent.
+179 | Rassemble les lignes modifiées, les résultats d’analyse, les fichiers de règles du dépôt et les apprentissages dans un seul fichier pour votre agent.
 180 | Relire et rapporter
-181 | Votre agent relit le changement dans son contexte. Les remarques qui ne visent pas une ligne modifiée sont écartées.
+181 | Votre agent relit le changement dans son contexte. Chaque remarque doit viser une ligne modifiée, ou du code situé ailleurs que le changement a cassé.
 182 | Corriger au plus juste
 183 | Applique des modifications conformes aux conventions du dépôt et ajoute des tests unitaires pour les corrections non triviales.
 184 | Relancer jusqu’au vert
-185 | Exécute les règles statiques et les vrais contrôles du projet sur trois passes au plus, et signale le blocage réel si un échec persiste.
+185 | Exécute les règles statiques et les vrais contrôles du projet sur trois passes au plus, puis relit les corrections une fois. Ce qui échoue encore est signalé comme blocage.
+186 | Les corrections sont relues aussi
+187 | Relancez la revue après correction. Votre agent reçoit les remarques précédentes à revérifier et voit quels fichiers n’ont pas changé depuis.
+189 | Les fichiers ignorés sont nommés
+190 | Le rapport compte les fichiers décrits par votre agent et liste ceux qu’il n’a jamais vus, pour qu’une demi-revue ne passe pas pour une revue sans problème.

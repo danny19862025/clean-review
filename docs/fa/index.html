@@ -259,6 +259,26 @@
             </div>
           </div>
         </div>
+
+        <div class="settings-grid follow-up-grid reveal">
+          <div class="settings-panel">
+            <h3>اصلاح‌ها هم بررسی می‌شوند</h3>
+            <p>پس از اصلاح دوباره بررسی کنید. ایجنت یافته‌های قبلی را برای بررسی دوباره می‌گیرد و می‌بیند کدام فایل‌ها از آن زمان تغییر نکرده‌اند.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">‎.clean-review/local/packet.md</span></div>
+              <pre class="is-wrapped" id="follow-up-example"></pre>
+            </div>
+          </div>
+
+          <div class="settings-panel">
+            <h3>فایل‌های ردشده نام برده می‌شوند</h3>
+            <p>گزارش تعداد فایل‌هایی را که ایجنت شرح داده می‌شمارد و فایل‌هایی را که ندیده فهرست می‌کند، تا بررسی نیمه‌کاره بی‌نقص به نظر نرسد.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">‎.clean-review/local/report.md</span></div>
+              <pre class="is-wrapped" id="coverage-example"></pre>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -360,7 +380,7 @@
         <div class="settings-grid reveal">
           <div class="settings-panel">
             <h3>قواعد شما</h3>
-            <p>کد تولیدشده را رد کنید، شدت یک قاعده را عوض کنید، به ایجنت بگویید در یک پوشه چه چیزی مهم است، یا بررسی خودتان را اضافه کنید.</p>
+            <p>کد تولیدشده را رد کنید، شدت یک قاعده را عوض کنید، به ایجنت بگویید در یک پوشه چه چیزی مهم است، یا بررسی خودتان را اضافه کنید. فایل‌های AGENTS.md، CLAUDE.md، REVIEW.md و قواعد Cursor، Windsurf و Copilot خودکار خوانده می‌شوند.</p>
             <div class="cmd-box">
               <div class="cmd-meta">
                 <span class="mono-meta">‎.clean-review/config.json</span>
@@ -539,13 +559,13 @@
  "Optional: with": "اختیاری: اگر",
  "set up, say “my last test run failed, run /review” and your agent reads that output without a paste.": "را راه انداخته‌اید، بگویید «my last test run failed, run ‎/review» تا ایجنت بدون کپی کردن، آن خروجی را بخواند.",
  "Prepare the packet": "آماده کردن بسته",
- "Collects the changed lines, scan results, project rules, and learnings into one file for your agent.": "خط‌های تغییرکرده، نتایج اسکن، قواعد پروژه و آموخته‌ها را برای ایجنت در یک فایل جمع می‌کند.",
+ "Collects the changed lines, scan results, your repository's rule files, and learnings into one file for your agent.": "خط‌های تغییرکرده، نتایج اسکن، فایل‌های قواعد مخزن و آموخته‌ها را برای ایجنت در یک فایل جمع می‌کند.",
  "Review and report": "بررسی و گزارش",
- "Your agent reviews the change in context. Findings that do not point at a changed line are rejected.": "ایجنت تغییر را در بستر کد بررسی می‌کند. یافته‌هایی که به خط تغییرکرده اشاره نکنند رد می‌شوند.",
+ "Your agent reviews the change in context. Each finding must point at a changed line, or at code elsewhere that the change broke.": "ایجنت تغییر را در بستر کد بررسی می‌کند. هر یافته باید به خطی تغییرکرده اشاره کند، یا به کدی در جای دیگر که این تغییر خرابش کرده است.",
  "Fix and clean minimally": "اصلاح و پاک‌سازی حداقلی",
  "Applies idiomatic edits matching repository conventions and adds unit tests for non-trivial bug fixes.": "ویرایش‌هایی هماهنگ با سبک مخزن انجام می‌دهد و برای رفع باگ‌های مهم آزمون واحد اضافه می‌کند.",
  "Re-run until green": "اجرای دوباره تا سبز شدن",
- "Runs static rules and real project checks for up to three passes, reporting real blockers if anything remains failing.": "قواعد ایستا و بررسی‌های واقعی پروژه را تا سه دور اجرا می‌کند و اگر چیزی ناموفق بماند، مانع واقعی را گزارش می‌دهد."
+ "Runs static rules and real project checks for up to three passes, then reviews the fixes once. Anything still failing is reported as a blocker.": "قواعد ایستا و بررسی‌های واقعی پروژه را تا سه دور اجرا می‌کند و سپس اصلاح‌ها را یک بار بررسی می‌کند. هرچه همچنان ناموفق بماند به‌عنوان مانع گزارش می‌شود."
 }</script>
   <script src="../i18n.js"></script>
   <script type="module" src="../app.js"></script>

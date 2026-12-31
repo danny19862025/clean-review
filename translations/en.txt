@@ -73,7 +73,7 @@
 73 | Teach it your project once
 74 | Settings and learnings are plain files in your repository, so the whole team shares them.
 75 | Your rules
-76 | Skip generated code, change how serious a rule is, tell the agent what matters in a folder, or add a check of your own.
+76 | Skip generated code, change how serious a rule is, tell the agent what matters in a folder, or add a check of your own. AGENTS.md, CLAUDE.md, REVIEW.md, Cursor, Windsurf, and Copilot rules are read automatically.
 = | .clean-review/config.json
 78 | Copy example settings
 79 | Example settings
@@ -176,10 +176,16 @@
 176 | Optional: with
 177 | set up, say “my last test run failed, run /review” and your agent reads that output without a paste.
 178 | Prepare the packet
-179 | Collects the changed lines, scan results, project rules, and learnings into one file for your agent.
+179 | Collects the changed lines, scan results, your repository's rule files, and learnings into one file for your agent.
 180 | Review and report
-181 | Your agent reviews the change in context. Findings that do not point at a changed line are rejected.
+181 | Your agent reviews the change in context. Each finding must point at a changed line, or at code elsewhere that the change broke.
 182 | Fix and clean minimally
 183 | Applies idiomatic edits matching repository conventions and adds unit tests for non-trivial bug fixes.
 184 | Re-run until green
-185 | Runs static rules and real project checks for up to three passes, reporting real blockers if anything remains failing.
+185 | Runs static rules and real project checks for up to three passes, then reviews the fixes once. Anything still failing is reported as a blocker.
+186 | Fixes get reviewed too
+187 | Review again after fixing. Your agent gets the earlier findings to re-check and sees which files have not changed since.
+= | .clean-review/local/packet.md
+189 | Skipped files are named
+190 | The report counts the files your agent described and lists the ones it never saw, so half a review does not look like a clean one.
+= | .clean-review/local/report.md

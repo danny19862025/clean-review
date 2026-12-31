@@ -68,7 +68,7 @@
 73 | Ensine seu projeto uma vez só
 74 | Configurações e aprendizados são arquivos simples no repositório, então o time todo compartilha.
 75 | Suas regras
-76 | Ignore código gerado, mude a gravidade de uma regra, diga ao agente o que importa em uma pasta ou adicione sua própria verificação.
+76 | Ignore código gerado, mude a gravidade de uma regra, diga ao agente o que importa em uma pasta ou adicione sua própria verificação. As regras de AGENTS.md, CLAUDE.md, REVIEW.md, Cursor, Windsurf e Copilot são lidas automaticamente.
 78 | Copiar configurações de exemplo
 79 | Configurações de exemplo
 80 | Suas exceções
@@ -161,10 +161,14 @@
 176 | Opcional: com o
 177 | configurado, diga “my last test run failed, run /review” e seu agente lê essa saída sem você colar nada.
 178 | Prepare o pacote
-179 | Reúne as linhas alteradas, os resultados da análise, as regras e os aprendizados em um único arquivo para o agente.
+179 | Reúne as linhas alteradas, os resultados da análise, os arquivos de regras do repositório e os aprendizados em um único arquivo para o agente.
 180 | Revise e relate
-181 | Seu agente revisa a mudança em contexto. Achados que não apontam para uma linha alterada são rejeitados.
+181 | Seu agente revisa a mudança em contexto. Cada achado deve apontar para uma linha alterada ou para código em outro lugar que a mudança quebrou.
 182 | Corrija e limpe o mínimo
 183 | Aplica edições no estilo do repositório e adiciona testes unitários em correções não triviais.
 184 | Rode de novo até passar
-185 | Executa as regras estáticas e as verificações reais em até três passadas e relata o bloqueio real se algo continuar falhando.
+185 | Executa as regras estáticas e as verificações reais em até três passadas e depois revisa as correções uma vez. O que continuar falhando é relatado como bloqueio.
+186 | As correções também são revisadas
+187 | Revise de novo depois de corrigir. Seu agente recebe os achados anteriores para conferir outra vez e vê quais arquivos não mudaram desde então.
+189 | Arquivos ignorados são citados pelo nome
+190 | O relatório conta os arquivos que seu agente descreveu e lista os que ele nunca viu, para que meia revisão não pareça uma revisão limpa.

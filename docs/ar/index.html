@@ -259,6 +259,26 @@
             </div>
           </div>
         </div>
+
+        <div class="settings-grid follow-up-grid reveal">
+          <div class="settings-panel">
+            <h3>الإصلاحات تُراجَع أيضًا</h3>
+            <p>أعد المراجعة بعد الإصلاح. يحصل وكيلك على الملاحظات السابقة ليتحقق منها مجددًا، ويرى الملفات التي لم تتغير منذ ذلك الحين.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">‎.clean-review/local/packet.md</span></div>
+              <pre class="is-wrapped" id="follow-up-example"></pre>
+            </div>
+          </div>
+
+          <div class="settings-panel">
+            <h3>الملفات المتجاوَزة تُذكر بأسمائها</h3>
+            <p>يحصي التقرير الملفات التي وصفها وكيلك ويسرد التي لم يرها، فلا تبدو المراجعة الناقصة وكأنها سليمة.</p>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">‎.clean-review/local/report.md</span></div>
+              <pre class="is-wrapped" id="coverage-example"></pre>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -360,7 +380,7 @@
         <div class="settings-grid reveal">
           <div class="settings-panel">
             <h3>قواعدك</h3>
-            <p>تجاوز الشيفرة المولَّدة، أو غيّر خطورة قاعدة، أو أخبر الوكيل بما يهم في مجلد معين، أو أضف فحصًا خاصًا بك.</p>
+            <p>تجاوز الشيفرة المولَّدة، أو غيّر خطورة قاعدة، أو أخبر الوكيل بما يهم في مجلد معين، أو أضف فحصًا خاصًا بك. وتُقرأ ملفات AGENTS.md وCLAUDE.md وREVIEW.md وقواعد Cursor وWindsurf وCopilot تلقائيًا.</p>
             <div class="cmd-box">
               <div class="cmd-meta">
                 <span class="mono-meta">‎.clean-review/config.json</span>
@@ -539,13 +559,13 @@
  "Optional: with": "اختياري: بعد إعداد",
  "set up, say “my last test run failed, run /review” and your agent reads that output without a paste.": "قل “my last test run failed, run ‎/review” فيقرأ وكيلك ذلك الخرج دون لصق.",
  "Prepare the packet": "جهّز الحزمة",
- "Collects the changed lines, scan results, project rules, and learnings into one file for your agent.": "يجمع الأسطر المعدّلة ونتائج الفحص وقواعد المشروع والدروس في ملف واحد لوكيلك.",
+ "Collects the changed lines, scan results, your repository's rule files, and learnings into one file for your agent.": "يجمع الأسطر المعدّلة ونتائج الفحص وملفات القواعد في مستودعك والدروس في ملف واحد لوكيلك.",
  "Review and report": "راجع وأبلغ",
- "Your agent reviews the change in context. Findings that do not point at a changed line are rejected.": "يراجع وكيلك التغيير في سياقه. وتُرفض الملاحظات التي لا تشير إلى سطر معدّل.",
+ "Your agent reviews the change in context. Each finding must point at a changed line, or at code elsewhere that the change broke.": "يراجع وكيلك التغيير في سياقه. ويجب أن تشير كل ملاحظة إلى سطر معدّل، أو إلى شيفرة في مكان آخر عطّلها التغيير.",
  "Fix and clean minimally": "أصلح ونظّف بأقل قدر",
  "Applies idiomatic edits matching repository conventions and adds unit tests for non-trivial bug fixes.": "يطبّق تعديلات تتبع أسلوب المستودع ويضيف اختبارات وحدة لإصلاحات الأخطاء المهمة.",
  "Re-run until green": "أعد التشغيل حتى ينجح",
- "Runs static rules and real project checks for up to three passes, reporting real blockers if anything remains failing.": "يشغّل القواعد الثابتة وفحوص المشروع الفعلية حتى ثلاث جولات، ويبلّغ عن العائق الحقيقي إن بقي شيء فاشلًا."
+ "Runs static rules and real project checks for up to three passes, then reviews the fixes once. Anything still failing is reported as a blocker.": "يشغّل القواعد الثابتة وفحوص المشروع الفعلية حتى ثلاث جولات، ثم يراجع الإصلاحات مرة واحدة. وما يبقى فاشلًا يُبلَّغ عنه كعائق."
 }</script>
   <script src="../i18n.js"></script>
   <script type="module" src="../app.js"></script>

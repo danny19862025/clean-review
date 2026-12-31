@@ -259,6 +259,26 @@
             </div>
           </div>
         </div>
+
+        <div class="settings-grid follow-up-grid reveal">
+          <div class="settings-panel">
+            <h3>修复也会被审查</h3>
+            <p>修复后再审查一次。代理会拿到之前的发现重新核对，并看到哪些文件此后没有变化。</p>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">.clean-review/local/packet.md</span></div>
+              <pre class="is-wrapped" id="follow-up-example"></pre>
+            </div>
+          </div>
+
+          <div class="settings-panel">
+            <h3>跳过的文件会被列出</h3>
+            <p>报告会统计代理描述过的文件，并列出它从未看到的文件，这样只做了一半的审查就不会看起来毫无问题。</p>
+            <div class="cmd-box">
+              <div class="cmd-meta"><span class="mono-meta">.clean-review/local/report.md</span></div>
+              <pre class="is-wrapped" id="coverage-example"></pre>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -360,7 +380,7 @@
         <div class="settings-grid reveal">
           <div class="settings-panel">
             <h3>你的规则</h3>
-            <p>跳过生成的代码、调整规则的严重程度、告诉代理某个文件夹里什么最重要，或添加自己的检查。</p>
+            <p>跳过生成的代码、调整规则的严重程度、告诉代理某个文件夹里什么最重要，或添加自己的检查。AGENTS.md、CLAUDE.md、REVIEW.md 以及 Cursor、Windsurf 和 Copilot 的规则会自动读取。</p>
             <div class="cmd-box">
               <div class="cmd-meta">
                 <span class="mono-meta">.clean-review/config.json</span>
@@ -539,13 +559,13 @@
  "Optional: with": "可选：配置好",
  "set up, say “my last test run failed, run /review” and your agent reads that output without a paste.": "后，说“my last test run failed, run /review”，代理就能直接读取那段输出，无需粘贴。",
  "Prepare the packet": "准备材料",
- "Collects the changed lines, scan results, project rules, and learnings into one file for your agent.": "把改动的行、扫描结果、项目规则和经验汇总到一个文件，交给你的代理。",
+ "Collects the changed lines, scan results, your repository's rule files, and learnings into one file for your agent.": "把改动的行、扫描结果、仓库中的规则文件和经验汇总到一个文件，交给你的代理。",
  "Review and report": "审查并报告",
- "Your agent reviews the change in context. Findings that do not point at a changed line are rejected.": "代理结合上下文审查改动。没有指向改动行的发现会被拒绝。",
+ "Your agent reviews the change in context. Each finding must point at a changed line, or at code elsewhere that the change broke.": "代理结合上下文审查改动。每个发现都必须指向改动的行，或指向其他位置被这次改动破坏的代码。",
  "Fix and clean minimally": "最小化修复与清理",
  "Applies idiomatic edits matching repository conventions and adds unit tests for non-trivial bug fixes.": "按仓库惯例进行修改，并为较重要的缺陷修复添加单元测试。",
  "Re-run until green": "反复运行直到通过",
- "Runs static rules and real project checks for up to three passes, reporting real blockers if anything remains failing.": "运行静态规则和真实项目检查，最多三轮；若仍有失败，会报告真正的阻碍。"
+ "Runs static rules and real project checks for up to three passes, then reviews the fixes once. Anything still failing is reported as a blocker.": "运行静态规则和真实项目检查，最多三轮，然后再审查一次修复。仍然失败的内容会作为阻碍报告。"
 }</script>
   <script src="../i18n.js"></script>
   <script type="module" src="../app.js"></script>
