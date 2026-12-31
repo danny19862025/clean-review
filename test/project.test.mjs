@@ -52,6 +52,7 @@ test('config mistakes are explained instead of ignored', (t) => {
     [{ checks: [{ ...check, message: undefined }] }, /message/i],
     [{ instructions: [{ path: 'src/**' }] }, /text/i],
     [{ ignore: 'src' }, /ignore.*list/i],
+    [{ guidelines: 'yes' }, /guidelines.*true or false/i],
     [[], /object/i],
   ];
   for (const [config, expected] of cases) assert.throws(() => loadConfig(projectWith(t, config)), expected);
@@ -59,6 +60,13 @@ test('config mistakes are explained instead of ignored', (t) => {
   const dir = makeTempDir(t);
   write(dir, '.clean-review/config.json', '{ nope');
   assert.throws(() => loadConfig(dir), /config\.json is not valid JSON/);
+});
+
+test('path globs support {a,b} brace expansion in config checks', (t) => {
+  const check = { id: 'no-moment', pattern: "from 'moment'", path: 'src/**/*.{ts,tsx}', severity: 'HIGH', message: 'Use date-fns' };
+  const code = "import m from 'moment';\n";
+  const dir = projectWith(t, { checks: [check] }, { 'src/a.ts': code, 'src/ui/b.tsx': code, 'src/c.js': code });
+  assert.deepEqual(ruleLines(scanProject(dir)), ['src/a.ts:1 no-moment', 'src/ui/b.tsx:1 no-moment']);
 });
 
 test('a learning mutes one rule in one place and the mute stays visible', (t) => {

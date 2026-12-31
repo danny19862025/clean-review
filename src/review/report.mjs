@@ -16,15 +16,43 @@ function buildFixPrompt(finding) {
   ].filter(Boolean).join('\n\n');
 }
 
+function formatBatchEntry(finding) {
+  const extra = finding.causedBy ? ` (caused by ${finding.causedBy})` : '';
+  const detail = finding.detail ? ` ${oneLine(finding.detail)}` : '';
+  const title = oneLine(finding.title).replace(/\.$/, '');
+  return `- [${finding.severity}] ${location(finding)}${extra}: ${title}.${detail} Fix: ${oneLine(finding.fix)}`;
+}
+
+function buildBatchFixPrompt(inlineFindings, outsideFindings) {
+  const sections = [
+    'Verify each finding against the current code. Fix only still-valid issues, skip the rest with a brief reason, keep changes minimal, and run the project tests plus clean-review check --strict on the same scope.',
+  ];
+  if (inlineFindings.length > 0) {
+    sections.push(`Inline findings:\n${inlineFindings.map(formatBatchEntry).join('\n')}`);
+  }
+  if (outsideFindings.length > 0) {
+    sections.push(`Outside diff range:\n${outsideFindings.map(formatBatchEntry).join('\n')}`);
+  }
+  return sections.join('\n\n');
+}
+
 function formatFinding(finding) {
+  const causedBy = finding.causedBy ? `, caused by \`${finding.causedBy}\`` : '';
   return [
     `#### ${oneLine(finding.title)}`,
-    `\`${location(finding)}\`${finding.ruleId ? ` (\`${finding.ruleId}\`)` : ''}, found by ${finding.source}`,
+    `\`${location(finding)}\`${finding.ruleId ? ` (\`${finding.ruleId}\`)` : ''}, found by ${finding.source}${causedBy}`,
     ...(finding.snippet ? [fence(finding.snippet)] : []),
     ...(finding.detail ? [finding.detail] : []),
     `**Fix:** ${finding.fix}`,
     `<details>\n<summary>Fix prompt</summary>\n\n${fence(buildFixPrompt(finding), 'text')}\n\n</details>`,
   ].join('\n\n');
+}
+
+function groupBySeverity(findings) {
+  return SEVERITIES
+    .map((severity) => findings.filter((f) => f.severity === severity))
+    .filter((group) => group.length > 0)
+    .map((group) => `### ${group[0].severity}\n\n${group.map(formatFinding).join('\n\n')}`);
 }
 
 function formatWalkthrough(changes, fileSummaries) {
@@ -52,21 +80,39 @@ function formatNotes({ muted, rejected, hidden }) {
   return notes;
 }
 
-export function renderReport({ label, reviewed, hidden, summary, fileSummaries, findings, muted, rejected, counts, passed }) {
+export function renderReport({
+  label, reviewed, hidden, summary, mergeRisk = null, openQuestions = [],
+  fileSummaries, findings, muted, rejected, counts, passed,
+}) {
   const tally = SEVERITIES.map((severity) => `${counts[severity]} ${severity.toLowerCase()}`).join(', ');
-  const groups = SEVERITIES
-    .map((severity) => findings.filter((f) => f.severity === severity))
-    .filter((group) => group.length > 0)
-    .map((group) => `### ${group[0].severity}\n\n${group.map(formatFinding).join('\n\n')}`);
+  const inlineFindings = findings.filter((f) => !f.outsideDiff);
+  const outsideFindings = findings.filter((f) => f.outsideDiff);
+  const inlineGroups = groupBySeverity(inlineFindings);
+  const outsideGroups = groupBySeverity(outsideFindings);
+
+  const metaLines = [
+    `**Result:** ${passed ? 'no blocking findings' : 'changes needed'} (${tally})`,
+    `**Scope:** ${label}`,
+    `**Review effort:** ${describeEffort(reviewed)}`,
+    ...(mergeRisk ? [`**Merge risk:** ${mergeRisk.level} — ${oneLine(mergeRisk.reason)}`] : []),
+  ];
+
+  const batchPrompt = findings.length > 0
+    ? [`<details>\n<summary>Prompt for AI agents (all findings)</summary>\n\n${fence(buildBatchFixPrompt(inlineFindings, outsideFindings), 'text')}\n\n</details>`]
+    : [];
 
   return `${[
     '# Clean Review',
-    `**Result:** ${passed ? 'no blocking findings' : 'changes needed'} (${tally})  \n` +
-      `**Scope:** ${label}  \n**Review effort:** ${describeEffort(reviewed)}`,
+    metaLines.join('  \n'),
     `## Summary\n\n${summary}`,
     `## Walkthrough\n\n${formatWalkthrough(reviewed, fileSummaries)}`,
     '## Findings',
-    ...(groups.length > 0 ? groups : ['No findings on the changed lines.']),
+    ...(inlineGroups.length > 0 ? inlineGroups : ['No findings on the changed lines.']),
+    ...(outsideGroups.length > 0 ? ['## Outside diff range', ...outsideGroups] : []),
+    ...batchPrompt,
+    ...(openQuestions.length > 0
+      ? [`## Open questions & residual risk\n\n${openQuestions.map((q) => `- ${oneLine(q)}`).join('\n')}`]
+      : []),
     ...formatNotes({ muted, rejected, hidden }),
   ].join('\n\n')}\n`;
 }

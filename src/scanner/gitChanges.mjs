@@ -62,6 +62,17 @@ function resolveMergeBase(rootDir, ref) {
   }
 }
 
+export function listBranchCommits(rootDir, diffRef, limit = 20) {
+  if (typeof diffRef !== 'string') return [];
+  try {
+    const base = resolveMergeBase(rootDir, diffRef);
+    const out = runGit(rootDir, ['log', '--format=%h %s', '-n', String(limit), `${base}..HEAD`]);
+    return out.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
 function resolveDiffTarget(rootDir, { diffRef, staged }) {
   if (staged) return { args: ['--cached'], label: 'staged changes' };
   if (typeof diffRef === 'string') {

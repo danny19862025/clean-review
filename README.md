@@ -137,7 +137,10 @@ clean-review review --report       # check the answer and write the report
 
 `/review` runs these for you. `review` writes `.clean-review/local/packet.md`, your agent answers in `findings.json` beside it, and `review --report` turns that into `report.md`. The `local` folder ignores itself in git.
 
-- **Line check:** a finding is rejected unless it points at a changed line, or a line next to a removed one. This catches invented locations. It cannot tell whether the finding itself is right.
+- **Auto-discovered code guidelines:** `review` automatically reads repository rule files that apply to the changed paths — `REVIEW.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.claude/rules/**/*.md` (respecting YAML `paths:` globs), `.cursor/BUGBOT.md`, `.cursorrules`, `.greptile/rules.md`, `.github/copilot-instructions.md`, and `.github/instructions/**/*.instructions.md` (`applyTo:`). CleanReview's own managed blocks are stripped so it never echoes itself. Set `"guidelines": false` in `.clean-review/config.json` to turn this off.
+- **Branch intent:** `--diff=<ref>` includes the commits between the merge base and `HEAD` in the packet so the reviewer sees *why* the branch exists.
+- **Line & outside-diff check:** normal findings are rejected unless they point at a changed line (or a line next to a removed one). To flag a broken caller or impacted unchanged line outside the diff, a finding can set `"outsideDiff": true` and `"causedBy": "<changed-file>"`; the CLI verifies the file and line exist on disk and groups them under **Outside diff range**.
+- **Merge risk, open questions & batch fix prompt:** optional `mergeRisk` (`MINIMAL`–`CRITICAL`) and `openQuestions` keep unverified hunches out of findings, and `report.md` includes both per-finding fix prompts and a single **Prompt for AI agents (all findings)** block.
 - **Freshness check:** if the code changed after the packet was written, the report is refused.
 - **Exit code:** `1` when a `CRITICAL` or `HIGH` finding remains (`--strict` adds `MEDIUM`).
 
@@ -150,9 +153,10 @@ Optional `.clean-review/config.json`. Unknown settings and rules are errors, so 
 ```json
 {
   "ignore": ["generated/", "*.pb.ts"],
+  "guidelines": true,
   "rules": { "debug-leftover": "off", "async-foreach": "HIGH" },
   "instructions": [
-    { "path": "src/api/**", "text": "Every route must check that the user is signed in." },
+    { "path": "src/api/**/*.{ts,tsx}", "text": "Every route must check that the user is signed in." },
     { "text": "We support Node 18, so avoid newer APIs." }
   ],
   "checks": [
@@ -169,8 +173,9 @@ Optional `.clean-review/config.json`. Unknown settings and rules are errors, so 
 ```
 
 - **`instructions`** are shown to your agent when a matching file changes.
+- **`guidelines`** (default `true`) controls automatic discovery of `REVIEW.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/rules/**`, and similar repo rule files.
 - **`checks`** are your own scan rules. `pattern` is a JavaScript regular expression tested on each line.
-- **Paths** work like `.gitignore`: a pattern without a slash matches at any depth.
+- **Paths** work like `.gitignore` and support `{a,b}` brace groups: a pattern without a slash matches at any depth.
 
 ### Learnings
 

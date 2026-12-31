@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { analyzeProject } from '../scanner/scanEngine.mjs';
+import { listBranchCommits } from '../scanner/gitChanges.mjs';
 import { countBySeverity, passesGate } from '../scanner/severity.mjs';
+import { discoverGuidelines } from '../project/guidelines.mjs';
 import { readJsonFile } from '../project/jsonFile.mjs';
 import { splitMuted } from '../project/learnings.mjs';
 import { describeEffort } from './effort.mjs';
@@ -22,13 +24,16 @@ export function prepareReview(rootDir, flags, stdout) {
     return 0;
   }
 
-  const paths = startSession(rootDir, buildPacket(analysis, split), {
+  const guidelines = discoverGuidelines(rootDir, [...split.reviewed.keys()], analysis.config);
+  const commits = listBranchCommits(rootDir, options.diffRef);
+  const paths = startSession(rootDir, buildPacket({ ...analysis, guidelines, commits }, split), {
     ...options,
     fingerprint: fingerprint(split.reviewed),
   });
+  const guidelineNote = guidelines.length > 0 ? `, ${guidelines.length} guideline file(s)` : '';
   stdout.write([
     `Review packet: ${paths.packet}`,
-    `Scope: ${label}, effort ${describeEffort(split.reviewed)}, ${analysis.scan.findings.length} scan finding(s)`,
+    `Scope: ${label}, effort ${describeEffort(split.reviewed)}, ${analysis.scan.findings.length} scan finding(s)${guidelineNote}`,
     `Next: review the packet, write your answer to ${paths.findings},`,
     'then run "clean-review review --report" before changing any code.',
     '',
@@ -47,6 +52,8 @@ function fromScan(finding) {
     detail: null,
     fix: finding.fixHint,
     snippet: finding.snippet,
+    outsideDiff: false,
+    causedBy: null,
     source: 'scan',
   };
 }
@@ -63,7 +70,7 @@ export function reportReview(rootDir, flags, stdout) {
     throw new Error('The code changed since the review packet was written. Run "clean-review review" again.');
   }
 
-  const review = validateReview(raw, reviewed);
+  const review = validateReview(raw, reviewed, { rootDir, config: analysis.config, staged });
   const { kept, muted } = splitMuted(review.findings, analysis.learnings);
   const findings = [...analysis.scan.findings.map(fromScan), ...kept];
   const counts = countBySeverity(findings);
@@ -71,12 +78,20 @@ export function reportReview(rootDir, flags, stdout) {
     passed: passesGate(counts, flags.strict),
     counts,
     summary: review.summary,
+    mergeRisk: review.mergeRisk,
+    openQuestions: review.openQuestions,
     findings,
     muted: [...analysis.scan.muted, ...muted],
     rejected: review.rejected,
   };
 
-  const report = renderReport({ ...result, label: analysis.scope.label, reviewed, hidden, fileSummaries: review.fileSummaries });
+  const report = renderReport({
+    ...result,
+    label: analysis.scope.label,
+    reviewed,
+    hidden,
+    fileSummaries: review.fileSummaries,
+  });
   fs.writeFileSync(paths.report, report, 'utf8');
   stdout.write(flags.json ? `${JSON.stringify(result, null, 2)}\n` : `${report}\nSaved to ${paths.report}\n`);
   return result.passed ? 0 : 1;

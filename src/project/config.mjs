@@ -4,7 +4,7 @@ import { RULE_IDS } from '../scanner/ruleIds.mjs';
 import { SEVERITIES } from '../scanner/severity.mjs';
 import { PROJECT_DIR, isNonEmptyString, isPlainObject, readJsonFile } from './jsonFile.mjs';
 
-const SETTINGS = ['ignore', 'rules', 'instructions', 'checks'];
+const SETTINGS = ['ignore', 'rules', 'instructions', 'checks', 'guidelines'];
 const matchAll = () => true;
 
 function fail(message) {
@@ -84,11 +84,16 @@ export function loadConfig(rootDir) {
     return { path: entry.path ?? null, text: entry.text, matches: optionalMatcher(entry, label) };
   });
 
+  if (raw.guidelines !== undefined && typeof raw.guidelines !== 'boolean') {
+    fail('"guidelines" must be true or false.');
+  }
+
   return {
     isIgnored: (relPath) => ignoreMatchers.some((matches) => matches(relPath)),
     ruleOverrides: readRuleOverrides(raw, ruleIds),
     ruleIds,
     instructions,
     checks,
+    guidelines: raw.guidelines ?? true,
   };
 }

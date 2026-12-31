@@ -177,3 +177,131 @@ test('learn lists and removes entries and rejects bad input', async (t) => {
   assert.equal((await run(dir, 'learn', '--remove', id)).code, 0);
   assert.match((await run(dir, 'learn', '--list')).stdout, /No learnings/);
 });
+
+test('review auto-discovers scoped repo guidelines, strips managed blocks, masks secrets and honors config opt-out', async (t) => {
+  const dir = makeRepo(t, {
+    'REVIEW.md': `Always validate auth.\nNever log ${AWS}.\n`,
+    'AGENTS.md': '<!-- clean-review:start -->\nManaged only\n<!-- clean-review:end -->\n',
+    'src/api/CLAUDE.md': 'API routes must check ownership.\n',
+    'mobile/CLAUDE.md': 'Mobile-only rule.\n',
+    '.claude/rules/api.md': '---\npaths: "src/api/**/*.{js,ts}, lib/**"\n---\nKeep handlers idempotent.\n',
+    '.claude/rules/other.md': '---\npaths:\n  - "docs/**"\n---\nDocs-only rule.\n',
+    'src/api/a.js': BASE,
+  });
+  write(dir, 'src/api/a.js', CHANGED);
+
+  const res = await run(dir, 'review');
+  assert.equal(res.code, 0, res.stderr);
+  assert.match(res.stdout, /3 guideline file\(s\)/);
+  const packet = fs.readFileSync(local(dir, 'packet.md'), 'utf8');
+  assert.match(packet, /Always validate auth/);
+  assert.match(packet, /API routes must check ownership/);
+  assert.match(packet, /Keep handlers idempotent/);
+  assert.equal(packet.includes(AWS), false);
+  assert.equal(packet.includes('Managed only'), false);
+  assert.equal(packet.includes('Mobile-only rule'), false);
+  assert.equal(packet.includes('Docs-only rule'), false);
+
+  write(dir, '.clean-review/config.json', JSON.stringify({ guidelines: false }));
+  await run(dir, 'review');
+  const optedOut = fs.readFileSync(local(dir, 'packet.md'), 'utf8');
+  assert.equal(optedOut.includes('Always validate auth'), false);
+});
+
+test('review --diff=main includes branch commit messages in packet', async (t) => {
+  const dir = makeRepo(t, { 'src/api/a.js': BASE });
+  git(dir, 'checkout', '-qb', 'feat-trim');
+  write(dir, 'src/api/a.js', CHANGED);
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-qm', 'Return name only from get()');
+
+  assert.equal((await run(dir, 'review', '--diff=main')).code, 0);
+  const packet = fs.readFileSync(local(dir, 'packet.md'), 'utf8');
+  assert.match(packet, /## Commits in scope/);
+  assert.match(packet, /Return name only from get\(\)/);
+});
+
+test('report validates outside-diff findings against disk, renders Merge risk, open questions and batch AI prompt', async (t) => {
+  const dir = makeRepo(t, {
+    'src/api/a.js': BASE,
+    'src/caller.js': 'import { get } from "./api/a.js";\nexport const user = get(1).id;\n',
+  });
+  write(dir, 'src/api/a.js', CHANGED);
+
+  await run(dir, 'review');
+  answer(dir, {
+    summary: 'Changes get() return value from object to name string.',
+    mergeRisk: { level: 'high', reason: 'Unchanged caller reads .id on a string.' },
+    files: [{ file: 'src/api/a.js', summary: 'Returns name instead of record.' }],
+    findings: [
+      finding(),
+      {
+        file: 'src/caller.js',
+        line: 2,
+        severity: 'CRITICAL',
+        rule: 'broken-caller',
+        title: 'Caller expects object with .id',
+        detail: 'get() now returns a string, so get(1).id is undefined.',
+        fix: 'Update caller to use the returned name string.',
+        outsideDiff: true,
+        causedBy: 'src/api/a.js',
+      },
+      {
+        file: 'src/caller.js',
+        line: 3,
+        severity: 'HIGH',
+        title: 'Past end of file',
+        detail: 'Trailing newline must not count as line 3.',
+        fix: 'Drop.',
+        outsideDiff: true,
+        causedBy: 'src/api/a.js',
+      },
+      {
+        file: '../outside.js',
+        line: 1,
+        severity: 'HIGH',
+        title: 'Escapes repo',
+        detail: 'Path traversal attempt.',
+        fix: 'Drop.',
+        outsideDiff: true,
+        causedBy: 'src/api/a.js',
+      },
+      {
+        file: 'src/caller.js',
+        line: 2,
+        severity: 'HIGH',
+        title: 'Missing causedBy',
+        detail: 'No link to reviewed diff.',
+        fix: 'Drop.',
+        outsideDiff: true,
+        causedBy: 'unmodified.js',
+      },
+    ],
+    openQuestions: ['Are external webhooks also expecting the full record object?'],
+  });
+
+  const res = await run(dir, 'review', '--report');
+  assert.equal(res.code, 1);
+  const report = fs.readFileSync(local(dir, 'report.md'), 'utf8');
+  assert.match(report, /\*\*Merge risk:\*\* HIGH — Unchanged caller reads \.id on a string\./);
+  assert.match(report, /## Outside diff range/);
+  assert.match(report, /`src\/caller\.js:2` \(`broken-caller`\), found by review, caused by `src\/api\/a\.js`/);
+  assert.match(report, /export const user = get\(1\)\.id;/);
+  assert.match(report, /Prompt for AI agents \(all findings\)/);
+  assert.match(report, /Outside diff range:\n- \[CRITICAL\] src\/caller\.js:2 \(caused by src\/api\/a\.js\)/);
+  assert.match(report, /## Open questions & residual risk/);
+  assert.match(report, /Are external webhooks also expecting/);
+  assert.match(report, /3 reviewer finding\(s\) rejected/);
+  assert.match(report, /Past end of file.*past end of file/);
+  assert.match(report, /Escapes repo.*not a reviewable project file/);
+  assert.match(report, /Missing causedBy.*causedBy/);
+
+  const jsonRes = await run(dir, 'review', '--report', '--json');
+  const data = JSON.parse(jsonRes.stdout);
+  assert.equal(data.mergeRisk.level, 'HIGH');
+  assert.equal(data.openQuestions.length, 1);
+  assert.equal(data.findings.filter((f) => f.outsideDiff).length, 1);
+
+  answer(dir, { summary: 's', mergeRisk: { level: 'EXTREME', reason: 'bad' }, findings: [] });
+  assert.match((await run(dir, 'review', '--report')).stderr, /mergeRisk\.level/);
+});
