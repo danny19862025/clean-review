@@ -11,7 +11,7 @@
 12 | Phasen
 13 | Hauptnavigation
 15 | Installieren
-16 | <1/>v1.3.0 · MIT · Nur eingebaute Module von Node 18
+16 | <1/>v1.4.0 · MIT · Nur eingebaute Module von Node 18
 17 | Code-Review, das den Build ausführt
 18 | Klicken zum Wiederholen
 19 | Prüft deine Änderungen mit dem Coding-Agenten, den du schon nutzt, verwirft Befunde außerhalb des Diffs und führt dann Typecheck und Tests aus. Ohne API-Schlüssel.
@@ -39,7 +39,7 @@
 42 | Eckdaten des Projekts
 43 | Review-Bericht
 44 | Befunde müssen auf deinen Diff zeigen
-45 | Dein Agent bekommt den geänderten Code, die Scan-Ergebnisse und deine Projektregeln. CleanReview prüft, wohin jeder Befund zeigt, und verwirft alles außerhalb der Änderung.
+45 | Dein Agent bekommt den geänderten Code, die Scan-Ergebnisse und deine Projektregeln. CleanReview prüft, wohin jeder Befund zeigt, und verwirft alles, was sich nicht auf die Änderung zurückführen lässt.
 46 | Ein Installer für elf Coding-Agenten
 47 | Installiere dauerhaft aktive Entwicklungsregeln und den Review-Skill mit fünf Phasen global oder in einem gemeinsamen Repository, ohne vorhandene Notizen zu überschreiben.
 48 | Unterstützte KI-Coding-Plattformen
@@ -87,7 +87,7 @@
 97 | Klone das Repository, installiere es für jeden Agenten, den du nutzt, und tippe nach der nächsten Änderung <1>/review</1>.
 98 | Quellcode auf GitHub lesen
 99 | Loslegen
-100 | CleanReview v1.3.0
+100 | CleanReview v1.4.0
 101 | MIT-Lizenz
 102 | Gestaltung nach <1>unslop von @heydamir</1> (CC BY 4.0)
 103 | Repository
@@ -135,9 +135,9 @@
 150 | Kompatible Agenten finden ihn selbst
 151 | Gemeinsamer Skill-Standard
 152 | Sicherheit
-153 | Schlüssel von AWS, Stripe, GitHub, KI-Anbietern und Google, private Schlüssel, JWTs und Datenbank-URLs mit Passwort
+153 | Schlüssel von AWS, Stripe, GitHub, GitLab, Slack, npm, KI-Anbietern und Google, private Schlüssel, JWTs und Datenbank-URLs mit Passwort
 154 | Aufrufe von eval() und new Function() sowie eval() oder exec() in Python
-155 | exec oder execSync mit eingesetzten Vorlagenwerten; in Python subprocess mit shell=True oder os.system
+155 | exec oder execSync mit eingesetztem oder verkettetem Text; in Python subprocess mit shell=True oder os.system
 156 | query-, execute- und raw-Aufrufe, deren SQL aus eingesetzten Werten gebaut wird
 157 | rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED=0 und verify=False in Python
 158 | yaml.load in Python ohne sicheren Loader

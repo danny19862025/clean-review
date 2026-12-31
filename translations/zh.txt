@@ -11,7 +11,7 @@
 12 | 阶段
 13 | 主导航
 15 | 安装
-16 | <1/>v1.3.0 · MIT · 仅用 Node 18 内置模块
+16 | <1/>v1.4.0 · MIT · 仅用 Node 18 内置模块
 17 | 会真正运行构建的代码审查
 18 | 点击重播
 19 | 用你已有的编码代理审查改动，拒绝与 diff 无关的发现，然后运行你的类型检查和测试。无需 API 密钥。
@@ -39,7 +39,7 @@
 42 | 项目关键数据
 43 | 审查报告
 44 | 每个发现都必须指向你的 diff
-45 | 你的代理会得到改动的代码、扫描结果和项目规则。CleanReview 会核对每个发现指向的位置，并拒绝落在改动之外的内容。
+45 | 你的代理会得到改动的代码、扫描结果和项目规则。CleanReview 会核对每个发现指向的位置，并拒绝无法与改动关联的内容。
 46 | 一个安装程序，适配十一个编码代理
 47 | 可全局安装，或装进共享仓库：常驻的工程规则和五阶段审查技能，不会覆盖已有笔记。
 48 | 支持的 AI 编码平台
@@ -87,7 +87,7 @@
 97 | 克隆仓库，为你使用的每个代理安装，然后在下次改动后输入 <1>/review</1>。
 98 | 在 GitHub 上阅读源代码
 99 | 开始使用
-100 | CleanReview v1.3.0
+100 | CleanReview v1.4.0
 101 | MIT 许可证
 102 | 设计参考 <1>@heydamir 的 unslop</1>（CC BY 4.0）
 103 | 仓库
@@ -135,9 +135,9 @@
 150 | 兼容的代理会自动发现
 151 | 共享技能标准
 152 | 安全
-153 | AWS、Stripe、GitHub、AI 服务商和 Google 密钥、私钥、JWT，以及含密码的数据库 URL
+153 | AWS、Stripe、GitHub、GitLab、Slack、npm、AI 服务商和 Google 密钥、私钥、JWT，以及含密码的数据库 URL
 154 | eval()、new Function()，以及 Python 的 eval() 或 exec() 调用
-155 | 带模板插值的 exec 或 execSync；Python 中 shell=True 的 subprocess 或 os.system
+155 | 使用插值或拼接文本的 exec 或 execSync；Python 中 shell=True 的 subprocess 或 os.system
 156 | 用插值拼接 SQL 文本的 query、execute 和 raw 调用
 157 | rejectUnauthorized: false、NODE_TLS_REJECT_UNAUTHORIZED=0，以及 Python 的 verify=False
 158 | 未使用安全加载器的 Python yaml.load

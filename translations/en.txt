@@ -13,7 +13,7 @@
 13 | Primary
 = | GitHub
 15 | Install
-16 | <1/>v1.3.0 · MIT · Node 18 built-ins only
+16 | <1/>v1.4.0 · MIT · Node 18 built-ins only
 17 | Code review that runs the build
 18 | Click to replay
 19 | Reviews your changes with the coding agent you already use, rejects findings that miss the diff, then runs your typecheck and tests. No API key.
@@ -42,7 +42,7 @@
 42 | Key project specifications
 43 | Review report
 44 | Findings have to point at your diff
-45 | Your agent gets the changed code, the scan results, and your project rules. CleanReview checks where each finding points and rejects any that land outside the change.
+45 | Your agent gets the changed code, the scan results, and your project rules. CleanReview checks where each finding points and rejects any it cannot link to the change.
 46 | One installer for eleven coding agents
 47 | Install always-on engineering rules and the five-phase review skill globally or inside a shared repository without overwriting existing notes.
 48 | Supported AI coding platforms
@@ -97,7 +97,7 @@
 97 | Clone the repository, install for every agent you use, and type <1>/review</1> after your next change.
 98 | Read source on GitHub
 99 | Get started
-100 | CleanReview v1.3.0
+100 | CleanReview v1.4.0
 101 | MIT License
 102 | Design pass guided by <1>unslop by @heydamir</1> (CC BY 4.0)
 103 | Repository
@@ -150,9 +150,9 @@
 150 | Auto-discovered by compliant agents
 151 | Shared skill standard
 152 | Security
-153 | AWS, Stripe, GitHub, AI provider, Google keys, private keys, JWTs, DB URLs with passwords
+153 | AWS, Stripe, GitHub, GitLab, Slack, npm, AI provider, Google keys, private keys, JWTs, DB URLs with passwords
 154 | eval(), new Function(), and Python eval() or exec() calls
-155 | exec or execSync with template interpolation; Python subprocess shell=True or os.system
+155 | exec or execSync with interpolated or joined text; Python subprocess shell=True or os.system
 156 | query, execute, and raw calls whose SQL text is built from interpolated values
 157 | rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED=0, and Python verify=False
 158 | Python yaml.load without a safe loader

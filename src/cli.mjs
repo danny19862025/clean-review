@@ -8,7 +8,7 @@ import { formatReport } from './reporter.mjs';
 import { handleLearn } from './project/learnCommand.mjs';
 import { prepareReview, reportReview } from './review/reviewCommand.mjs';
 
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const PLATFORM_FLAGS_LINE = PLATFORMS.map((p) => p.flag).join(' | ');
 
 const HELP_TEXT = `clean-review v${VERSION}

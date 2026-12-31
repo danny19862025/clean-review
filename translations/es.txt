@@ -11,7 +11,7 @@
 12 | Fases
 13 | Navegación principal
 15 | Instalar
-16 | <1/>v1.3.0 · MIT · Solo módulos integrados de Node 18
+16 | <1/>v1.4.0 · MIT · Solo módulos integrados de Node 18
 17 | Revisión de código que ejecuta el build
 18 | Haz clic para repetir
 19 | Revisa tus cambios con el agente de código que ya usas, rechaza los hallazgos ajenos al diff y después ejecuta tu typecheck y tus pruebas. Sin clave de API.
@@ -39,7 +39,7 @@
 42 | Datos clave del proyecto
 43 | Informe de revisión
 44 | Cada hallazgo debe apuntar a tu diff
-45 | Tu agente recibe el código modificado, los resultados del análisis y las reglas del proyecto. CleanReview comprueba a dónde apunta cada hallazgo y rechaza los que caen fuera del cambio.
+45 | Tu agente recibe el código modificado, los resultados del análisis y las reglas del proyecto. CleanReview comprueba a dónde apunta cada hallazgo y rechaza los que no puede vincular con el cambio.
 46 | Un instalador para once agentes de código
 47 | Instala reglas de ingeniería siempre activas y la skill de revisión en cinco fases, de forma global o en un repositorio compartido, sin sobrescribir notas existentes.
 48 | Plataformas de código con IA compatibles
@@ -87,7 +87,7 @@
 97 | Clona el repositorio, instálalo para cada agente que uses y escribe <1>/review</1> tras tu próximo cambio.
 98 | Leer el código en GitHub
 99 | Empezar
-100 | CleanReview v1.3.0
+100 | CleanReview v1.4.0
 101 | Licencia MIT
 102 | Diseño guiado por <1>unslop de @heydamir</1> (CC BY 4.0)
 103 | Repositorio
@@ -135,9 +135,9 @@
 150 | Los agentes compatibles lo detectan solos
 151 | Estándar de skill compartido
 152 | Seguridad
-153 | Claves de AWS, Stripe, GitHub, proveedores de IA y Google, claves privadas, JWT y URL de bases de datos con contraseña
+153 | Claves de AWS, Stripe, GitHub, GitLab, Slack, npm, proveedores de IA y Google, claves privadas, JWT y URL de bases de datos con contraseña
 154 | Llamadas a eval() y new Function(), y a eval() o exec() en Python
-155 | exec o execSync con interpolación de plantillas; en Python, subprocess con shell=True u os.system
+155 | exec o execSync con texto interpolado o concatenado; en Python, subprocess con shell=True u os.system
 156 | Llamadas query, execute y raw cuyo SQL se construye con valores interpolados
 157 | rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED=0 y verify=False en Python
 158 | yaml.load de Python sin un cargador seguro

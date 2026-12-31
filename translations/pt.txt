@@ -11,7 +11,7 @@
 12 | Fases
 13 | Navegação principal
 15 | Instalar
-16 | <1/>v1.3.0 · MIT · Só módulos nativos do Node 18
+16 | <1/>v1.4.0 · MIT · Só módulos nativos do Node 18
 17 | Revisão de código que roda o build
 18 | Clique para repetir
 19 | Revisa suas mudanças com o agente de código que você já usa, rejeita achados fora do diff e depois roda seu typecheck e seus testes. Sem chave de API.
@@ -39,7 +39,7 @@
 42 | Dados principais do projeto
 43 | Relatório de revisão
 44 | Todo achado precisa apontar para o seu diff
-45 | Seu agente recebe o código alterado, os resultados da análise e as regras do projeto. O CleanReview confere para onde cada achado aponta e rejeita os que caem fora da mudança.
+45 | Seu agente recebe o código alterado, os resultados da análise e as regras do projeto. O CleanReview confere para onde cada achado aponta e rejeita os que não consegue ligar à mudança.
 46 | Um instalador para onze agentes de código
 47 | Instale regras de engenharia sempre ativas e a skill de revisão em cinco fases, globalmente ou em um repositório compartilhado, sem sobrescrever anotações existentes.
 48 | Plataformas de código com IA compatíveis
@@ -87,7 +87,7 @@
 97 | Clone o repositório, instale em cada agente que você usa e digite <1>/review</1> depois da próxima mudança.
 98 | Ler o código no GitHub
 99 | Começar
-100 | CleanReview v1.3.0
+100 | CleanReview v1.4.0
 101 | Licença MIT
 102 | Design guiado pelo <1>unslop de @heydamir</1> (CC BY 4.0)
 103 | Repositório
@@ -135,9 +135,9 @@
 150 | Agentes compatíveis descobrem sozinhos
 151 | Padrão de skill compartilhado
 152 | Segurança
-153 | Chaves da AWS, Stripe, GitHub, provedores de IA e Google, chaves privadas, JWTs e URLs de banco com senha
+153 | Chaves da AWS, Stripe, GitHub, GitLab, Slack, npm, provedores de IA e Google, chaves privadas, JWTs e URLs de banco com senha
 154 | Chamadas a eval() e new Function(), e a eval() ou exec() em Python
-155 | exec ou execSync com interpolação de template; em Python, subprocess com shell=True ou os.system
+155 | exec ou execSync com texto interpolado ou concatenado; em Python, subprocess com shell=True ou os.system
 156 | Chamadas query, execute e raw cujo SQL é montado com valores interpolados
 157 | rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED=0 e verify=False em Python
 158 | yaml.load em Python sem um loader seguro

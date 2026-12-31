@@ -89,7 +89,7 @@
         </svg>
 
         <div class="container hero-copy" id="hero-copy">
-          <p class="kicker"><span class="kicker-mark" aria-hidden="true"></span>v1.3.0 · MIT · 仅用 Node 18 内置模块</p>
+          <p class="kicker"><span class="kicker-mark" aria-hidden="true"></span>v1.4.0 · MIT · 仅用 Node 18 内置模块</p>
           <h1 class="hero-headline" id="hero-headline" aria-label="会真正运行构建的代码审查" title="点击重播">
             <span class="headline-chars" id="headline-chars" aria-hidden="true">会真正运行构建的代码审查</span>
           </h1>
@@ -207,7 +207,7 @@
         <div class="section-head reveal">
           <p class="eyebrow">审查报告</p>
           <h2>每个发现都必须指向你的 diff</h2>
-          <p class="section-lead">你的代理会得到改动的代码、扫描结果和项目规则。CleanReview 会核对每个发现指向的位置，并拒绝落在改动之外的内容。</p>
+          <p class="section-lead">你的代理会得到改动的代码、扫描结果和项目规则。CleanReview 会核对每个发现指向的位置，并拒绝无法与改动关联的内容。</p>
         </div>
 
         <div class="workbench reveal" translate="no">
@@ -449,7 +449,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-left">
-        <span class="footer-name">CleanReview v1.3.0</span>
+        <span class="footer-name">CleanReview v1.4.0</span>
         <span class="footer-sep" aria-hidden="true">/</span>
         <span>MIT 许可证</span>
         <span class="footer-sep" aria-hidden="true">/</span>
@@ -513,9 +513,9 @@
  "Auto-discovered by compliant agents": "兼容的代理会自动发现",
  "Shared skill standard": "共享技能标准",
  "Security": "安全",
- "AWS, Stripe, GitHub, AI provider, Google keys, private keys, JWTs, DB URLs with passwords": "AWS、Stripe、GitHub、AI 服务商和 Google 密钥、私钥、JWT，以及含密码的数据库 URL",
+ "AWS, Stripe, GitHub, GitLab, Slack, npm, AI provider, Google keys, private keys, JWTs, DB URLs with passwords": "AWS、Stripe、GitHub、GitLab、Slack、npm、AI 服务商和 Google 密钥、私钥、JWT，以及含密码的数据库 URL",
  "eval(), new Function(), and Python eval() or exec() calls": "eval()、new Function()，以及 Python 的 eval() 或 exec() 调用",
- "exec or execSync with template interpolation; Python subprocess shell=True or os.system": "带模板插值的 exec 或 execSync；Python 中 shell=True 的 subprocess 或 os.system",
+ "exec or execSync with interpolated or joined text; Python subprocess shell=True or os.system": "使用插值或拼接文本的 exec 或 execSync；Python 中 shell=True 的 subprocess 或 os.system",
  "query, execute, and raw calls whose SQL text is built from interpolated values": "用插值拼接 SQL 文本的 query、execute 和 raw 调用",
  "rejectUnauthorized: false, NODE_TLS_REJECT_UNAUTHORIZED=0, and Python verify=False": "rejectUnauthorized: false、NODE_TLS_REJECT_UNAUTHORIZED=0，以及 Python 的 verify=False",
  "Python yaml.load without a safe loader": "未使用安全加载器的 Python yaml.load",
