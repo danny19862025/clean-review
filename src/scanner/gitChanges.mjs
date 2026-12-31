@@ -64,13 +64,9 @@ function resolveMergeBase(rootDir, ref) {
 
 export function listBranchCommits(rootDir, diffRef, limit = 20) {
   if (typeof diffRef !== 'string') return [];
-  try {
-    const base = resolveMergeBase(rootDir, diffRef);
-    const out = runGit(rootDir, ['log', '--format=%h %s', '-n', String(limit), `${base}..HEAD`]);
-    return out.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  } catch {
-    return [];
-  }
+  const base = resolveMergeBase(rootDir, diffRef);
+  const out = runGit(rootDir, ['log', '--format=%h %s', '-n', String(limit), `${base}..HEAD`]);
+  return out.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
 }
 
 function resolveDiffTarget(rootDir, { diffRef, staged }) {

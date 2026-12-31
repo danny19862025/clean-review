@@ -27,7 +27,7 @@ Use this workflow to review a change (or a whole project) for real bugs and AI-l
 ```bash
 {{CLI_CMD}} review            # add --diff=main or --staged to match the scope
 ```
-This writes `.clean-review/local/packet.md` with the changed lines, branch commits, scan results, project rules, auto-discovered repo guidelines (`REVIEW.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/rules/**`, etc.), and learnings. Read the whole packet, in parts if it is long. If there is nothing to review, tell the user and stop.
+This writes `.clean-review/local/packet.md` with the changed lines, branch commits, scan results, project rules, auto-discovered repo guidelines (`REVIEW.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/rules/**`, etc.), learnings, and any findings still to re-check from your last review. Read the whole packet, in parts if it is long, and open every guideline file it names but does not show in full. If there is nothing to review, tell the user and stop.
 
 ## Phase 3: Context, Review & Verification (Do Not Edit Code Yet)
 1. **Gather full context first** (never judge diff hunks in isolation):
@@ -44,7 +44,7 @@ This writes `.clean-review/local/packet.md` with the changed lines, branch commi
    - Re-read the exact lines in the current file and prove a concrete input or state that triggers the problem.
    - Confirm it is not already guarded by callers or types, not already listed under `Scan results`, and not muted by `Learnings`.
    - Never invent a finding to fill the list. Move genuine uncertainties you could not prove into `openQuestions` instead of escalating hunches into findings.
-4. Write `.clean-review/local/findings.json` (including `summary`, `mergeRisk`, `files`, `findings`, and optional `openQuestions`), then run:
+4. Write `.clean-review/local/findings.json` (including `summary`, `mergeRisk`, one `files` entry for every file you reviewed, `findings`, and optional `openQuestions`), then run:
    ```bash
    {{CLI_CMD}} review --report
    ```
@@ -68,8 +68,9 @@ This writes `.clean-review/local/packet.md` with the changed lines, branch commi
    {{CLI_CMD}} check --strict               # full project
    ```
 2. If any test, build, typecheck, linter, or `CRITICAL`/`HIGH`/`MEDIUM` scan rule fails, diagnose the root cause (never weaken tests or suppress real bugs to force green), fix it, and re-run, up to **3 passes total**.
-3. `Verify: NOT RUN` means nothing was tested, and skipped/unreviewed files mean coverage was incomplete. State that plainly instead of reporting a clean pass.
-4. If still blocked after 3 passes, stop and report the exact failing output and blocker clearly.
+3. If you changed code to fix a finding, review the fixes once: run `{{CLI_CMD}} review` again with the same scope, then answer and run `{{CLI_CMD}} review --report` as in Phase 3. The packet lists the earlier findings and marks files that are unchanged since then, so spend your time on whether each finding is really gone and whether its fix broke anything. A passing test run does not replace this. Any further fix counts toward the 3 passes.
+4. `Verify: NOT RUN` means nothing was tested, and skipped/unreviewed files mean coverage was incomplete. State that plainly instead of reporting a clean pass.
+5. If still blocked after 3 passes, stop and report the exact failing output and blocker clearly.
 
 ## Final Output Format
 - **Merge Risk & Verdict** (from `.clean-review/local/report.md`)

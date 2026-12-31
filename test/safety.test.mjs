@@ -85,3 +85,21 @@ test('zero verification checks is reported as not run', () => {
   assert.match(text, /Verify: NOT RUN/);
   assert.equal(text.includes('PASS'), false);
 });
+
+test('GitHub, GitLab, Slack, npm and Hugging Face tokens are reported and masked', () => {
+  const letters = 'abcdefghijklmnopqrstuvwxyz';
+  const tokens = [
+    ['ghs_', letters, '0123456789'],
+    ['ghu_', letters, '0123456789'],
+    ['glpat-', 'abcdefghij0123456789'],
+    ['xoxb-', '123456789012-123456789012-', letters],
+    ['https://hooks.slack.com/services/', 'T0ABCDEFG/B0ABCDEFG/', letters],
+    ['npm_', letters, '0123456789'],
+    ['hf_', letters, 'ABCDEFGH'],
+  ].map((parts) => parts.join(''));
+  for (const token of tokens) {
+    assert.equal(secretsIn(`const k = '${token}';`).length, 1, token.slice(0, 8));
+    assert.equal(maskSecrets(`k=${token}`).includes(token), false, token.slice(0, 8));
+  }
+  assert.equal(secretsIn('const npm_config_registry_url_for_internal_use = 1;').length, 0);
+});

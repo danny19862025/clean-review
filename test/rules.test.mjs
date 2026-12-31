@@ -150,3 +150,16 @@ test('style findings cannot use up the whole score, but real problems can', () =
   assert.equal(computeScore(findings('security', 'CRITICAL', 4)), 0);
   assert.equal(computeScore(findings('bug', 'MEDIUM', 25)), 0);
 });
+
+test('command-injection catches joined shell text but not regular expressions', () => {
+  hits('a.js', "exec('rm -rf ' + dir);", 'command-injection');
+  hits('a.js', 'execSync("ls " + dir, opts);', 'command-injection');
+  hits('a.js', 'child_process.exec(`rm ${dir}`);', 'command-injection');
+  hits('a.js', 'store.exec(`rm ${dir}`);', 'command-injection');
+  clean('a.js', "exec('npm run ' + 'build');");
+  clean('a.js', "exec('npm test');");
+  for (const receiver of ['re', 'tokenRe', 'LINE_RE', 'regex', 'urlPattern', '/a+/g']) {
+    clean('a.js', `const m = ${receiver}.exec(\`\${x}\`);`);
+    clean('a.js', `const m = ${receiver}.exec('a' + x);`);
+  }
+});

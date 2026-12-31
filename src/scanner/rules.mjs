@@ -27,6 +27,11 @@ const DOC_OR_DATA_EXTS = new Set(['.md', '.mdx', '.txt', '.json', '.yaml', '.yml
 // Unicode counts the copyright and trademark signs as pictographs.
 const EMOJI_RE = /(?![©®™])\p{Extended_Pictographic}/u;
 
+// RegExp.prototype.exec shares its name with child_process.exec, so receivers named like a regex are skipped.
+const JS_SHELL_CALL = String.raw`(?<!(?:\bre|Re|RE|[rR]eg[eE]xp?|REGEXP?|[pP]attern|PATTERN|/[a-z]*)\.)\bexec(?:Sync)?\s*\(\s*`;
+const JS_SHELL_TEMPLATE_RE = new RegExp(`${JS_SHELL_CALL}\`[^\`]*\\$\\{`);
+const JS_SHELL_CONCAT_RE = new RegExp(`${JS_SHELL_CALL}(["'])_?\\1\\s*\\+\\s*(?!["'\\s])`);
+
 export function detectLanguage(relPath) {
   const ext = path.posix.extname(relPath).toLowerCase();
   if (TS_EXTS.has(ext)) return 'ts';
@@ -86,10 +91,10 @@ function checkJsTsCodeSinks(relPath, lines, index, code, codeWithTpl, lang, meta
       'Replace dynamic evaluation with safe parsing or explicit dispatch.'
     ));
   }
-  if (/\b(?:exec|execSync)\s*\(\s*`[^`]*\$\{/.test(codeWithTpl)) {
+  if (JS_SHELL_TEMPLATE_RE.test(codeWithTpl) || JS_SHELL_CONCAT_RE.test(code)) {
     findings.push(makeFinding(
       'command-injection', 'security', 'CRITICAL', relPath, lineNo,
-      'Shell command built with template string interpolation', line,
+      'Shell command built from interpolated or joined text', line,
       'Use execFile/execFileSync or spawn with an explicit argument array.'
     ));
   }

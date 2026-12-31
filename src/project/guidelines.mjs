@@ -6,7 +6,8 @@ import { maskSecrets } from '../scanner/secrets.mjs';
 const MAX_FILE_BYTES = 64 * 1024;
 const MAX_PER_FILE_CHARS = 4000;
 const MAX_TOTAL_CHARS = 12000;
-const MAX_RULE_FILES = 20;
+const MIN_SHOWN_CHARS = 200;
+const OWN_RULE_FILE_RE = /^clean-review\./;
 
 const DIR_GUIDELINE_NAMES = [
   'REVIEW.md',
@@ -17,6 +18,7 @@ const DIR_GUIDELINE_NAMES = [
   '.claude/CLAUDE.md',
   '.cursor/BUGBOT.md',
   '.cursorrules',
+  '.windsurfrules',
   '.greptile/rules.md',
 ];
 
@@ -44,6 +46,7 @@ function parseFrontmatterField(raw, fieldName) {
   if (!match) return { body: raw, globs: null };
 
   const body = raw.slice(match[0].length);
+  if (/^alwaysApply\s*:\s*true\s*$/m.test(match[1])) return { body, globs: null };
   const lines = match[1].split(/\r?\n/);
   const keyRe = new RegExp(`^${fieldName}\\s*:(.*)$`);
 
@@ -116,7 +119,7 @@ function ancestorDirs(reviewedPaths) {
 }
 
 function walkMarkdownFiles(rootDir, absDir, suffix, results) {
-  if (!fs.existsSync(absDir) || results.length >= MAX_RULE_FILES) return;
+  if (!fs.existsSync(absDir)) return;
   let entries;
   try {
     entries = fs.readdirSync(absDir, { withFileTypes: true });
@@ -125,10 +128,9 @@ function walkMarkdownFiles(rootDir, absDir, suffix, results) {
   }
   entries.sort((a, b) => a.name.localeCompare(b.name));
   for (const entry of entries) {
-    if (results.length >= MAX_RULE_FILES) break;
     const absPath = path.join(absDir, entry.name);
     if (entry.isDirectory()) walkMarkdownFiles(rootDir, absPath, suffix, results);
-    else if (entry.isFile() && entry.name.endsWith(suffix)) {
+    else if (entry.isFile() && entry.name.endsWith(suffix) && !OWN_RULE_FILE_RE.test(entry.name)) {
       results.push(toPosix(path.relative(rootDir, absPath)));
     }
   }
@@ -157,17 +159,20 @@ function collectCandidates(rootDir, dirs) {
     for (const rule of collectRuleDirCandidates(rootDir, dir, '.claude/rules', '.md', 'paths')) {
       add(rule);
     }
+    for (const rule of collectRuleDirCandidates(rootDir, dir, '.cursor/rules', '.mdc', 'globs')) {
+      add(rule);
+    }
   }
   add({ relPath: '.github/copilot-instructions.md', baseDir: '', fieldName: null });
   for (const inst of collectRuleDirCandidates(rootDir, '', '.github/instructions', '.instructions.md', 'applyTo')) {
-    if (path.posix.basename(inst.relPath) !== 'clean-review.instructions.md') add(inst);
+    add(inst);
   }
   return candidates;
 }
 
 function truncateText(text, limit) {
   if (text.length <= limit) return text;
-  return `${text.slice(0, Math.max(0, limit - 20)).trimEnd()}\n... (truncated)`;
+  return `${text.slice(0, Math.max(0, limit - 50)).trimEnd()}\n... (truncated, open the file for the rest)`;
 }
 
 export function discoverGuidelines(rootDir, reviewedPaths, config) {
@@ -179,7 +184,6 @@ export function discoverGuidelines(rootDir, reviewedPaths, config) {
   let remaining = MAX_TOTAL_CHARS;
 
   for (const { relPath, baseDir, fieldName } of candidates) {
-    if (remaining < 200) break;
     if (config.isIgnored(relPath)) continue;
     const raw = readGuidelineText(realRoot, path.join(rootDir, relPath));
     if (raw === null) continue;
@@ -194,8 +198,10 @@ export function discoverGuidelines(rootDir, reviewedPaths, config) {
     const scopeLabel = globs !== null
       ? globs.filter(isUsableGlob).join(', ')
       : baseDir ? `${baseDir}/**` : 'repository';
-    const clipped = truncateText(content, Math.min(MAX_PER_FILE_CHARS, remaining));
-    remaining -= clipped.length;
+    const clipped = remaining >= MIN_SHOWN_CHARS
+      ? truncateText(content, Math.min(MAX_PER_FILE_CHARS, remaining))
+      : null;
+    remaining -= clipped?.length ?? 0;
     results.push({ file: relPath, scopeLabel, content: clipped });
   }
   return results;

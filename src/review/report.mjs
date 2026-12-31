@@ -64,10 +64,10 @@ function formatWalkthrough(changes, fileSummaries) {
   return ['| File | Status | Lines | What changed |', '|---|---|---|---|', ...rows].join('\n');
 }
 
-function formatNotes({ muted, rejected, hidden }) {
+function formatNotes({ muted, rejected, notReviewed }) {
   const notes = [];
-  if (hidden.length > 0) {
-    notes.push(`### Not reviewed\n\nBinary, generated, too large, or ignored:\n\n${hidden.map((file) => `- \`${file}\``).join('\n')}`);
+  if (notReviewed.length > 0) {
+    notes.push(`### Not reviewed\n\nBinary, generated, too large, or ignored:\n\n${notReviewed.map((file) => `- \`${file}\``).join('\n')}`);
   }
   if (muted.length > 0) {
     notes.push(`### ${muted.length} finding(s) muted by learnings\n\n${muted
@@ -81,8 +81,8 @@ function formatNotes({ muted, rejected, hidden }) {
 }
 
 export function renderReport({
-  label, reviewed, hidden, summary, mergeRisk = null, openQuestions = [],
-  fileSummaries, findings, muted, rejected, counts, passed,
+  label, reviewed, summary, mergeRisk = null, openQuestions = [],
+  fileSummaries, findings, muted, rejected, notDescribed, notReviewed, counts, passed,
 }) {
   const tally = SEVERITIES.map((severity) => `${counts[severity]} ${severity.toLowerCase()}`).join(', ');
   const inlineFindings = findings.filter((f) => !f.outsideDiff);
@@ -94,6 +94,7 @@ export function renderReport({
     `**Result:** ${passed ? 'no blocking findings' : 'changes needed'} (${tally})`,
     `**Scope:** ${label}`,
     `**Review effort:** ${describeEffort(reviewed)}`,
+    `**Coverage:** ${reviewed.size - notDescribed.length} of ${reviewed.size} files described by the reviewer, ${notReviewed.length} not reviewed`,
     ...(mergeRisk ? [`**Merge risk:** ${mergeRisk.level} — ${oneLine(mergeRisk.reason)}`] : []),
   ];
 
@@ -113,6 +114,6 @@ export function renderReport({
     ...(openQuestions.length > 0
       ? [`## Open questions & residual risk\n\n${openQuestions.map((q) => `- ${oneLine(q)}`).join('\n')}`]
       : []),
-    ...formatNotes({ muted, rejected, hidden }),
+    ...formatNotes({ muted, rejected, notReviewed }),
   ].join('\n\n')}\n`;
 }
