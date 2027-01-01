@@ -298,7 +298,16 @@ export const WORKFLOW_PHASES = [
     },
   },
   { step: '02', title: 'Prepare the packet', desc: 'Collects the changed lines, scan results, your repository\'s rule files, and learnings into one file for your agent.' },
-  { step: '03', title: 'Review and report', desc: 'Your agent reviews the change in context. Each finding must point at a changed line, or at code elsewhere that the change broke.' },
+  {
+    step: '03',
+    title: 'Review and report',
+    desc: 'Your agent reviews the change in context. Each finding must point at a changed line, or at code elsewhere that the change broke.',
+    note: {
+      before: 'Optional: with ',
+      link: { text: 'fast-anything', href: 'https://github.com/EL4CTEO/fast-anything' },
+      after: ' set up, your agent can time one of your project\'s commands before and after the change and report a measured slowdown.',
+    },
+  },
   { step: '04', title: 'Fix and clean minimally', desc: 'Applies idiomatic edits matching repository conventions and adds unit tests for non-trivial bug fixes.' },
   { step: '05', title: 'Re-run until green', desc: 'Runs static rules and real project checks for up to three passes, then reviews the fixes once. Anything still failing is reported as a blocker.' },
 ];

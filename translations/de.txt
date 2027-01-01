@@ -11,7 +11,7 @@
 12 | Phasen
 13 | Hauptnavigation
 15 | Installieren
-16 | <1/>v1.4.0 · MIT · Nur eingebaute Module von Node 18
+16 | <1/>v1.5.0 · MIT · Nur eingebaute Module von Node 18
 17 | Code-Review, das den Build ausführt
 18 | Klicken zum Wiederholen
 19 | Prüft deine Änderungen mit dem Coding-Agenten, den du schon nutzt, verwirft Befunde außerhalb des Diffs und führt dann Typecheck und Tests aus. Ohne API-Schlüssel.
@@ -87,7 +87,7 @@
 97 | Klone das Repository, installiere es für jeden Agenten, den du nutzt, und tippe nach der nächsten Änderung <1>/review</1>.
 98 | Quellcode auf GitHub lesen
 99 | Loslegen
-100 | CleanReview v1.4.0
+100 | CleanReview v1.5.0
 101 | MIT-Lizenz
 102 | Gestaltung nach <1>unslop von @heydamir</1> (CC BY 4.0)
 103 | Repository
@@ -172,3 +172,4 @@
 187 | Prüfe nach dem Beheben noch einmal. Dein Agent bekommt die früheren Befunde zur erneuten Kontrolle und sieht, welche Dateien seitdem unverändert sind.
 189 | Übersprungene Dateien werden genannt
 190 | Der Bericht zählt die Dateien, die dein Agent beschrieben hat, und listet die auf, die er nie gesehen hat. So wirkt eine halbe Prüfung nicht wie eine saubere.
+191 | kann dein Agent einen Befehl aus deinem Projekt vor und nach der Änderung messen und eine gemessene Verlangsamung melden.

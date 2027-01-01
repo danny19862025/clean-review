@@ -13,7 +13,7 @@
 13 | Primary
 = | GitHub
 15 | Install
-16 | <1/>v1.4.0 · MIT · Node 18 built-ins only
+16 | <1/>v1.5.0 · MIT · Node 18 built-ins only
 17 | Code review that runs the build
 18 | Click to replay
 19 | Reviews your changes with the coding agent you already use, rejects findings that miss the diff, then runs your typecheck and tests. No API key.
@@ -97,7 +97,7 @@
 97 | Clone the repository, install for every agent you use, and type <1>/review</1> after your next change.
 98 | Read source on GitHub
 99 | Get started
-100 | CleanReview v1.4.0
+100 | CleanReview v1.5.0
 101 | MIT License
 102 | Design pass guided by <1>unslop by @heydamir</1> (CC BY 4.0)
 103 | Repository
@@ -189,3 +189,4 @@
 189 | Skipped files are named
 190 | The report counts the files your agent described and lists the ones it never saw, so half a review does not look like a clean one.
 = | .clean-review/local/report.md
+191 | set up, your agent can time one of your project's commands before and after the change and report a measured slowdown.

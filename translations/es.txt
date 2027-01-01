@@ -11,7 +11,7 @@
 12 | Fases
 13 | Navegación principal
 15 | Instalar
-16 | <1/>v1.4.0 · MIT · Solo módulos integrados de Node 18
+16 | <1/>v1.5.0 · MIT · Solo módulos integrados de Node 18
 17 | Revisión de código que ejecuta el build
 18 | Haz clic para repetir
 19 | Revisa tus cambios con el agente de código que ya usas, rechaza los hallazgos ajenos al diff y después ejecuta tu typecheck y tus pruebas. Sin clave de API.
@@ -87,7 +87,7 @@
 97 | Clona el repositorio, instálalo para cada agente que uses y escribe <1>/review</1> tras tu próximo cambio.
 98 | Leer el código en GitHub
 99 | Empezar
-100 | CleanReview v1.4.0
+100 | CleanReview v1.5.0
 101 | Licencia MIT
 102 | Diseño guiado por <1>unslop de @heydamir</1> (CC BY 4.0)
 103 | Repositorio
@@ -172,3 +172,4 @@
 187 | Vuelve a revisar después de corregir. Tu agente recibe los hallazgos anteriores para comprobarlos de nuevo y ve qué archivos no han cambiado desde entonces.
 189 | Los archivos omitidos aparecen por su nombre
 190 | El informe cuenta los archivos que describió tu agente y enumera los que nunca vio, para que media revisión no parezca una revisión limpia.
+191 | configurado, tu agente puede cronometrar un comando de tu proyecto antes y después del cambio e informar de una ralentización medida.
