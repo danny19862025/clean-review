@@ -93,6 +93,7 @@ You can also install the portable Agent Skill directly from this repository usin
   4. Run `clean-review check --diff --strict` until checks and tests pass (up to 3 passes), then review the fixes once.
 - **Report-only mode:** Ask `"run /review in report-only mode, don't edit files"`.
 - **Terminal failures (optional):** with [clipcmd](https://github.com/Djain912/clipcmd) set up, say `"my last test run failed, run /review"` and your agent reads that output through clipcmd's MCP server, with no pasting. Without clipcmd, `/review` works as before.
+- **Slowdown checks (optional):** with [fast-anything](https://github.com/EL4CTEO/fast-anything) installed (Node.js 24.14+), `/review` can time a command you already have before and after your change and report a measured slowdown as a finding. Ask `"run /review and check I didn't make the export slower"`. It runs your command many times, so use one that is safe to repeat. Without fast-anything, `/review` works as before.
 
 ### Directly in the Terminal
 

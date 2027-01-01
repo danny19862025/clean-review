@@ -40,15 +40,25 @@ This writes `.clean-review/local/packet.md` with the changed lines, branch commi
    - **Security & trust boundaries:** injection, auth bypass, path traversal, unsafe defaults, leaked secrets.
    - **Removed behaviour & outside-diff contracts:** deleted checks, or callers/types broken in untouched files. Report impacted outside-diff locations with `"outsideDiff": true` and `"causedBy": "<changed-file>"`.
    - **Anti-vibe-code & lean design:** needless wrappers, duplicated blocks, dead code, over-defensive internal clutter, style drift vs the rest of the repo.
-3. **Verify every draft finding before reporting (false-positive filter):**
+3. **Measure slowdowns (optional):** do this when the user asks about speed, or a changed line adds work inside a loop, query, or file read, and [fast-anything](https://github.com/EL4CTEO/fast-anything) is available (the `fast_guard` MCP tool or the `fast-anything` command). If it is missing, carry on without it and do not install it yourself.
+   - Pick a command the project already has that runs the changed code and prints the same output every time. It runs many times with the user's permissions, even in a private copy, so use it only if the code is trusted and it touches no production data, paid service, or shared database. If no command fits, say speed was not measured.
+   - Compare the working tree with the base of the review:
+     ```bash
+     fast-anything guard --compact -- <command>                                         # uncommitted changes
+     fast-anything guard --compact --base "$(git merge-base main HEAD)" -- <command>    # a branch
+     ```
+     For staged-only reviews, skip this if there are also unstaged or untracked changes, because it measures those too. For a full project there is nothing to compare, so run `fast-anything scan -- <command>` to see where the time goes.
+   - Read `regression.status`, not only the exit code. `before` and `after` are in seconds. `regression` is a finding once you trace it to a changed line. `mismatch` means the output changed, so check whether that was intended. `inconclusive` is common for very short commands, so try once more with a larger input if the command accepts one. If it stays `inconclusive`, put it in `openQuestions`. `pass` covers only the command you ran.
+   - Fix slowdowns yourself in Phase 4. Do not run `fast-anything apply`.
+4. **Verify every draft finding before reporting (false-positive filter):**
    - Re-read the exact lines in the current file and prove a concrete input or state that triggers the problem.
    - Confirm it is not already guarded by callers or types, not already listed under `Scan results`, and not muted by `Learnings`.
    - Never invent a finding to fill the list. Move genuine uncertainties you could not prove into `openQuestions` instead of escalating hunches into findings.
-4. Write `.clean-review/local/findings.json` (including `summary`, `mergeRisk`, one `files` entry for every file you reviewed, `findings`, and optional `openQuestions`), then run:
+5. Write `.clean-review/local/findings.json` (including `summary`, `mergeRisk`, one `files` entry for every file you reviewed, `findings`, and optional `openQuestions`), then run:
    ```bash
    clean-review review --report
    ```
-5. If findings were rejected, correct the file, line, or `causedBy` if the problem is real, otherwise drop it, and run the report again.
+6. If findings were rejected, correct the file, line, or `causedBy` if the problem is real, otherwise drop it, and run the report again.
 
 ## Phase 4: Fix & De-Slop (Skip if Report-Only)
 1. Re-verify each finding against the current code before editing. Fix confirmed issues in severity order (`CRITICAL` -> `HIGH` -> `MEDIUM`) with minimal, idiomatic edits matching the repo's conventions; skip unconfirmed or out-of-scope items with a brief reason and preserve unrelated local work.
@@ -68,7 +78,7 @@ This writes `.clean-review/local/packet.md` with the changed lines, branch commi
    clean-review check --strict               # full project
    ```
 2. If any test, build, typecheck, linter, or `CRITICAL`/`HIGH`/`MEDIUM` scan rule fails, diagnose the root cause (never weaken tests or suppress real bugs to force green), fix it, and re-run, up to **3 passes total**.
-3. If you changed code to fix a finding, review the fixes once: run `clean-review review` again with the same scope, then answer and run `clean-review review --report` as in Phase 3. The packet lists the earlier findings and marks files that are unchanged since then, so spend your time on whether each finding is really gone and whether its fix broke anything. A passing test run does not replace this. Any further fix counts toward the 3 passes.
+3. If you changed code to fix a finding, review the fixes once: run `clean-review review` again with the same scope, then answer and run `clean-review review --report` as in Phase 3. The packet lists the earlier findings and marks files that are unchanged since then, so spend your time on whether each finding is really gone and whether its fix broke anything. A passing test run does not replace this. Any further fix counts toward the 3 passes. If you fixed a measured slowdown, run the same `guard` command again and report the new verdict.
 4. `Verify: NOT RUN` means nothing was tested, and skipped/unreviewed files mean coverage was incomplete. State that plainly instead of reporting a clean pass.
 5. If still blocked after 3 passes, stop and report the exact failing output and blocker clearly.
 
@@ -77,5 +87,5 @@ This writes `.clean-review/local/packet.md` with the changed lines, branch commi
 - **Summary & Walkthrough** of the change
 - **Bugs Found & Fixed** (inline + outside-diff impacts, with `file:line` and root cause)
 - **AI-Slop / Code Quality Cleaned**
-- **Verification Results** (exact scan score + every command run and its pass/fail status)
+- **Verification Results** (exact scan score + every command run and its pass/fail status, including any `guard` command with its verdict and before/after times)
 - **Open Questions & Remaining Items** (unverified risks, skipped/unreviewed files, items requiring user decision, plus findings muted by learnings)
